@@ -945,7 +945,8 @@ html[data-site-theme] body {
 html[data-site-theme] body :is(.top,.mobile-bottom,.mobile-nav,#bombQuickPanel,.dropdown,.floating) {
   background-color:#252426;
 }
-html[data-site-theme] body :is(.top,.mobile-bottom,.mobile-nav,#bombQuickPanel,.dropdown) {
+html[data-site-theme]:not([data-site-theme="white"]) body :is(.top,.mobile-bottom,.mobile-nav),
+html[data-site-theme] body :is(#bombQuickPanel,.dropdown) {
   background-image:linear-gradient(180deg,#333236,#202023) !important;
   border-color:#746852;
   color:var(--site-bar-ink);
@@ -1347,6 +1348,37 @@ html body header.top #walletBtn .wallet-amount { align-items:center; }
 html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-items:center; }
 .wallet-balance-icon { width:16px; height:16px; display:block; flex:none; }
 @media (max-width:899px) { .wallet-balance-icon { width:14px; height:14px; } }
+
+/* Keep the white theme legible in the mobile header, ticker and dock. */
+@media (max-width:899px) {
+  html[data-site-theme="white"] body .app-install-strip {
+    background:#f5f3ef; border-color:#d7d3cc; color:#211f1d;
+  }
+  html[data-site-theme="white"] body .app-install-strip :is(strong,.app-install-dismiss) {
+    color:#211f1d; text-shadow:none;
+  }
+  html[data-site-theme="white"] body header.top .top-actions #walletBtn :is(.wallet-account,.wallet-amount,[data-room-wallet],.wallet-balance-icon) {
+    color:#211f1d !important; text-shadow:none;
+  }
+  html[data-site-theme="white"] body nav.mobile-bottom {
+    background:#fbfaf8 !important;
+    border-color:#d7d3cc !important;
+  }
+  html[data-site-theme="white"] body nav.mobile-bottom button:not(.active,.crown-zone),
+  html[data-site-theme="white"] body nav.mobile-bottom button:not(.active,.crown-zone) :is(svg,span,strong) {
+    color:#272521 !important; text-shadow:none !important;
+  }
+  html[data-site-theme="white"] body nav.mobile-bottom button.active:not(.crown-zone) {
+    background:#292623 !important; color:#fff !important;
+    border-color:transparent !important; box-shadow:none !important;
+  }
+  html[data-site-theme="white"] body nav.mobile-bottom .crown-zone strong {
+    color:#61430b !important; text-shadow:none !important;
+  }
+}
+html[data-site-theme="white"] body .marquee :is(.marquee-motion,.marquee-motion span,.marquee-window,.marquee-window svg) {
+  color:#302a24 !important; text-shadow:none !important;
+}
 </style>
 <link rel="stylesheet" href="promotions.css?v=2">
 <script src="promotions.js" defer></script>
