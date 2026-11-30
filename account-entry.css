@@ -1,10 +1,15 @@
 .desktop-account-entry { display:none; }
 .wallet-brand-icon {
-  width:1.15em; height:1.15em; flex:none; vertical-align:-.2em;
-  color:var(--site-accent,#edc577); fill:none; stroke:currentColor;
-  stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+  display:block; width:1.2em; height:1.2em; flex:none;
+  filter:drop-shadow(0 1px 1px #0009);
 }
-.transfer-toolbar .wallet-brand-icon { margin-inline-end:.35em; }
+#walletBtn .wallet-brand-icon { width:24px; height:24px; }
+@media (max-width:899px) {
+  #walletBtn .wallet-brand-icon { width:18px; height:18px; }
+}
+.transfer-toolbar .wallet-brand-icon {
+  display:inline-block; margin-inline-end:.35em; vertical-align:-.2em;
+}
 html body header.top #walletMenu {
   --wallet-metal:var(--site-accent,#edc577);
   --wallet-panel:var(--site-field,#23121d);
