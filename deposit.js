@@ -70,6 +70,9 @@ updateChannel();
 
 
 const accountViews = {
+  '#guild-promotion': [document.querySelector('#guildPromotionView'), 'guild-promotion'],
+  '#guild-members': [document.querySelector('#guildMembersView'), 'guild-members'],
+  '#game-records': [document.querySelector('#recordsView'), 'records'],
   '#deposit-title': [depositView, 'deposit'],
   '#bind-bank-card': [bindingView, 'binding'],
   '#transfer': [document.querySelector('#transferView'), 'transfer'],
@@ -87,14 +90,17 @@ const depositTab = dock.querySelector('[data-action="deposit"]');
 const memberTab = dock.querySelector('[data-action="personal"]');
 
 function updateAccountView(focusHeading) {
-  const [view, key] = accountViews[location.hash.split('?')[0]] ?? accountViews['#deposit-title'];
+  const route = location.hash.split('?')[0];
+  const allowed = (!route.startsWith('#guild-') || bombPromotion.isAgent)
+    && (route !== '#referral' || bombPromotion.friendEnabled);
+  const [view, key] = accountViews[allowed ? route : '#personal-center'] ?? accountViews['#deposit-title'];
   for (const [panel] of Object.values(accountViews)) panel.hidden = panel !== view;
   for (const link of accountLinks) {
     if (link.dataset.depositView === key) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  const personal = ['personal','announcements','messages','referral','settings'].includes(key);
-  accountMenu.hidden = personal;
+  const personal = key.startsWith('guild-') || ['personal','announcements','messages','referral','settings'].includes(key);
+  accountMenu.hidden = personal || key === 'records';
   const profileTab = new URLSearchParams(location.hash.split('?')[1]).get('tab');
   document.querySelector('#personalView').classList.toggle('profile-is-open', key === 'personal' && Boolean(profileTab));
   memberTab.classList.toggle('active', personal);
@@ -107,23 +113,8 @@ function updateAccountView(focusHeading) {
   }
 }
 
-function openGuildPromotion() {
-  document.querySelector('[data-account-label="公會推廣"]').click();
-}
-
-window.addEventListener('hashchange', event => {
-  if (location.hash === '#guild-promotion') {
-    history.replaceState(history.state, '', new URL(event.oldURL).hash || '#deposit-title');
-    openGuildPromotion();
-    return;
-  }
-  updateAccountView(true);
-});
+window.addEventListener('hashchange', () => updateAccountView(true));
 updateAccountView(false);
-if (location.hash === '#guild-promotion') {
-  history.replaceState(history.state, '', '#deposit-title');
-  openGuildPromotion();
-}
 
 const transferStatus = document.querySelector('#transferStatus');
 const transferGrid = document.querySelector('.transfer-grid');
