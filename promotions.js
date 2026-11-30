@@ -47,15 +47,4 @@
       }
     });
   }
-  const home = document.querySelector('.primary-menu [data-action="home"]');
-  home?.classList.remove('selected');
-  const desktop = document.querySelector('.primary-menu [data-action="promo"]');
-  desktop?.setAttribute('aria-current','page');
-  const tabs = document.querySelectorAll('.mobile-bottom button');
-  for (const button of tabs) {
-    const active = button.dataset.action === 'promo';
-    button.classList.toggle('active', active);
-    if (active) button.setAttribute('aria-current','page');
-    else button.removeAttribute('aria-current');
-  }
 })();
