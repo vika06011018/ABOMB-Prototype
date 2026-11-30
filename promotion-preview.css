@@ -1,0 +1,2 @@
+html[data-promotion-role="member"] :is(a[href$="#guild-promotion"],a[href$="#guild-members"],[data-guild-group]),
+html[data-friend-promotion="off"] :is(a[href$="#referral"],button[data-action="referral"],#invite) { display:none !important; }

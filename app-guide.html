@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOMB｜加入手機主畫面</title>
+<script id="bomb-site-theme-js">
+(() => {
+  const key = 'bomb-site-settings';
+  const themes = new Set(['original', 'red', 'navy', 'indigo', 'bronze', 'gold']);
+  let settings = { theme: 'original', volume: 100, haptics: false };
+
+  function restore() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(key));
+      if (!stored) return;
+      const theme = { f:'bronze', h:'gold' }[stored.theme] ?? stored.theme;
+      settings = {
+        theme: themes.has(theme) ? theme : 'original',
+        volume: Number.isInteger(stored.volume) && stored.volume >= 0 && stored.volume <= 100 ? stored.volume : 100,
+        haptics: stored.haptics === true
+      };
+    } catch { /* Use the current settings when storage is unavailable. */ }
+  }
+
+  function applyTheme() {
+    if (settings.theme === 'original') delete document.documentElement.dataset.siteTheme;
+    else document.documentElement.dataset.siteTheme = settings.theme;
+  }
+
+  function applyVolume() {
+    for (const media of document.querySelectorAll('audio,video')) {
+      media.volume = settings.volume / 100;
+    }
+  }
+
+  restore();
+  applyTheme();
+  const previewTheme = location.pathname.endsWith('/index.html') && window.parent !== window
+    ? new URLSearchParams(location.search).get('theme-preview') : null;
+  if (themes.has(previewTheme)) {
+    settings.theme = previewTheme;
+    applyTheme();
+    return;
+  }
+
+  const initControls = () => {
+    const preview = document.querySelector('#site-home-preview');
+    const saveTheme = document.querySelector('#site-theme-save');
+    const themeStatus = document.querySelector('#site-theme-status');
+    let draftTheme = settings.theme;
+
+    function refreshPreview() {
+      if (!preview) return;
+      const src = 'index.html?theme-preview=' + encodeURIComponent(draftTheme);
+      if (preview.getAttribute('src') !== src) preview.setAttribute('src',src);
+      saveTheme.disabled = draftTheme === settings.theme;
+    }
+
+    const volume = document.querySelector('#site-volume');
+    const volumeOutput = document.querySelector('#site-volume-value');
+    const haptics = document.querySelector('#site-haptics');
+    const status = document.querySelector('#site-haptic-status');
+
+    function refresh() {
+      applyTheme();
+      applyVolume();
+      for (const option of document.querySelectorAll('[name="site-theme"]')) {
+        option.checked = option.value === draftTheme;
+      }
+      if (volume) {
+        volume.value = settings.volume;
+        volumeOutput.textContent = settings.volume + '%';
+      }
+      if (haptics) haptics.checked = settings.haptics;
+      refreshPreview();
+    }
+
+    function save() {
+      try { localStorage.setItem(key, JSON.stringify(settings)); }
+      catch { /* Preferences still work in the current page. */ }
+      refresh();
+    }
+
+    document.querySelector('#site-theme-options')?.addEventListener('change', event => {
+      if (!event.target.matches('[name="site-theme"]')) return;
+      if (!themes.has(event.target.value)) return;
+      draftTheme = event.target.value;
+      themeStatus.textContent = draftTheme === settings.theme ? '' : '預覽中，尚未儲存。';
+      refreshPreview();
+    });
+    saveTheme?.addEventListener('click', () => {
+      settings.theme = draftTheme;
+      save();
+      themeStatus.textContent = '配色已儲存。';
+    });
+    volume?.addEventListener('input', () => {
+      settings.volume = Number(volume.value);
+      save();
+    });
+    let audioContext;
+    document.querySelector('#site-volume-test')?.addEventListener('click', async () => {
+      if (!window.AudioContext || settings.volume === 0) return;
+      try {
+        audioContext ??= new AudioContext();
+        await audioContext.resume();
+        const now = audioContext.currentTime;
+        const tone = audioContext.createOscillator();
+        const level = audioContext.createGain();
+        tone.frequency.value = 520;
+        level.gain.setValueAtTime(0, now);
+        level.gain.linearRampToValueAtTime(settings.volume / 100 * 0.12, now + 0.03);
+        level.gain.linearRampToValueAtTime(0, now + 0.28);
+        tone.connect(level).connect(audioContext.destination);
+        tone.start(now);
+        tone.stop(now + 0.28);
+      } catch { /* Sound preview is optional on browsers that block audio. */ }
+    });
+    haptics?.addEventListener('change', () => {
+      settings.haptics = haptics.checked;
+      save();
+      if (settings.haptics && !navigator.vibrate?.(18)) {
+        status.textContent = '此瀏覽器目前無法播放震動。';
+      } else {
+        status.textContent = '';
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!settings.haptics || !matchMedia('(max-width:899px) and (pointer:coarse)').matches) return;
+      if (!event.target.closest('button:not(:disabled),a[href],.deposit-tile')) return;
+      navigator.vibrate?.(12);
+    });
+    document.addEventListener('play', event => {
+      if (event.target.matches('audio,video')) event.target.volume = settings.volume / 100;
+    }, true);
+    window.addEventListener('storage', event => {
+      if (event.key !== key) return;
+      const wasSaved = draftTheme === settings.theme;
+      restore();
+      if (wasSaved) draftTheme = settings.theme;
+      refresh();
+    });
+    window.addEventListener('pageshow', () => {
+      const wasSaved = draftTheme === settings.theme;
+      restore();
+      if (wasSaved) draftTheme = settings.theme;
+      refresh();
+    });
+    refresh();
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initControls, { once:true });
+  else initControls();
+})();
+</script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#180d20;color:#fff1f9;font:16px/1.55 system-ui,"Microsoft JhengHei",sans-serif}
+button,a{font:inherit;color:inherit}
+a{color:#f5cd83;text-decoration:none}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #ffd17e;outline-offset:3px}
+main{width:min(100% - 32px,620px);margin:auto;padding:26px 0 66px}
+header{padding:25px 0 16px}
+.brand{display:flex;align-items:center;gap:12px;color:#f4cd87;font-weight:700}
+.brand img{width:40px;height:40px}
+h1{font-size:clamp(29px,7vw,44px);line-height:1.15;margin:18px 0 9px}
+header p,.guide-note{margin:0;color:#d6becf}
+nav{display:flex;gap:20px;margin:18px 0 0}
+.tutorial{scroll-margin-top:14px;margin-top:25px;padding:20px 9px;border:1px solid #61435e;border-radius:21px;background:#281730;text-align:center}
+.tutorial h2{margin:0 0 15px;font-size:20px;color:#f5cd83}
+.stage{display:grid;grid-template-columns:minmax(34px,1fr) minmax(0,240px) minmax(34px,1fr);align-items:center}
+.arrow{justify-self:center;width:36px;height:36px;border:1px solid #87607a;border-radius:50%;background:#3c2640;font-size:23px;line-height:1}
+.arrow:disabled{opacity:.28;cursor:default}
+.phone{height:484px;position:relative;overflow:hidden;border:5px solid #9c828b;outline:1px solid #130a16;border-radius:29px;background:#160d1e}
+.screen{position:absolute;inset:23px 0 35px;overflow:hidden}
+.screen iframe{width:390px;height:720px;transform:scale(var(--preview-scale,.59));transform-origin:top left;border:0;pointer-events:none}
+.status,.browser-bar{position:absolute;left:0;right:0;background:#f0e6ee;color:#2c1d30;font-size:11px;display:flex;align-items:center;padding:0 12px;z-index:1}
+.status{height:23px;top:0;justify-content:space-between}
+.browser-bar{height:35px;bottom:0;justify-content:space-between}
+[data-os="android"] .browser-bar{bottom:auto;top:23px}
+[data-os="android"] .screen{top:58px;bottom:0}
+.trigger{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:18px}
+.trigger svg{width:18px;height:18px;display:block}
+.phone[data-step="0"] .trigger{outline:3px solid #efa33f;background:#ffe3b0}
+.overlay{position:absolute;z-index:2;inset:0;display:grid;align-content:end;padding:14px;background:#10061888}
+.overlay[hidden]{display:none}
+.sheet{background:#f7eef5;color:#2d1a30;border-radius:14px;padding:16px 10px;text-align:left;font-size:13px}
+.sheet p{margin:0 0 12px;font-weight:700}
+.sheet strong{display:block;padding:9px 5px;border:2px solid #dc8f29;border-radius:7px;background:#ffebca}
+.complete-phone{display:block;width:100%;height:484px;object-fit:contain}
+.complete-phone[hidden]{display:none}
+.dots{display:flex;justify-content:center;gap:4px;margin:9px 0 7px}
+.dot{width:30px;height:28px;padding:0;border:0;background:none;display:grid;place-items:center}
+.dot::before{content:"";height:8px;width:8px;background:#bd9db6;border-radius:20px}
+.dot[aria-current="step"]::before{width:20px;background:#f0bf71}
+.caption{min-height:77px;max-width:320px;margin:0 auto;padding:0 10px}
+.caption strong{display:block;color:#f5cd83}
+.caption p{margin:4px 0 0}
+.guide-note{margin-top:21px;font-size:14px}
+</style>
+<link rel="stylesheet" href="bomb-final.css?v=44">
+<style>.floating{display:none}
+@media(min-width:900px){
+.floating{position:fixed;display:grid;justify-items:center;gap:8px;right:24px;bottom:44px;z-index:90;touch-action:none}
+.floating[style*="top:"]{bottom:auto}
+#floatActions{display:grid;gap:7px}
+#floatActions[hidden]{display:none}
+#floatActions button,#floatToggle{cursor:pointer;color:white;background:#561b46;border:1px solid #f7cbef;border-radius:14px;padding:6px;min-width:80px}
+#floatActions button{display:grid;justify-items:center;gap:4px}
+#floatActions svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.7}
+#floatToggle.is-collapsed{width:100px;padding:0;background:transparent;border:0}
+.float-gift-icon{width:100%;display:block;pointer-events:none}
+}
+#bombQuickPanel{position:fixed;z-index:92;width:min(340px,calc(100vw - 100px));max-height:calc(100dvh - 30px);overflow:auto;padding:15px 14px 13px;border:1.5px solid #f3a9e4;border-radius:18px;background:linear-gradient(155deg,#501238 0%,#300b2a 70%,#27051e 100%);box-shadow:0 0 15px #ff5ce484, inset 0 0 16px #ff74c01f;color:#fff6e7;font-family:inherit}
+#bombQuickPanel[hidden]{display:none!important}
+#bombQuickPanel *{box-sizing:border-box}
+.bqp-head{display:flex;gap:10px;align-items:center;padding-right:22px;margin-bottom:10px}
+.bqp-icon{flex:none;width:42px;height:42px;display:grid;place-items:center;border:1px solid #f2bc75;border-radius:12px;background:linear-gradient(145deg,#7f1b55,#3e0a35);box-shadow:0 0 9px #f991a077;font-size:22px}
+.bqp-title{font-size:19px;font-weight:800;color:#ffd75c}.bqp-sub{font-size:11px;color:#efd5e6;line-height:1.7;margin-top:4px}
+.bqp-close{position:absolute;top:8px;right:10px;color:#ffe286;background:none;border:0;font-size:22px;cursor:pointer;line-height:1;padding:3px}
+.bqp-items{display:grid;gap:7px;margin-top:11px}
+.bqp-item{display:flex;gap:10px;align-items:center;width:100%;border:1px solid #a05283;border-radius:11px;padding:10px 11px;color:#ffe58c;text-align:left;background:#5b204a73;cursor:pointer;font:inherit;min-height:52px}
+.bqp-item:hover,.bqp-item:focus-visible{background:#74345b;border-color:#ffd77e;outline:none}
+.bqp-num{display:grid;place-items:center;flex:none;width:23px;height:23px;color:#281007;font-weight:800;font-size:12px;border-radius:50%;background:linear-gradient(#fff29f,#ffc51e)}
+.bqp-rowtext{display:flex;flex-direction:column;gap:2px;flex:1}.bqp-rowtext strong{font-size:14px}.bqp-rowtext small{color:#d9aecb;font-size:10px}.bqp-chevron{font-size:17px;color:#ffe270}
+.bqp-cta{display:block;width:100%;margin-top:11px;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(#fff7b2,#ffd43a 55%,#ec9d09);box-shadow:0 3px 11px #ffac4891;color:#2b1700;font-weight:900;font-size:15px;cursor:pointer}
+.bqp-foot{margin:8px 0 0;text-align:center;font-size:10px;color:#b989ad}
+@media(max-width:899px){#bombQuickPanel{display:none!important}}
+
+</style>
+<script src="app-install.js?v=43" defer></script><script src="demo-member.js" defer></script>
+<link rel="stylesheet" href="shared-footer.css?v=56">
+<link rel="stylesheet" href="button-depth.css">
+<style id="bomb-site-theme-css">
+#settingsView .settings-back { display:none; }
+.settings-panel {
+  margin:14px 0; padding:clamp(12px,2vw,22px); border:1px solid #8a6650;
+  border-radius:12px; background:#281629; color:#fff0d8;
+}
+.settings-panel h2 { margin:0 0 14px; font-size:18px; }
+.settings-options {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));
+  gap:10px; padding:0; margin:0; border:0; min-inline-size:0;
+}
+.settings-option { position:relative; display:grid; gap:6px; cursor:pointer; }
+.settings-option input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.settings-option span {
+  display:grid; gap:5px; align-content:start; height:100%; padding:7px;
+  border:1px solid #a089756e; border-radius:8px; font-weight:650;
+}
+.settings-option small { font-size:12px; font-weight:500; }
+.settings-option input:checked + span { outline:2px solid #d4a65d; outline-offset:-2px; }
+.settings-option input:focus-visible + span { outline:2px solid #b08341; outline-offset:2px; }
+.settings-option i {
+  display:block; height:26px; border-radius:5px; border:1px solid #8e795a;
+  background:linear-gradient(106deg,var(--swatch-base) 0 55%,var(--swatch-panel) 55% 80%,var(--swatch-accent,#d6aa61) 80%);
+}
+.settings-original { --swatch-base:#1d081f; --swatch-panel:#421c35; }
+.settings-volume { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.settings-volume input { flex:1 1 130px; min-width:0; accent-color:#c89649; }
+.settings-volume output { min-width:45px; text-align:end; font-variant-numeric:tabular-nums; }
+.settings-volume button { padding:6px 14px; }
+.settings-haptics { display:none; }
+@media (max-width:899px) {
+  #settingsView .settings-back { display:inline-flex; margin-block-end:10px; }
+  .settings-haptics { display:block; }
+  .settings-haptics label { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .settings-haptics input { width:22px; height:22px; accent-color:#c89649; }
+  #site-haptic-status:empty { display:none; }
+}
+
+
+html[data-site-theme] body {
+  background:var(--site-bg) !important;
+  color:var(--site-heading);
+}
+html[data-site-theme] body :is(.top,.mobile-bottom,.mobile-nav,#bombQuickPanel,.dropdown,.floating) {
+  background-color:#252426;
+}
+html[data-site-theme] body :is(.top,.mobile-bottom,.mobile-nav),
+html[data-site-theme] body :is(#bombQuickPanel,.dropdown) {
+  background-image:linear-gradient(180deg,#333236,#202023) !important;
+  border-color:#746852;
+  color:var(--site-bar-ink);
+}
+html[data-site-theme] body :is(
+  .deposit-side,.deposit-tile,.deposit-notes,.withdraw-form,.withdraw-turnover,
+  .profile-panel,.member-tile-panel,.personal-account,.transfer-grid li,.transfer-toolbar,
+  .catalog-card,.catalog-categories,.desktop-game-card,.announcement,.news,.settings-panel,
+  #bombQuickPanel .bqp-item
+) {
+  background:var(--site-surface) !important;
+  border-color:var(--site-edge) !important;
+  color:var(--site-ink);
+}
+html[data-site-theme] body :is(.deposit-content > div > h1,.deposit-content header > h1,.deposit-content legend,.section-head h2) {
+  color:var(--site-heading);
+}
+html[data-site-theme] body :is(.deposit-tile strong,.deposit-tile .deposit-range,.deposit-side h2,
+  .withdraw-count-label,.withdraw-count-value,.withdraw-count-value strong,.withdraw-row output,
+  .withdraw-row strong,.withdraw-form small,.deposit-notes h2,#depositForm :is(h2,label[for])) {
+  color:var(--site-ink);
+}
+html[data-site-theme] body :is(.bind-form,#depositForm) :is(input:not([type="radio"],[type="checkbox"]),select) {
+  background:var(--site-field);
+  border-color:var(--site-edge);
+  color:var(--site-ink);
+}
+html[data-site-theme] :is(.deposit-side,.member-tile-panel) :is(a,button):not([aria-current="page"],.goldbtn) {
+  color:var(--site-ink);
+}
+
+/* The preview uses the same color tokens as the surrounding page. */
+.settings-preview {
+  margin-block-start:16px; overflow:hidden; border:1px solid var(--site-edge,#89614e);
+  border-radius:10px; background:var(--site-bg,#1d081f); color:var(--site-heading,#ffe2a0);
+}
+.settings-preview header {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:9px 12px; background:var(--site-surface,#421c35); color:var(--site-ink,#fff0d8);
+}
+.settings-preview header small { font-size:12px; }
+.settings-preview-body { padding:clamp(10px,2vw,16px); }
+.settings-preview-body > strong { display:block; margin-block-end:8px; }
+.settings-preview-card {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+  padding:10px; border:1px solid var(--site-edge,#89614e); border-radius:8px;
+  background:var(--site-surface,#421c35); color:var(--site-ink,#fff0d8);
+}
+.settings-preview-action {
+  padding:5px 9px; border:1px solid #e0b370; border-radius:8px;
+  color:#2d2116; background:linear-gradient(#fff1c1,#cca056);
+}
+
+@media (min-width:900px) {
+  html body .deposit-layout .deposit-side > nav > :is(a,button) {
+    display:flex; justify-content:center; align-items:center; gap:6px; text-align:center;
+    min-height:38px; padding-inline:10px;
+  }
+  html body .deposit-layout .deposit-side :is(h2,nav h2) { text-align:center; }
+}
+@media (max-width:899px) {
+  .member-mobile-services .member-download-tile { grid-column:1/-1; }
+  .member-mobile-services .member-download-tile a {
+    grid-auto-flow:column; justify-content:center; align-items:center; gap:8px; min-height:44px;
+  }
+  .member-download-tile .account-tile-icon { width:24px; height:24px; padding:3px; }
+}
+
+/* Use theme colors for both the resting surface and its interaction states. */
+html[data-site-theme] {
+  --site-active:#684c29;
+  --site-raise:inset 0 1px 0 #fff5dc50,0 2px 0 color-mix(in srgb,var(--site-edge),#121212 35%),0 4px 5px #0003;
+  --site-pressed:inset 0 2px 4px #0004,0 1px 2px #0004;
+}
+html[data-site-theme] body :is(
+  .deposit-layout .deposit-side nav > :is(a,button),.account-tiles > :is(a,button),
+  .catalog-categories button,.catalog-favorites,.profile-tabs button,.inbox-filters button,
+  .deposit-quick button,.outline-gold,.bind-tabs button,.room-transfer [data-confirm],
+  .bqp-item,.modal-content-list button
+) {
+  background:var(--site-surface) !important; color:var(--site-ink) !important;
+  border-color:var(--site-edge) !important; box-shadow:var(--site-raise) !important;
+}
+html[data-site-theme] body :is(
+  .deposit-layout .deposit-side nav > :is(a,button),.account-tiles > :is(a,button),
+  .catalog-categories button,.catalog-favorites,.profile-tabs button,.inbox-filters button,
+  .deposit-quick button,.outline-gold,.bind-tabs button,.room-transfer [data-confirm],
+  .bqp-item,.modal-content-list button
+):is(:hover,:focus-visible):not(:disabled,[aria-disabled="true"]) {
+  background:color-mix(in srgb,var(--site-surface),var(--site-accent) 16%) !important;
+  border-color:var(--site-accent) !important;
+}
+html[data-site-theme] body :is(
+  .deposit-layout nav,.catalog-categories,.profile-tabs,.inbox-filters,.bind-tabs,.primary-menu,.mobile-bottom
+) :is([aria-current="page"],[aria-current="location"],[aria-pressed="true"],.selected,.active) {
+  background:var(--site-action) !important;
+  color:var(--site-action-ink) !important; border-color:var(--site-accent) !important;
+}
+html[data-site-theme] body .mobile-bottom :is([aria-current="page"],.active) :is(svg,span) { color:inherit; }
+html[data-site-theme] body :is(
+  .deposit-layout nav > :is(a,button),.catalog-categories button,.outline-gold,.goldbtn,.catalog-favorites,
+  .profile-tabs button,.inbox-filters button,.deposit-quick button,.bqp-item,.modal-content-list button
+):active:not(:disabled,[aria-disabled="true"]) { box-shadow:var(--site-pressed) !important; }
+
+html[data-site-theme] body :is(
+  .modal,.bank-examples,.room-transfer,.saved-games-dialog,#saved-games-dialog,
+  .live-detail-dialog,#event-details,#sports-event,#bombQuickPanel,.avatar-dialog,
+  .catalog-controls input,.marquee,.catalog-card footer,.desktop-game-caption,
+  .member-app-tile,.withdraw-turnover,.room-transfer-direction div
+) {
+  background:var(--site-surface) !important; color:var(--site-ink) !important;
+  border-color:var(--site-edge) !important;
+}
+html[data-site-theme] body :is(.catalog-controls input,.room-transfer input,.modal input) {
+  background:var(--site-field) !important; color:var(--site-ink) !important;
+  border-color:var(--site-edge) !important;
+}
+html[data-site-theme] body :is(.catalog-controls input,.room-transfer input,.modal input)::placeholder {
+  color:var(--site-ink); opacity:.7;
+}
+html[data-site-theme] body :is(
+  .modal,.bank-examples,.room-transfer,.live-detail-dialog,#saved-games-dialog,
+  #bombQuickPanel,.catalog-card footer,.desktop-game-caption,.withdraw-turnover
+) :is(h1,h2,h3,p,strong,small,output,.bqp-title,.bqp-sub,.bqp-chevron) {
+  color:var(--site-ink); text-shadow:none;
+}
+html[data-site-theme] body .room-transfer header { background:var(--site-field); }
+html[data-site-theme] body :is(.hero,.marquee,.mobile-bottom,.mobile-nav,.catalog-card) {
+  border-color:var(--site-edge) !important; box-shadow:0 3px 9px #0003 !important;
+}
+html[data-site-theme] body :is(.hero)::before,
+html[data-site-theme] body :is(.mobile-bottom,.mobile-nav)::before {
+  border-color:var(--site-edge) !important; box-shadow:none !important;
+}
+html[data-site-theme] body :is(.catalog-group h2,.desktop-game-section h2,.marquee a) { color:var(--site-heading); }
+html[data-site-theme] body .marquee a { color:var(--site-ink); }
+html[data-site-theme] body .account-tiles .account-tile-icon { color:inherit; }
+html[data-site-theme] body .deposit-layout nav [aria-current="page"] .account-tile-icon { color:#523819; }
+
+.settings-red { --swatch-base:#121212; --swatch-panel:#441012; --swatch-accent:#ffb464; }
+html[data-site-theme="red"] {
+  --site-bg:#121212; --site-surface:#441012; --site-field:#280a0b; --site-ink:#fff1dc;
+  --site-heading:#ffd08a; --site-edge:#794039; --site-bar:#211314; --site-bar-ink:#ffe6d4; --site-accent:#ffb464;
+  --site-action:linear-gradient(#a51e19,#620906); --site-action-ink:#fff7e9;
+}
+
+.settings-navy { --swatch-base:#090f26; --swatch-panel:#142348; --swatch-accent:#e9c578; }
+html[data-site-theme="navy"] {
+  --site-bg:#090f26; --site-surface:#142348; --site-field:#101a36; --site-ink:#eef2ff;
+  --site-heading:#f0d69b; --site-edge:#526184; --site-bar:#101a34; --site-bar-ink:#eef2ff; --site-accent:#e9c578;
+  --site-action:linear-gradient(#ead091,#bc8c47); --site-action-ink:#24160a;
+}
+
+.settings-indigo { --swatch-base:#100d1d; --swatch-panel:#241936; --swatch-accent:#dfbf83; }
+html[data-site-theme="indigo"] {
+  --site-bg:#100d1d; --site-surface:#241936; --site-field:#1a1229; --site-ink:#f6edff;
+  --site-heading:#f1d49c; --site-edge:#634a7d; --site-bar:#191126; --site-bar-ink:#f6edff; --site-accent:#dfbf83;
+  --site-action:linear-gradient(#70519c,#3b245e); --site-action-ink:#fff7e9;
+}
+
+.settings-bronze { --swatch-base:#21160f; --swatch-panel:#38241a; --swatch-accent:#e1a765; }
+html[data-site-theme="bronze"] {
+  --site-bg:#21160f; --site-surface:#38241a; --site-field:#2b1b13; --site-ink:#fff0dc;
+  --site-heading:#f1c287; --site-edge:#805b42; --site-bar:#2c1c14; --site-bar-ink:#fff0dc; --site-accent:#e1a765;
+  --site-action:linear-gradient(#a06b36,#613716); --site-action-ink:#fff7e9;
+}
+
+
+.settings-gold { --swatch-base:#111111; --swatch-panel:#25231f; --swatch-accent:#ebc37d; }
+html[data-site-theme="gold"] {
+  --site-bg:#111111; --site-surface:#25231f; --site-field:#191815; --site-ink:#fff2d7;
+  --site-heading:#f2d09a; --site-edge:#6c5a3c; --site-bar:#191815; --site-bar-ink:#fff2d7; --site-accent:#ebc37d;
+  --site-action:linear-gradient(#f9db9d,#b48640); --site-action-ink:#24160a;
+}
+
+/* Color the shared controls without tinting game or banner artwork. */
+html[data-site-theme] body :is(.goldbtn,.gold-btn,.app-install-link,.deposit-mini,.room-transfer [data-enter]) {
+  background:var(--site-action) !important; color:var(--site-action-ink) !important;
+  border-color:var(--site-accent) !important;
+}
+html[data-site-theme] body :is(.goldbtn,.gold-btn,.app-install-link,.deposit-mini,.room-transfer [data-enter]):hover:not(:disabled) { filter:brightness(1.1); }
+html[data-site-theme] body :is(.goldbtn,.gold-btn,.app-install-link,.deposit-mini,.room-transfer [data-enter]):active:not(:disabled) { filter:brightness(.92); }
+html[data-site-theme] body :is(.app-install,.app-install-banner,.app-install-bar,.member-menu,#walletMenu,#languageMenu) {
+  background:var(--site-bar) !important; color:var(--site-bar-ink);
+}
+html[data-site-theme] body :is(.dropdown,.top) :is(.wallet-readout,.wallet-balance,#languageLabel,.desktop-account-entry,.member-menu a) {
+  color:var(--site-bar-ink);
+}
+html[data-site-theme] body .settings-preview header { background:var(--site-bar); color:var(--site-bar-ink); }
+html[data-site-theme] body .settings-preview-action {
+  background:var(--site-action); color:var(--site-action-ink); border-color:var(--site-accent);
+}
+html[data-site-theme] body .deposit-tile:has(input:checked) {
+  border-color:var(--site-accent) !important;
+  box-shadow:inset 0 0 0 1px var(--site-accent),0 2px 7px #0003;
+}
+html[data-site-theme] body .deposit-tile:has(input:checked)::after { background:var(--site-accent); color:var(--site-bg); }
+html[data-site-theme] body .account-tiles .account-tile-icon { color:inherit; }
+html[data-site-theme] body .deposit-layout nav [aria-current="page"] .account-tile-icon { color:var(--site-action-ink); }
+html[data-site-theme] body :is(.settings-volume input,.settings-haptics input) { accent-color:var(--site-accent); }
+
+.sidebar-icon {
+  width:18px; height:18px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;
+}
+
+@media (min-width:900px) {
+  html body .deposit-layout .deposit-side {
+    background:none !important; border:0 !important; border-radius:0; box-shadow:none !important;
+    padding:8px clamp(8px,1vw,16px) 8px 0;
+    color:var(--site-heading,#ffeddb);
+  }
+  html body .deposit-layout .deposit-side :is(h2,nav h2) {
+    text-align:start; padding-inline:12px; color:var(--site-heading,#ffdb8a);
+    border-color:var(--site-edge,#694153);
+  }
+  html body .deposit-layout .deposit-side nav > :is(a,button) {
+    display:flex; align-items:center; justify-content:flex-start; gap:10px; min-height:38px;
+    padding:7px 12px; text-align:start; background:none !important; border:0 !important;
+    box-shadow:none !important; color:var(--site-heading,#fff1e5) !important;
+  }
+  html body .deposit-layout .deposit-side nav > :is(a,button):is(:hover,:focus-visible) {
+    background:color-mix(in srgb,var(--site-heading,#ffe1b3),transparent 91%) !important;
+  }
+  html body .deposit-layout .deposit-side nav > a[aria-current="page"] {
+    background:color-mix(in srgb,var(--site-accent,#f3c476),transparent 75%) !important;
+    box-shadow:inset 2px 0 var(--site-accent,#f3c476) !important; font-weight:750;
+  }
+  html body .top .primary-menu > button {
+    position:relative; background:none !important; border:0 !important; border-radius:0;
+    box-shadow:none !important; color:var(--site-bar-ink,#fff1db) !important;
+  }
+  html body .top .primary-menu > button:is(.selected,[aria-current],:hover,:focus-visible)::after {
+    content:""; height:2px; border-radius:2px; position:absolute; bottom:3px;
+    inset-inline:22%; background:var(--site-accent,#edc577);
+  }
+  html body .top :is(#memberMenuButton,#inboxBell) { border:0; box-shadow:none; background:none; }
+}
+
+@media (max-width:899px) {
+  html body .top .top-actions { min-width:0; gap:clamp(3px,1.4vw,10px); align-items:center; }
+  html body .top .top-actions :is(#walletBtn,#languageBtn,#inboxBell) {
+    margin:0; box-shadow:none !important; white-space:nowrap;
+  }
+  html body .top .top-actions #walletBtn { padding-inline:clamp(2px,1vw,8px); }
+  html body .top .top-actions #languageBtn { padding-inline:clamp(3px,1vw,7px); }
+  html body .top .top-actions #inboxBell { border:0; background:none; }
+
+  html body .member-mobile-dashboard .member-tile-panel {
+    background:none !important; box-shadow:none !important; border:none !important;
+    padding:0; border-radius:0;
+  }
+  html body .member-mobile-dashboard .account-tiles > :is(a,button) {
+    color:var(--site-heading,#fff1dd) !important; border:0 !important;
+    box-shadow:none !important; background:none !important; min-height:62px;
+  }
+  html body .member-mobile-dashboard .account-tiles > :is(a,button):is(:active,:hover,:focus-visible) {
+    background:color-mix(in srgb,var(--site-heading,#fff1dd),transparent 90%) !important;
+  }
+  html body .member-mobile-dashboard .account-tile-icon {
+    width:25px; height:25px; padding:0; color:inherit; box-shadow:none;
+    border:0; background:none; filter:none;
+  }
+  html body .member-mobile-services { border-block-start:1px solid var(--site-edge,#694153); padding-block-start:10px; }
+  html body .member-mobile-services h2 { color:var(--site-heading,#ffdb8a); }
+  html body .member-mobile-services .member-download-tile a { min-height:44px; }
+  html[data-site-theme] body .mobile-bottom {
+    background:var(--site-bar) !important; border:1px solid var(--site-edge) !important;
+    box-shadow:0 4px 14px #0005 !important;
+  }
+  html[data-site-theme] body .mobile-bottom .dock-surface { visibility:hidden; }
+  html[data-site-theme] body .mobile-bottom::after { background:var(--site-bar); }
+  html[data-site-theme] body .mobile-bottom button:not(.active) {
+    color:var(--site-bar-ink) !important; border-color:transparent; box-shadow:none;
+  }
+  html[data-site-theme] body .mobile-bottom svg.nav-art { color:inherit; }
+}
+
+html[data-site-theme] body header.top {
+  background:var(--site-bar) !important;
+  border-color:var(--site-edge) !important;
+  color:var(--site-bar-ink) !important;
+}
+html[data-site-theme] body header.top .primary-menu > button,
+html[data-site-theme] body header.top :is(#memberMenuButton,#walletBtn,.wallet-amount,[data-room-wallet],#languageLabel) {
+  color:var(--site-bar-ink) !important;
+}
+html[data-site-theme] body footer.shared-footer {
+  background:var(--site-bar) !important;
+  color:var(--site-bar-ink) !important;
+  border-color:var(--site-edge) !important;
+}
+html[data-site-theme] body footer.shared-footer > span,
+html[data-site-theme] body footer.shared-footer > div > button {
+  color:var(--site-bar-ink) !important;
+}
+html[data-site-theme] body footer.shared-footer > div > button {
+  background:none;
+  border:0;
+  box-shadow:none;
+}
+html[data-site-theme] body .floating,
+html[data-site-theme] body .floating #floatToggle.is-collapsed {
+  background:transparent !important;
+  box-shadow:none !important;
+}
+
+@media (min-width:900px) {
+  html[data-site-theme] body .deposit-layout .deposit-side {
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+  }
+  html[data-site-theme] body .deposit-layout .deposit-side nav > :is(a,button) {
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    color:var(--site-heading) !important;
+  }
+  html[data-site-theme] body .deposit-layout .deposit-side nav > :is(a,button):is(:hover,:focus-visible) {
+    background:color-mix(in srgb,var(--site-heading),transparent 92%) !important;
+  }
+  html[data-site-theme] body .deposit-layout .deposit-side nav > a[aria-current="page"] {
+    background:color-mix(in srgb,var(--site-accent),transparent 80%) !important;
+    box-shadow:inset 2px 0 var(--site-accent) !important;
+  }
+}
+
+.settings-preview { background:none; }
+.settings-preview > header { background:var(--site-surface,#421c35); color:var(--site-ink,#fff0d8); }
+.settings-preview iframe {
+  display:block; width:100%; height:clamp(220px,37vw,440px);
+  border:0; background:#1d081f; pointer-events:none;
+}
+.settings-theme-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-block-start:14px; }
+.settings-theme-actions button { min-height:40px; padding:6px 16px; }
+.settings-theme-actions button:disabled { opacity:.55; cursor:default; }
+.settings-theme-actions p { margin:0; font-size:.875rem; }
+
+
+html body header.top .top-actions #walletBtn {
+  min-width:0; min-height:0; width:auto; height:auto;
+  display:inline-flex; justify-content:center; align-items:center;
+  padding:5px 7px; margin:0;
+  background:transparent !important; border:0 !important; border-radius:5px;
+  box-shadow:none !important; color:var(--site-bar-ink,#ffdf8d) !important;
+  text-shadow:none !important; white-space:nowrap;
+}
+html body header.top #walletBtn .wallet-amount {
+  display:flex; align-items:baseline; gap:5px; color:inherit !important;
+  line-height:1.2; font-weight:750; font-variant-numeric:tabular-nums;
+}
+html body header.top #walletBtn .wallet-line-label {
+  margin:0; font-size:.72em; font-weight:550; color:inherit;
+}
+html body header.top #walletBtn :is(.wallet-icon,.wallet-chevron) { display:none !important; }
+@media (min-width:900px) {
+  html body header.top #walletBtn .wallet-amount { font-size:clamp(15px,1.15vw,21px); }
+  html body header.top #walletBtn .wallet-account-mobile { display:none; }
+}
+@media (max-width:899px) {
+  html body header.top .top-actions #walletBtn { padding:3px 1px; }
+  html body header.top #walletBtn .wallet-readout { gap:2px; }
+  html body header.top #walletBtn .wallet-amount { font-size:clamp(11px,3vw,15px); }
+  html body header.top #walletBtn .wallet-line-label { display:none; }
+}
+
+</style>
+<link rel="stylesheet" href="promotion-preview.css">
+<script src="promotion-preview.js"></script>
+</head>
+<body>
+<div class="app-install-strip" hidden>
+  <img src="assets/app_logo.png" alt="" width="32" height="32">
+  <strong>BOMB 娛樂平台</strong>
+  <a class="app-install-link" href="#install-guides">APP 下載</a>
+  <button class="app-install-dismiss" type="button" aria-label="關閉 APP 下載提示">×</button>
+</div>
+<main>
+<a href="index.html">‹ 返回 BOMB 首頁</a>
+<header id="install-guides">
+<div class="brand"><img src="assets/app_logo.png" alt="">BOMB 娛樂平台</div>
+<h1>加入手機主畫面</h1>
+<p>依手機系統查看圖解，將 BOMB 網頁加到主畫面。</p>
+<nav aria-label="系統教學"><a href="#ios">iPhone 安裝教學</a><a href="#android">Android 安裝教學</a></nav>
+</header>
+<div id="tutorials"></div>
+<p class="guide-note">圖中瀏覽器按鈕與選單為操作示意，實際位置及名稱依系統版本而異。請在手機瀏覽器開啟 BOMB 首頁，再照步驟操作。</p>
+</main>
+<script>
+const guides = [
+  { id:'ios', title:'iPhone／Safari 安裝教學', browser:'Safari', trigger:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10H5v11h14V10h-3m-4 6V3m-4 4 4-4 4 4"/></svg>', steps:[
+    ['用 Safari 開啟 BOMB 首頁，點「分享」。'],
+    ['在分享選單往下找，點「加入主畫面」。','Safari 分享選單','＋ 加入主畫面'],
+    ['確認名稱後點「加入」。如有「以網頁 App 開啟」選項，可先開啟。','加入主畫面','加入'],
+    ['回到手機主畫面，點 BOMB 圖示即可開啟網頁。']
+  ]},
+  { id:'android', title:'Android／Chrome 安裝教學', browser:'Chrome', trigger:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>', steps:[
+    ['用 Chrome 開啟 BOMB 首頁，點右上角三點選單。'],
+    ['在選單中點「加到主畫面」。','Chrome 選單','＋ 加到主畫面'],
+    ['選擇「建立捷徑」，再確認新增。','加到主畫面','建立捷徑'],
+    ['回到手機主畫面，點 BOMB 圖示即可開啟網頁。']
+  ]}
+];
+
+for (const guide of guides) {
+  const section=document.createElement('section');
+  section.className='tutorial';
+  section.id=guide.id;
+  section.dataset.os=guide.id;
+  section.innerHTML=`
+    <h2>${guide.title}</h2>
+    <div class="stage">
+      <button class="arrow previous" type="button" aria-label="上一步">‹</button>
+      <div class="phone" data-step="0">
+        <div class="status" aria-hidden="true"><span>09:41</span><span>▰</span></div>
+        <div class="screen" inert><iframe src="index.html?preview=app-guide" title="BOMB 手機版首頁" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="browser-bar" aria-hidden="true"><span>${guide.browser} · BOMB</span><span class="trigger">${guide.trigger}</span></div>
+        <div class="overlay" hidden><div class="sheet"><p></p><strong></strong></div></div>
+
+      </div>
+      <img class="complete-phone" src="assets/app-guide/${guide.id}-home-screen.png" alt="${guide.title}完成畫面，BOMB 捷徑已出現在手機主畫面" loading="lazy" hidden>
+      <button class="arrow next" type="button" aria-label="下一步">›</button>
+    </div>
+    <div class="dots">${guide.steps.map((_,i)=>`<button type="button" class="dot" data-step="${i}" aria-label="步驟 ${i+1}"></button>`).join('')}</div>
+    <div class="caption" aria-live="polite"><strong></strong><p></p></div>`;
+  const find=selector=>section.querySelector(selector);
+  const dots=[...section.querySelectorAll('.dot')];
+  const preview=find('.screen');
+  new ResizeObserver(([entry]) => {
+    preview.style.setProperty('--preview-scale', entry.contentRect.width / 390);
+  }).observe(preview);
+  let step=0;
+  function render(index) {
+    step=index;
+    const [text, title, item]=guide.steps[step];
+    find('.phone').dataset.step=step;
+    find('.previous').disabled=step===0;
+    find('.next').disabled=step===guide.steps.length-1;
+    find('.overlay').hidden=!title;
+    find('.sheet p').textContent=title||'';
+    find('.sheet strong').textContent=item||'';
+    const complete=step===guide.steps.length-1;
+    find('.phone').hidden=complete;
+    find('.complete-phone').hidden=!complete;
+    find('.caption strong').textContent=`步驟 ${step+1}／${guide.steps.length}`;
+    find('.caption p').textContent=text;
+    dots.forEach((dot,i)=>dot.setAttribute('aria-current',i===step?'step':'false'));
+  }
+  find('.previous').addEventListener('click',()=>render(step-1));
+  find('.next').addEventListener('click',()=>render(step+1));
+  dots.forEach((dot,i)=>dot.addEventListener('click',()=>render(i)));
+  render(0);
+  document.getElementById('tutorials').append(section);
+}
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+<aside class="floating" aria-label="快速工具"><div id="floatActions" hidden><button data-action="help" aria-label="客服中心"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M6 24v-4a14 14 0 0 1 28 0v4m0 6c0 5-4 7-9 7"/><rect x="5" y="19" width="6" height="12" rx="2"/><rect x="29" y="19" width="6" height="12" rx="2"/></svg><span>客服中心</span></button><button data-action="promo" aria-label="優惠活動"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="5" y="15" width="30" height="8" rx="2"/><path d="M8 23v13h24V23M20 15v21m0-21c-15 0-12-12-5-8l5 8c15 0 12-12 5-8z"/></svg><span>優惠活動</span></button><button data-action="referral" aria-label="推薦好友"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="14" cy="13" r="6"/><circle cx="28" cy="12" r="6"/><path d="M4 33v-2a10 10 0 0 1 20 0v2zm22-12a9 9 0 0 1 10 9v3h-7"/></svg><span>推薦好友</span></button></div><button id="floatToggle" class="is-collapsed" aria-expanded="false" aria-controls="floatActions" aria-label="展開工具列"><img src="assets/desktop-home/gift.webp" alt="" aria-hidden="true" class="float-gift-icon"></button></aside><dialog id="guide-tools-dialog"><h3></h3><p></p><form method="dialog"><button>關閉</button></form></dialog>
+<script>
+function showModal(title,message) {
+  const panel = document.querySelector('#guide-tools-dialog');
+  panel.querySelector('h3').textContent = title;
+  panel.querySelector('p').textContent = message;
+  panel.showModal();
+}
+</script><script src="site-2.js?v=48"></script><script src="site-3.js"></script><footer class="footer shared-footer"><span>BOMB 娛樂平台</span><div><a href="index.html">返回首頁</a></div><picture class="footer-partners"><source media="(prefers-reduced-motion: reduce)" srcset="assets/desktop-home/partners.webp"><img src="assets/desktop-home/partners.gif" width="900" height="60" alt="合作商"></picture><span>18+　未滿18歲不得進入</span></footer>
+</body>
+</html>
