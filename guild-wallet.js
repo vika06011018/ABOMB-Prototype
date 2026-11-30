@@ -7,18 +7,24 @@
     ['demo016','2026/11/20 13:05',6800,300,100],
     ['demo017','2026/11/19 11:25',2800,0,40],
     ['demo021','2026/11/18 16:45',1800,100,0],
+    ...Array.from({length:29}, (_, index) => [
+      'demo' + String(22 + index).padStart(3,'0'),
+      '2026/10/' + String(30 - index).padStart(2,'0') + ' 10:30',
+      1500 + index * 230,
+      (index % 7) * 100,
+      (index % 4) * 50,
+    ]),
   ].map(([account,date,wallet,points,bonus]) => ({account,date,wallet,points,bonus}));
   const get = id => document.getElementById('guild-' + id);
   const view = document.querySelector('#guildMembersView');
   const query = get('account-query');
   const body = get('members-list');
   const selected = new Set();
-  const pageSize = 4;
+  const pageSize = 10;
   const format = new Intl.NumberFormat('zh-TW');
   const batchButtons = [...view.querySelectorAll('[data-guild-batch]')];
   const [previous,next] = view.querySelectorAll('[data-guild-page]');
   const pageCheck = get('select-page');
-  const selectResults = get('select-results');
   const clearSelection = get('clear-selection');
   const dialog = get('wallet-dialog');
   const form = get('wallet-form');
@@ -91,7 +97,6 @@
     pageCheck.checked = boxes.length > 0 && active === boxes.length;
     pageCheck.indeterminate = active > 0 && active < boxes.length;
     pageCheck.disabled = !boxes.length;
-    selectResults.disabled = !matching().length;
     clearSelection.disabled = selected.size === 0;
     get('selected').textContent = '已選 ' + selected.size + ' 位';
     for (const button of batchButtons) button.disabled = !selected.size;
@@ -140,10 +145,6 @@
       if (pageCheck.checked) selected.add(member.account);
       else selected.delete(member.account);
     }
-    updateSelection();
-  });
-  selectResults.addEventListener('click', () => {
-    for (const member of matching()) selected.add(member.account);
     updateSelection();
   });
   clearSelection.addEventListener('click', () => { selected.clear(); updateSelection(); });

@@ -91,3 +91,5 @@ html body .guild-view button.guild-red {
   .guild-wallet-table button { padding-inline:5px; font-size:12px; }
   .guild-wallet-identity small { font-size:10px; }
 }
+
+.guild-wallet-table .guild-registration-label { display:block; font-size:.75em; line-height:1.3; }
