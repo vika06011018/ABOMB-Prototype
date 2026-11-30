@@ -43,7 +43,7 @@ html[data-site-theme] body {
 html[data-site-theme] body :is(.top,.mobile-bottom,.mobile-nav,#bombQuickPanel,.dropdown,.floating) {
   background-color:#252426;
 }
-html[data-site-theme]:not([data-site-theme="white"]) body :is(.top,.mobile-bottom,.mobile-nav),
+html[data-site-theme] body :is(.top,.mobile-bottom,.mobile-nav),
 html[data-site-theme] body :is(#bombQuickPanel,.dropdown) {
   background-image:linear-gradient(180deg,#333236,#202023) !important;
   border-color:#746852;
@@ -212,12 +212,6 @@ html[data-site-theme="bronze"] {
   --site-action:linear-gradient(#a06b36,#613716); --site-action-ink:#fff7e9;
 }
 
-.settings-white { --swatch-base:#f9f8f6; --swatch-panel:#eeedea; --swatch-accent:#242321; }
-html[data-site-theme="white"] {
-  --site-bg:#f9f8f6; --site-surface:#eeedea; --site-field:#ffffff; --site-ink:#232220;
-  --site-heading:#222120; --site-edge:#ada9a2; --site-bar:#ffffff; --site-bar-ink:#232220; --site-accent:#242321;
-  --site-action:linear-gradient(#363533,#171715); --site-action-ink:#fff7e9;
-}
 
 .settings-gold { --swatch-base:#111111; --swatch-panel:#25231f; --swatch-accent:#ebc37d; }
 html[data-site-theme="gold"] {
@@ -352,11 +346,6 @@ html[data-site-theme] body footer.shared-footer > div > button {
   border:0;
   box-shadow:none;
 }
-html[data-site-theme="white"] body footer.shared-footer .footer-partners {
-  background:#252426;
-  border-radius:5px;
-  overflow:hidden;
-}
 html[data-site-theme] body .floating,
 html[data-site-theme] body .floating #floatToggle.is-collapsed {
   background:transparent !important;
@@ -395,25 +384,6 @@ html[data-site-theme] body .floating #floatToggle.is-collapsed {
 .settings-theme-actions button:disabled { opacity:.55; cursor:default; }
 .settings-theme-actions p { margin:0; font-size:.875rem; }
 
-html[data-site-theme="white"] body header.top {
-  background-color:#fbfaf8 !important;
-  background-image:none !important;
-  border-bottom:1px solid #d7d3cc !important;
-  color:#211f1d !important;
-  text-shadow:none !important;
-}
-html[data-site-theme="white"] body header.top :is(.primary-menu > button,#memberMenuButton,#languageBtn,#languageLabel) {
-  color:#211f1d !important;
-  text-shadow:none !important;
-  filter:none !important;
-}
-html[data-site-theme="white"] body header.top .primary-menu > button:is(.selected,[aria-current],:hover,:focus-visible) {
-  background:#eae7e2 !important;
-}
-html[data-site-theme="white"] body :is(.marquee,.marquee button,.marquee-motion,.marquee-window,.section-head h2) {
-  color:#302a24 !important;
-  text-shadow:none !important;
-}
 
 html body header.top .top-actions #walletBtn {
   min-width:0; min-height:0; width:auto; height:auto;
@@ -442,33 +412,3 @@ html body header.top #walletBtn :is(.wallet-icon,.wallet-chevron) { display:none
   html body header.top #walletBtn .wallet-line-label { display:none; }
 }
 
-/* Keep the white theme legible in the mobile header, ticker and dock. */
-@media (max-width:899px) {
-  html[data-site-theme="white"] body .app-install-strip {
-    background:#f5f3ef; border-color:#d7d3cc; color:#211f1d;
-  }
-  html[data-site-theme="white"] body .app-install-strip :is(strong,.app-install-dismiss) {
-    color:#211f1d; text-shadow:none;
-  }
-  html[data-site-theme="white"] body header.top .top-actions #walletBtn :is(.wallet-account,.wallet-amount,[data-room-wallet],.wallet-balance-icon) {
-    color:#211f1d !important; text-shadow:none;
-  }
-  html[data-site-theme="white"] body nav.mobile-bottom {
-    background:#fbfaf8 !important;
-    border-color:#d7d3cc !important;
-  }
-  html[data-site-theme="white"] body nav.mobile-bottom button:not(.active,.crown-zone),
-  html[data-site-theme="white"] body nav.mobile-bottom button:not(.active,.crown-zone) :is(svg,span,strong) {
-    color:#272521 !important; text-shadow:none !important;
-  }
-  html[data-site-theme="white"] body nav.mobile-bottom button.active:not(.crown-zone) {
-    background:#292623 !important; color:#fff !important;
-    border-color:transparent !important; box-shadow:none !important;
-  }
-  html[data-site-theme="white"] body nav.mobile-bottom .crown-zone strong {
-    color:#61430b !important; text-shadow:none !important;
-  }
-}
-html[data-site-theme="white"] body .marquee :is(.marquee-motion,.marquee-motion span,.marquee-window,.marquee-window svg) {
-  color:#302a24 !important; text-shadow:none !important;
-}
