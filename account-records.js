@@ -13,6 +13,27 @@
   const numbers = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 2 });
   const pageSize = 6;
   const dayMs = 86400000;
+  const taipeiTime = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei', timeStyle:'medium'});
+  const guildKey = 'bomb-demo-guild-point-records-v1';
+  const guildOption = select.querySelector('option[value="guild"]');
+  const isAgent = bombPromotion.isAgent;
+  guildOption.hidden = !isAgent;
+  guildOption.disabled = !isAgent;
+  let guildRows = [];
+  if (isAgent) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(guildKey));
+      if (Array.isArray(saved)) guildRows = saved;
+    } catch {}
+  }
+  window.guildPointRecords = {
+    rows: guildRows,
+    add(entries) {
+      const at = new Date().toISOString();
+      guildRows.unshift(...entries.map(entry => ({...entry, at})));
+      try { localStorage.setItem(guildKey, JSON.stringify(guildRows)); } catch {}
+    }
+  };
 
   // Rows are demonstration data. Offsets are measured from today's Taiwan calendar date.
   const records = {
@@ -44,8 +65,9 @@
     offer: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows: [
       [1,'06:50:14','優惠',288,'成功']
     ] },
+    guild: { columns: ['日期','會員帳號','操作','點數','狀態'], date: 0, money: [3], sum: 3 },
     rebate: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows:
-      [30.13,24.07,20.9,59.3,12.54,18.2,40.35].map((amount, i) => [i + 1,'00:00:00','全站',amount,'已派發']) }
+      [30.13,24.07,20.9,59.3,12.54,18.2,40.35] }
   };
 
   let period = 'today';
@@ -58,12 +80,31 @@
   }
 
   function render() {
-    const {columns, date, money, sum, rows} = records[select.value];
+    const type = select.value;
+    const {columns, date, money, sum} = records[type];
+    view.dataset.recordType = type;
     const today = new Date(taipeiDate.format(new Date()) + 'T00:00:00Z');
+    let rows = records[type].rows;
+    if (type === 'guild') {
+      rows = guildRows.map(({at, account, action, value, status}) => {
+        const timestamp = new Date(at);
+        const day = new Date(taipeiDate.format(timestamp) + 'T00:00:00Z');
+        return [(today - day) / dayMs, taipeiTime.format(timestamp), account, action, value, status];
+      });
+    }
+    if (type === 'rebate') {
+      const first = (today.getUTCDay() + 6) % 7 + 1;
+      const amounts = rows;
+      rows = [
+        ...amounts.slice(0, first).map((amount, offset) => [offset,'00:00:00','全站',amount,'已派發']),
+        ...amounts.map((amount, index) => [first + 6 - index,'00:00:00','全站',amount,'已派發'])
+      ];
+    }
     const filtered = rows.filter(([offset]) => matchesPeriod(offset, today));
-    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const perPage = type === 'rebate' ? 7 : pageSize;
+    const pages = Math.max(1, Math.ceil(filtered.length / perPage));
     page = Math.min(pages, Math.max(1, page));
-    const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
+    const visible = filtered.slice((page - 1) * perPage, page * perPage);
 
     heading.replaceChildren();
     const headerRow = heading.insertRow();
@@ -120,6 +161,14 @@
     page += Number(button.dataset.step);
     render();
   });
+  function openFromHash() {
+    if (isAgent && location.hash === '#game-records?type=guild') {
+      select.value = 'guild';
+      periods[0].click();
+    }
+  }
+  window.addEventListener('hashchange', openFromHash);
   window.addEventListener('pageshow', render);
+  openFromHash();
   render();
 })();

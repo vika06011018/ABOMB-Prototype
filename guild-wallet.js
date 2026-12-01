@@ -45,7 +45,7 @@
   const onPage = rows => rows.slice((page - 1) * pageSize, page * pageSize);
   const label = action => action === 'recover' ? '收回' : '贈送';
   const actionLabel = (action, member, kind) => {
-    if (action === 'send' && member) return kind === 'bonus' ? '贈點' : '轉點';
+    if (action === 'send' && member) return kind === 'bonus' ? '贈點' : '贈送';
     return label(action);
   };
   const category = kind => kind === 'points' ? '贈點' : '紅利';
@@ -109,8 +109,23 @@
     for (const button of batchButtons) button.disabled = !selected.size;
   }
 
+  const available = (member, kind) => Math.min(member[kind], member.wallet);
+
   function renderTotal() {
+    const {member, kind, action} = operation;
     const value = amount.valueAsNumber;
+    const preview = member && kind === 'points';
+    const recovering = action === 'recover';
+    const limit = preview && recovering ? available(member, kind) : 0;
+    const exceedsLimit = preview && recovering && value > limit;
+    const valid = amount.checkValidity() && !exceedsLimit;
+    submit.disabled = Boolean(preview && !valid);
+    error.textContent = exceedsLimit ? '最多可收回 ' + format.format(limit) + ' 點。' : '';
+    if (preview) {
+      get('wallet-preview-amount').textContent = valid ? format.format(value) + ' 點' : '—';
+      get('wallet-preview-balance').textContent = valid
+        ? format.format(member.wallet + (recovering ? -value : value)) + ' 點' : '—';
+    }
     get('wallet-total').textContent = operation.member || amount.disabled || !amount.checkValidity()
       ? '' : operation.members.length + ' 位 × ' + format.format(value) + ' 點 = ' + format.format(value * operation.members.length) + ' 點';
   }
@@ -118,7 +133,14 @@
   function renderFields() {
     const {member,kind,action} = operation;
     const all = !member && action === 'recover';
-    singleTabs.hidden = !member || kind === 'bonus';
+    const preview = Boolean(member) && kind === 'points';
+    singleTabs.hidden = !preview;
+    dialog.classList.toggle('guild-member-points', preview);
+    const previewLabel = get('wallet-preview-label');
+    previewLabel.textContent = action === 'recover' ? '本次收回' : '本次贈送';
+    for (const cell of [previewLabel, get('wallet-preview-amount'), ...dialog.querySelectorAll('.guild-wallet-after')]) {
+      cell.hidden = !preview;
+    }
     typeTabs.hidden = Boolean(member) || all;
     get('wallet-member').hidden = !member;
     get('recover-all').hidden = !all;
@@ -146,7 +168,7 @@
     form.reset();
     fields.hidden = false;
     review.hidden = true;
-    get('wallet-title').textContent = member ? category(kind) : '批次' + label(action);
+    get('wallet-title').textContent = member ? (kind === 'points' ? '該會員贈點' : category(kind)) : '批次' + label(action);
     if (member) {
       get('wallet-account').textContent = member.account;
       get('wallet-balance').textContent = format.format(member.wallet) + ' 點';
@@ -204,9 +226,12 @@
       member.wallet += delta;
     }
     const total = entries.reduce((sum, entry) => sum + entry.value, 0);
-    result.textContent = actionLabel(action, operation.member, kind) + '完成：' + entries.map(entry => entry.member.account).join('、') +
-      '，共 ' + format.format(total) + ' 點。' +
-      (skipped.length ? '未處理（無可收回額度）：' + skipped.map(entry => entry.member.account).join('、') + '。' : '');
+    const name = action === 'recover' ? '收回' : (kind === 'bonus' ? '紅利贈點' : '贈送');
+    window.guildPointRecords.add([...entries, ...skipped].map(({member,value}) => ({
+      account: member.account, action: name, value, status: value ? '成功' : '未收回'
+    })));
+    result.textContent = name + '完成，共 ' + entries.length + ' 位、' + format.format(total) + ' 點。';
+    get('operation-history').hidden = false;
     dialog.close();
     render();
   }
@@ -217,16 +242,15 @@
     const all = !member && action === 'recover';
     if (!all && !amount.reportValidity()) return;
     const value = amount.valueAsNumber;
-    const available = target => Math.min(target[kind],target.wallet);
     if (member) {
-      if (action === 'recover' && value > available(member)) {
-        error.textContent = '可收回額度不足，目前可收回 ' + format.format(available(member)) + ' 點。';
+      if (action === 'recover' && value > available(member, kind)) {
+        error.textContent = '可收回額度不足，目前可收回 ' + format.format(available(member, kind)) + ' 點。';
         return;
       }
       apply(action,kind,[{member,value}],[]);
       return;
     }
-    const entries = targets.map(target => ({member:target,value:all ? available(target) : value}));
+    const entries = targets.map(target => ({member:target,value:all ? available(target, kind) : value}));
     const eligible = entries.filter(entry => entry.value > 0);
     const skipped = entries.filter(entry => entry.value === 0);
     plan = {action,kind,eligible,skipped};
@@ -265,5 +289,13 @@
     plan = null;
     apply(action,kind,eligible,skipped);
   });
+  for (const record of window.guildPointRecords.rows) {
+    const member = members.find(item => item.account === record.account);
+    if (!member || record.status !== '成功') continue;
+    const kind = record.action === '紅利贈點' ? 'bonus' : 'points';
+    const delta = record.action === '收回' ? -record.value : record.value;
+    member[kind] += delta;
+    member.wallet += delta;
+  }
   render();
 })();

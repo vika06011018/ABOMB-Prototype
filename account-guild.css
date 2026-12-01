@@ -79,6 +79,17 @@ html body .guild-view button.guild-red {
 #guild-wallet-close { width:40px; height:40px; font-size:23px; color:var(--guild-gold); background:transparent; border:0; box-shadow:none; }
 #guild-wallet-member { display:grid; grid-template-columns:6em 1fr; gap:8px; margin:0 0 12px; }
 #guild-wallet-member dd { margin:0; font-weight:700; }
+.guild-member-points #guild-wallet-member {
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:0; font-variant-numeric:tabular-nums;
+}
+.guild-member-points #guild-wallet-member > * { padding:6px 8px; }
+.guild-member-points #guild-wallet-member dd { text-align:right; }
+.guild-member-points .guild-wallet-after { background:var(--guild-field); color:var(--guild-gold); }
+.guild-member-points dt.guild-wallet-after { border-radius:6px 0 0 6px; }
+.guild-member-points dd.guild-wallet-after { border-radius:0 6px 6px 0; }
+.guild-member-points #guild-wallet-input { min-height:42px; }
+#guild-operation-history { color:var(--guild-gold); text-decoration:underline; }
 #guild-wallet-type-label,#guild-wallet-input-label { display:block; margin:8px 0; }
 #guild-wallet-type { margin-inline-start:6px; padding:6px; color:var(--guild-ink); background:var(--guild-field); border:1px solid var(--guild-edge); border-radius:6px; }
 .guild-dialog-actions { display:flex; gap:8px; margin-top:12px; }
