@@ -6,6 +6,13 @@
   footer.shared-footer > span:first-child { color:#ffd678; font-weight:800; font-size:clamp(15px,1.2vw,20px); }
   footer.shared-footer > span:last-child { margin-inline-start:auto; }
   footer.shared-footer > div { display:flex; gap:clamp(7px,1vw,20px); white-space:nowrap; }
-  footer.shared-footer > div button { padding:3px; }
+  footer.shared-footer > div :is(button, a) { padding:3px; }
 }
-@media (max-width:899px) { footer.shared-footer { display:none; } }
+footer.shared-footer > div a { color: inherit; text-decoration: none; }
+footer.shared-footer > div a:hover { text-decoration: underline; }
+@media (max-width:899px) {
+  footer.shared-footer { display: block; padding: 12px 10px calc(88px + env(safe-area-inset-bottom)); text-align: center; }
+  footer.shared-footer > :not(div), footer.shared-footer > div button { display: none; }
+  footer.shared-footer > div { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+  footer.shared-footer > div a { padding: 6px; }
+}
