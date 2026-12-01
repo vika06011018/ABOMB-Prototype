@@ -2,6 +2,7 @@ const demoMember = (() => {
   const stateKey = 'bomb-demo-member-state';
   const query = new URLSearchParams(location.search);
   const filePreview = location.protocol === 'file:';
+  let afterLogin = 'index.html';
   const accountRoute = location.pathname.endsWith('/deposit.html');
   const memberActions = new Set(['deposit', 'withdraw', 'transfer', 'personal', 'member']);
 
@@ -25,7 +26,7 @@ const demoMember = (() => {
       if (isGuest) localStorage.setItem(stateKey, 'guest');
       else localStorage.removeItem(stateKey);
     } catch { /* The URL carries the guest state when storage is unavailable. */ }
-    location.assign(isGuest ? guestUrl('index.html') : 'index.html');
+    location.assign(isGuest ? guestUrl('index.html') : afterLogin);
   }
 
   function render() {
@@ -38,14 +39,15 @@ const demoMember = (() => {
     document.documentElement.classList.toggle('demo-guest', guest);
     const header = document.querySelector('.top-actions');
     let login = header?.querySelector('.demo-login');
-    if (!accountRoute && header && !login) {
+    if (guest && !accountRoute && header && !login) {
       login = document.createElement('button');
       login.type = 'button';
       login.className = 'outline-gold demo-login';
       login.textContent = '登入';
-      login.addEventListener('click', () => window.openDemoAuth());
+      login.addEventListener('click', () => { afterLogin = 'index.html'; window.openDemoAuth(); });
       header.prepend(login);
     }
+    if (login) login.hidden = !guest;
   }
 
   document.addEventListener('click', event => {
@@ -55,6 +57,8 @@ const demoMember = (() => {
     if (memberActions.has(control.dataset.action) || (control.matches('a') && new URL(control.href).pathname.endsWith('/deposit.html'))) {
       event.preventDefault();
       event.stopImmediatePropagation();
+      afterLogin = control.matches('a') && new URL(control.href).hash === '#referral'
+        ? 'deposit.html#referral' : 'index.html';
       window.openDemoAuth?.();
       return;
     }
@@ -70,6 +74,14 @@ const demoMember = (() => {
   render();
   return {
     login: () => setGuest(false),
+    openReferral() {
+      if (!readGuestState()) {
+        location.assign('deposit.html#referral');
+        return;
+      }
+      afterLogin = 'deposit.html#referral';
+      window.openDemoAuth?.();
+    },
     logout: () => setGuest(true),
     navigate(href) {
       location.assign(filePreview && readGuestState() ? guestUrl(href) : href);

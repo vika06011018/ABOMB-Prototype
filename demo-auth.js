@@ -1,4 +1,5 @@
 (() => {
+  const referral = typeof bombPromotion === 'undefined' ? null : bombPromotion.registrationReferral();
   const dialog = document.createElement('dialog');
   dialog.className = 'demo-auth';
   dialog.setAttribute('aria-labelledby', 'demo-auth-title');
@@ -35,6 +36,8 @@
         <label>密碼<input name="password" type="password" minlength="8" required placeholder="至少 8 個字元"></label>
         <label>確認密碼<input name="confirm" type="password" required placeholder="請再次輸入密碼"></label>
         <label>LINE<input name="line" required placeholder="請輸入 LINE ID"></label>
+        <label><span id="auth-referral-label">推薦碼</span><input id="auth-referral-code" name="referralCode" readonly placeholder="未帶入推薦碼" aria-describedby="auth-referral-note"></label>
+        <small id="auth-referral-note">從好友或公會的分享連結開啟註冊，即可自動帶入。</small>
         <label class="auth-consent"><input type="checkbox" name="consent" required><span>我已符合法定年齡並同意相關的 <a href="company.html#terms" target="_blank" rel="noopener">使用條款</a> 和 <a href="company.html#privacy" target="_blank" rel="noopener">隱私政策</a></span></label>
         <button class="goldbtn auth-submit" type="submit">註冊</button>
       </form>
@@ -53,6 +56,16 @@
   const title = dialog.querySelector('h2');
   const tabs = [...dialog.querySelectorAll('[role="tab"]')];
   const panels = [...dialog.querySelectorAll('section')];
+  const referralField = dialog.querySelector('#auth-referral-code');
+  const referralNote = dialog.querySelector('#auth-referral-note');
+  if (referral?.valid) {
+    dialog.querySelector('#auth-referral-label').textContent = referral.type === 'guild' ? '公會推薦碼' : '好友推薦碼';
+    referralField.defaultValue = referral.code;
+    referralNote.textContent = '已從分享連結帶入，無法修改。';
+  } else if (referral) {
+    referralNote.textContent = '推薦連結無效或已失效，請向分享者索取新連結。';
+  }
+
   const feedback = dialog.querySelector('.auth-feedback');
 
   function select(key, focus = true) {
@@ -139,17 +152,26 @@
         return;
       }
       const registered = Boolean(form.closest('#auth-register'));
+      const currentReferral = registered && referral ? bombPromotion.registrationReferral() : null;
+      if (currentReferral && !currentReferral.valid) {
+        notify('推薦連結無效或已失效，請向分享者索取新連結。');
+        return;
+      }
       form.reset();
       hint.hidden = true;
       select('login');
-      notify(registered ? '已完成示範註冊，可直接試用登入。' : '已完成示範重設。可使用測試資料試用登入。');
+      notify(registered ? (currentReferral
+        ? '已完成示範註冊，推薦碼：' + currentReferral.code + '。'
+        : '已完成示範註冊，可直接試用登入。') : '已完成示範重設。可使用測試資料試用登入。');
     });
   }
 
   window.openDemoAuth = () => {
     if (dialog.open) return;
-    select('login', false);
+    const initial = referral ? 'register' : 'login';
+    select(initial, false);
     dialog.showModal();
-    dialog.querySelector('#auth-login input').focus();
+    dialog.querySelector('#auth-' + initial + ' input').focus();
   };
+  if (referral && location.pathname.endsWith('/index.html')) window.openDemoAuth();
 })();
