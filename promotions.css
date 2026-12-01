@@ -32,12 +32,57 @@ html body .promo-filters > button[aria-pressed="true"] {
 .promo-item summary { position:relative; display:block; cursor:pointer; list-style:none; }
 .promo-item summary::-webkit-details-marker { display:none; }
 .promo-item summary:focus-visible { outline:2px solid #e9bb6b; outline-offset:-3px; }
-.promo-period {
-  position:absolute; inset-block-start:clamp(6px,1.1vw,16px); inset-inline-start:clamp(6px,1.1vw,16px);
-  padding:3px 8px; border:1px solid #e9bb6b; border-radius:6px;
-  color:#fff3d5; background:#171017eb; font-size:clamp(10px,1.25vw,14px);
-  font-weight:700; line-height:1.4; font-variant-numeric:tabular-nums;
+.promo-corner {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  justify-items: start;
+  pointer-events: none;
 }
+.promo-badge {
+  display: block;
+  padding: clamp(2px, .38vw, 6px) clamp(18px, 2.5vw, 38px) clamp(2px, .38vw, 6px) clamp(10px, 1.65vw, 24px);
+  border-bottom: 1px solid #a2a5ae;
+  border-radius: 0 0 11px 0;
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+  background: linear-gradient(180deg, #c8cbd3 0%, #fafbff 39%, #e3e5ec 68%, #a9adb8 100%);
+  color: #292e3c;
+  font-size: clamp(11px, 1.42vw, 21px);
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: .075em;
+  white-space: nowrap;
+}
+.promo-period {
+  margin-block-start: clamp(2px, .38vw, 6px);
+  margin-inline-start: clamp(5px, .85vw, 12px);
+  padding: 1px 6px;
+  border: 1px solid #a8adba;
+  border-radius: 4px;
+  color: #f7f4ed;
+  background: #150f15f2;
+  font-size: clamp(9px, 1.12vw, 15px);
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.promo-item[data-promo-category="vip"] .promo-badge {
+  border-block-end: 1px solid #e3bf76;
+  background: linear-gradient(180deg, #866331, #27201b 18%, #120f0e 64%, #49331c 100%);
+  color: #ffe0a4;
+  font-family: Georgia, "Noto Serif TC", "Songti TC", serif;
+  letter-spacing: .13em;
+  text-shadow: 0 1px 2px #100b06;
+  box-shadow: inset 0 1px #ffe1a4;
+}
+.promo-item[data-promo-category="vip"] .promo-period {
+  border-color: #aa8048;
+  color: #ffe6b8;
+}
+/* Artwork with an integrated corner badge keeps the same space above the HTML date. */
+.promo-item[data-badge-in-art] .promo-badge { visibility: hidden; }
 .promo-actions { display:flex; justify-content:flex-end; margin-block-start:14px; }
 .promo-actions .goldbtn {
   display:inline-flex; align-items:center; justify-content:center; min-height:44px;

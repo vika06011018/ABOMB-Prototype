@@ -115,7 +115,7 @@
       document.querySelector('#notice-heading').textContent = button.textContent.trim();
       for (const filter of filters) filter.setAttribute('aria-pressed', String(filter === button));
       for (const item of document.querySelectorAll('#announcementsView [data-notice]')) {
-        item.hidden = category !== 'all' && item.dataset.category !== category;
+        item.hidden = category !== 'all' && item.dataset.noticeCategory !== category;
       }
     });
   }

@@ -61,7 +61,7 @@
     ] },
     bonus: { columns: ['類型','日期','金額','狀態','會員帳號'], date: 1, money: [2], sum: 2, rows: [] },
     offer: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows: [
-      [0,'09:15:00','紅利',120,'成功'], [1,'06:50:14','優惠',288,'成功']
+      [0,'09:15:00','每週好運紅包',88,'成功'], [1,'06:50:14','優惠',288,'成功']
     ] },
     guild: { columns: ['日期','會員帳號','操作','點數','狀態'], date: 0, money: [3], sum: 3 },
     rebate: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows:
@@ -103,7 +103,7 @@
     }
     if (type === 'bonus') {
       const sentBonuses = guildRows.filter(isGuildBonus)
-        .map(({at, account, value, status}) => datedRow(at, today, '公會紅利贈送', value, status, account));
+        .map(({at, account, value, status}) => datedRow(at, today, '紅利', value, status, account));
       rows = [...sentBonuses, ...rows];
     }
     if (type === 'withdraw') {

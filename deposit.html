@@ -1310,21 +1310,15 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     <div class="records-type">
       <label for="records-type">交易類型</label>
       <select id="records-type">
-        <optgroup label="帳務">
-          <option value="deposit">儲值</option>
-          <option value="withdraw">提領</option>
-          <option value="transfer">轉點</option>
-          <option value="guild">會員互轉</option>
-        </optgroup>
-        <optgroup label="優惠與回饋">
-          <option value="offer">優惠</option>
-          <option value="bonus">紅利</option>
-          <option value="rebate">返水紀錄</option>
-        </optgroup>
-        <optgroup label="活動紀錄">
-          <option value="game" selected>遊戲紀錄</option>
-          <option value="login">登入歷史</option>
-        </optgroup>
+        <option value="deposit">儲值</option>
+        <option value="withdraw">提領</option>
+        <option value="transfer">轉點</option>
+        <option value="guild">會員互轉</option>
+        <option value="offer">優惠</option>
+        <option value="bonus">紅利</option>
+        <option value="rebate">返水紀錄</option>
+        <option value="game" selected>遊戲紀錄</option>
+        <option value="login">登入歷史</option>
       </select>
     </div>
   </header>
@@ -1932,7 +1926,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   </div>
   <section class="account-detail-card" aria-labelledby="notice-heading">
     <header class="account-detail-header"><h2 id="notice-heading">全部公告</h2><small>示範公告</small></header>
-    <details class="inbox-item" data-notice="site-1" data-category="site">
+    <details class="inbox-item" data-notice="site-1" data-notice-category="site">
       <summary>
         <span class="inbox-category">網站公告</span>
         <span class="inbox-title"><strong>會員中心服務更新</strong><small>會員中心提供錢包服務、交易紀錄及個人設定。</small></span>
@@ -1941,7 +1935,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       </summary>
       <div class="inbox-detail"><p>可從「會員中心」開啟密碼修改，從「帳務中心」查詢提領及交易紀錄。</p><a href="#personal-center">查看會員中心 ›</a></div>
     </details>
-    <details class="inbox-item" data-notice="game-1" data-category="game">
+    <details class="inbox-item" data-notice="game-1" data-notice-category="game">
       <summary>
         <span class="inbox-category">遊戲維護</span>
         <span class="inbox-title"><strong>遊戲館例行維護</strong><small>各遊戲館依每週、隔週、每月或不定時安排維護。</small></span>
@@ -1950,7 +1944,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       </summary>
       <div class="inbox-detail"><p>維護期間受影響的遊戲館暫停開放，請查看各館時段及國定假日順延備註。</p><a href="#maintenance">查看維護時間 ›</a></div>
     </details>
-    <details class="inbox-item" data-notice="bank-1" data-category="bank">
+    <details class="inbox-item" data-notice="bank-1" data-notice-category="bank">
       <summary>
         <span class="inbox-category">銀行維護</span>
         <span class="inbox-title"><strong>銀行轉帳通道維護</strong><small>維護期間，部分通道的儲值入帳與提領派發可能延後。</small></span>
@@ -1959,7 +1953,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       </summary>
       <div class="inbox-detail"><p>提交前請確認目前可用的通道。已送出的提領可查詢審核及派發進度。</p><a href="#game-records?type=withdraw">查看提領紀錄 ›</a></div>
     </details>
-    <details class="inbox-item" data-notice="site-2" data-category="site">
+    <details class="inbox-item" data-notice="site-2" data-notice-category="site">
       <summary>
         <span class="inbox-category">網站公告</span>
         <span class="inbox-title"><strong>登入安全提醒</strong><small>請定期更新登入密碼並妥善保管。</small></span>
@@ -1968,7 +1962,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       </summary>
       <div class="inbox-detail"><p>若發現不熟悉的登入紀錄，請到交易紀錄切換「登入歷史」確認。</p><a href="#game-records?type=login">查看登入歷史 ›</a></div>
     </details>
-    <details class="inbox-item" data-notice="game-2" data-category="game">
+    <details class="inbox-item" data-notice="game-2" data-notice-category="game">
       <summary>
         <span class="inbox-category">遊戲維護</span>
         <span class="inbox-title"><strong>臨時維護通知方式</strong><small>不定時維護以遊戲館公告為準。</small></span>
@@ -1977,7 +1971,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       </summary>
       <div class="inbox-detail"><p>固定時段、假日順延及不定期館別均列於維護時間頁。</p><a href="#maintenance">查看維護時間 ›</a></div>
     </details>
-    <details class="inbox-item" data-notice="bank-2" data-category="bank">
+    <details class="inbox-item" data-notice="bank-2" data-notice-category="bank">
       <summary>
         <span class="inbox-category">銀行維護</span>
         <span class="inbox-title"><strong>銀行服務恢復後的查詢方式</strong><small>通道恢復後，可到帳務中心查詢原交易。</small></span>
@@ -1997,7 +1991,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   </div>
   <section class="account-detail-card" aria-labelledby="message-heading">
     <header class="account-detail-header"><h2 id="message-heading">全部訊息</h2><small>示範訊息</small></header>
-    <details class="inbox-item" data-notice="personal-1" data-category="personal">
+    <details class="inbox-item" data-notice="personal-1" data-notice-category="personal">
       <summary>
         <span class="inbox-category">帳務通知</span>
         <span class="inbox-title"><strong>查看提領處理進度</strong><small>提交提領後，可到帳務中心查詢進度。</small></span>
@@ -2006,16 +2000,16 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       </summary>
       <div class="inbox-detail"><p>提領會依序經過審核、待派發及完成。派發成功後可查看完成時間。</p><a href="#withdraw">前往提領 ›</a></div>
     </details>
-    <details class="inbox-item" data-notice="personal-2" data-category="personal">
+    <details class="inbox-item" data-notice="personal-2" data-notice-category="personal">
       <summary>
         <span class="inbox-category">活動通知</span>
-        <span class="inbox-title"><strong>優惠紀錄已更新</strong><small>你的活動紅利 120 點可在優惠紀錄查閱。</small></span>
+        <span class="inbox-title"><strong>優惠紀錄已更新</strong><small>你的「每週好運紅包」88 點可在優惠紀錄查閱。</small></span>
         <time datetime="2026-11-29">2026/11/29</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>進入交易紀錄後選擇「優惠」，可查看活動紅利的金額及狀態。</p><a href="#game-records?type=offer">查看優惠紀錄 ›</a></div>
+      <div class="inbox-detail"><p>進入交易紀錄後選擇「優惠」，可查看「每週好運紅包」的金額及狀態。</p><a href="#game-records?type=offer">查看優惠紀錄 ›</a></div>
     </details>
-    <details class="inbox-item" data-notice="personal-3" data-category="personal">
+    <details class="inbox-item" data-notice="personal-3" data-notice-category="personal">
       <summary>
         <span class="inbox-category">帳號通知</span>
         <span class="inbox-title"><strong>個人資料與安全設定</strong><small>你可以在會員中心查看個人資料及修改登入密碼。</small></span>
@@ -2068,13 +2062,13 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="account-profile.js?v=61" defer></script>
 <script src="desktop-games.js?v=60" defer></script>
 <script src="back-to-top.js" defer></script>
-<script src="account-inbox.js?v=55" defer></script>
+<script src="account-inbox.js?v=56" defer></script>
 <script src="account-referral.js?v=56" defer></script>
 <script src="bank-code-directory.js" defer></script>
 <script src="account-binding.js?v=72" defer></script>
 <script src="avatar-picker.js" defer></script>
 <script src="account-withdraw.js?v=75" defer></script>
-<script src="account-records.js?v=5" defer></script>
+<script src="account-records.js?v=6" defer></script>
 <script src="guild-wallet.js?v=6" defer></script>
 
 </body>
