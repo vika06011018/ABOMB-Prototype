@@ -91,20 +91,16 @@ const roomTransfer = (() => {
     event.preventDefault();
     const raw = input.value.replaceAll(',', '').trim();
     const amount = Number(raw);
-    const state = read();
-    const balance = pointsAt(state, room);
-    const available = isReturn ? balance : state.wallet;
-    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(amount) || amount <= 0) {
+    if (!/^\d+$/.test(raw)) {
       status.textContent = '請輸入大於 0 的整數點數。';
       return;
     }
-    if (amount > available) {
-      status.textContent = '可轉出的點數不足。';
+    const error = move(isReturn ? room : '', isReturn ? '' : room, amount);
+    if (error) {
+      status.textContent = error;
       update();
       return;
     }
-    const delta = isReturn ? -amount : amount;
-    save({ wallet: state.wallet - delta, rooms: { ...state.rooms, [room]: balance + delta } });
     input.value = '';
     update();
     const points = format.format(amount) + ' 點。';
@@ -126,6 +122,22 @@ const roomTransfer = (() => {
   window.addEventListener('pageshow', refreshWallet);
   refreshWallet();
 
+  function move(from, to, amount) {
+    if (from === to) return '轉出與轉入不可相同。';
+    if (!Number.isSafeInteger(amount) || amount <= 0) return '請輸入大於 0 的整數點數。';
+    const state = read();
+    const source = from ? pointsAt(state, from) : state.wallet;
+    const destination = to ? pointsAt(state, to) : state.wallet;
+    if (amount > source) return '可轉出的點數不足。';
+    if (!Number.isSafeInteger(destination + amount)) return '轉入後的點數超過上限。';
+    const next = {wallet:state.wallet, rooms:{...state.rooms}};
+    if (from) next.rooms[from] = source - amount;
+    else next.wallet = source - amount;
+    if (to) next.rooms[to] = destination + amount;
+    else next.wallet = destination + amount;
+    save(next);
+  }
+
   function returnAll() {
     const state = read();
     const total = Object.values(state.rooms).reduce((sum, points) => sum + points, 0);
@@ -137,6 +149,7 @@ const roomTransfer = (() => {
     wallet: () => read().wallet,
     balance: name => pointsAt(read(), name),
     activeRooms: () => Object.keys(read().rooms).filter(name => pointsAt(read(), name) > 0),
+    move,
     returnAll,
     format: points => format.format(points)
   };

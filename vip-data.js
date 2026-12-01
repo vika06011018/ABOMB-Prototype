@@ -22,6 +22,7 @@ const vipProgram = {
       ['每日全台現金提領','—','—','—','1次','1次','1次','1次','1次','1次'],
     ]},
   ],
+  withdrawalTurnoverProgress: { total: 0, vip2Threshold: null },
   invitationOnly: ['SVIP'],
   rules: [
     ['升級標準','累計儲值與有效投注均須達到該等級的要求。'],
