@@ -3,155 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>儲值｜BOMB 娛樂平台</title>
-<script id="bomb-site-theme-js">
-(() => {
-  const key = 'bomb-site-settings';
-  const themes = new Set(['original', 'red', 'navy', 'indigo', 'bronze', 'gold']);
-  let settings = { theme: 'original', volume: 100, haptics: false };
-
-  function restore() {
-    try {
-      const stored = JSON.parse(localStorage.getItem(key));
-      if (!stored) return;
-      const theme = { f:'bronze', h:'gold' }[stored.theme] ?? stored.theme;
-      settings = {
-        theme: themes.has(theme) ? theme : 'original',
-        volume: Number.isInteger(stored.volume) && stored.volume >= 0 && stored.volume <= 100 ? stored.volume : 100,
-        haptics: stored.haptics === true
-      };
-    } catch { /* Use the current settings when storage is unavailable. */ }
-  }
-
-  function applyTheme() {
-    if (settings.theme === 'original') delete document.documentElement.dataset.siteTheme;
-    else document.documentElement.dataset.siteTheme = settings.theme;
-  }
-
-  function applyVolume() {
-    for (const media of document.querySelectorAll('audio,video')) {
-      media.volume = settings.volume / 100;
-    }
-  }
-
-  restore();
-  applyTheme();
-  const previewTheme = location.pathname.endsWith('/index.html') && window.parent !== window
-    ? new URLSearchParams(location.search).get('theme-preview') : null;
-  if (themes.has(previewTheme)) {
-    settings.theme = previewTheme;
-    applyTheme();
-    return;
-  }
-
-  const initControls = () => {
-    const preview = document.querySelector('#site-home-preview');
-    const saveTheme = document.querySelector('#site-theme-save');
-    const themeStatus = document.querySelector('#site-theme-status');
-    let draftTheme = settings.theme;
-
-    function refreshPreview() {
-      if (!preview) return;
-      const src = 'index.html?theme-preview=' + encodeURIComponent(draftTheme);
-      if (preview.getAttribute('src') !== src) preview.setAttribute('src',src);
-      saveTheme.disabled = draftTheme === settings.theme;
-    }
-
-    const volume = document.querySelector('#site-volume');
-    const volumeOutput = document.querySelector('#site-volume-value');
-    const haptics = document.querySelector('#site-haptics');
-    const status = document.querySelector('#site-haptic-status');
-
-    function refresh() {
-      applyTheme();
-      applyVolume();
-      for (const option of document.querySelectorAll('[name="site-theme"]')) {
-        option.checked = option.value === draftTheme;
-      }
-      if (volume) {
-        volume.value = settings.volume;
-        volumeOutput.textContent = settings.volume + '%';
-      }
-      if (haptics) haptics.checked = settings.haptics;
-      refreshPreview();
-    }
-
-    function save() {
-      try { localStorage.setItem(key, JSON.stringify(settings)); }
-      catch { /* Preferences still work in the current page. */ }
-      refresh();
-    }
-
-    document.querySelector('#site-theme-options')?.addEventListener('change', event => {
-      if (!event.target.matches('[name="site-theme"]')) return;
-      if (!themes.has(event.target.value)) return;
-      draftTheme = event.target.value;
-      themeStatus.textContent = draftTheme === settings.theme ? '' : '預覽中，尚未儲存。';
-      refreshPreview();
-    });
-    saveTheme?.addEventListener('click', () => {
-      settings.theme = draftTheme;
-      save();
-      themeStatus.textContent = '配色已儲存。';
-    });
-    volume?.addEventListener('input', () => {
-      settings.volume = Number(volume.value);
-      save();
-    });
-    let audioContext;
-    document.querySelector('#site-volume-test')?.addEventListener('click', async () => {
-      if (!window.AudioContext || settings.volume === 0) return;
-      try {
-        audioContext ??= new AudioContext();
-        await audioContext.resume();
-        const now = audioContext.currentTime;
-        const tone = audioContext.createOscillator();
-        const level = audioContext.createGain();
-        tone.frequency.value = 520;
-        level.gain.setValueAtTime(0, now);
-        level.gain.linearRampToValueAtTime(settings.volume / 100 * 0.12, now + 0.03);
-        level.gain.linearRampToValueAtTime(0, now + 0.28);
-        tone.connect(level).connect(audioContext.destination);
-        tone.start(now);
-        tone.stop(now + 0.28);
-      } catch { /* Sound preview is optional on browsers that block audio. */ }
-    });
-    haptics?.addEventListener('change', () => {
-      settings.haptics = haptics.checked;
-      save();
-      if (settings.haptics && !navigator.vibrate?.(18)) {
-        status.textContent = '此瀏覽器目前無法播放震動。';
-      } else {
-        status.textContent = '';
-      }
-    });
-    document.addEventListener('click', event => {
-      if (!settings.haptics || !matchMedia('(max-width:899px) and (pointer:coarse)').matches) return;
-      if (!event.target.closest('button:not(:disabled),a[href],.deposit-tile')) return;
-      navigator.vibrate?.(12);
-    });
-    document.addEventListener('play', event => {
-      if (event.target.matches('audio,video')) event.target.volume = settings.volume / 100;
-    }, true);
-    window.addEventListener('storage', event => {
-      if (event.key !== key) return;
-      const wasSaved = draftTheme === settings.theme;
-      restore();
-      if (wasSaved) draftTheme = settings.theme;
-      refresh();
-    });
-    window.addEventListener('pageshow', () => {
-      const wasSaved = draftTheme === settings.theme;
-      restore();
-      if (wasSaved) draftTheme = settings.theme;
-      refresh();
-    });
-    refresh();
-  };
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initControls, { once:true });
-  else initControls();
-})();
-</script>
+<script src="site-settings.js?v=2"></script>
 
 <style>
 
@@ -810,10 +662,6 @@ body { background: radial-gradient(ellipse at 50% 43%,#350128,#1c0029 72%,#18001
   background:linear-gradient(106deg,var(--swatch-base) 0 55%,var(--swatch-panel) 55% 80%,var(--swatch-accent,#d6aa61) 80%);
 }
 .settings-original { --swatch-base:#1d081f; --swatch-panel:#421c35; }
-.settings-volume { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-.settings-volume input { flex:1 1 130px; min-width:0; accent-color:#c89649; }
-.settings-volume output { min-width:45px; text-align:end; font-variant-numeric:tabular-nums; }
-.settings-volume button { padding:6px 14px; }
 .settings-haptics { display:none; }
 @media (max-width:899px) {
   #settingsView .settings-back { display:inline-flex; margin-block-end:10px; }
@@ -1032,7 +880,7 @@ html[data-site-theme] body .deposit-tile:has(input:checked) {
 html[data-site-theme] body .deposit-tile:has(input:checked)::after { background:var(--site-accent); color:var(--site-bg); }
 html[data-site-theme] body .account-tiles .account-tile-icon { color:inherit; }
 html[data-site-theme] body .deposit-layout nav [aria-current="page"] .account-tile-icon { color:var(--site-action-ink); }
-html[data-site-theme] body :is(.settings-volume input,.settings-haptics input) { accent-color:var(--site-accent); }
+html[data-site-theme] body :is(.settings-music input,.settings-haptics input) { accent-color:var(--site-accent); }
 
 .sidebar-icon {
   width:18px; height:18px; flex:none; fill:none; stroke:currentColor;
@@ -1209,9 +1057,9 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 </style>
 <link rel="stylesheet" href="account-records.css?v=2">
 <link rel="stylesheet" href="promotion-preview.css">
-<script src="promotion-preview.js?v=2"></script>
+<script src="promotion-preview.js?v=3"></script>
 <link rel="stylesheet" href="account-guild.css?v=5">
-<link rel="stylesheet" href="account-operation-update.css?v=6">
+<link rel="stylesheet" href="account-operation-update.css?v=7">
 </head>
 <body class="deposit-page">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -1599,18 +1447,33 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     <div class="vip-scroll" tabindex="0" role="region" aria-label="VIP 權益表，可橫向捲動"><table class="vip-comparison" aria-label="VIP 等級權益比較"><thead><tr><th scope="col">比較項目</th></tr></thead></table></div>
   </section>
   <section id="profile-details" class="profile-panel profile-details" aria-label="個人資料" hidden>
-    <section><h2>個人資訊</h2><dl>
-      <div class="profile-avatar-account"><dt>帳號</dt><dd><img class="portrait-avatar" data-member-avatar src="assets/member-avatar.svg" alt="" width="76" height="76"><span>demo001</span><button type="button" class="outline-gold" data-avatar-picker>更換頭像</button></dd></div><div><dt>姓名</dt><dd>示範會員</dd></div>
-      <div><dt>生日</dt><dd>未填寫</dd></div><div><dt>聯繫電話</dt><dd>未填寫</dd></div>
-    </dl></section>
-    <section><h2>聯絡資訊</h2><dl>
-      <div><dt>LINE</dt><dd>未綁定</dd></div><div><dt>WeChat</dt><dd>未綁定</dd></div>
-      <div><dt>WhatsApp</dt><dd>未綁定</dd></div><div><dt>Telegram</dt><dd>未綁定</dd></div>
-    </dl><form id="profile-email-form">
-      <label for="profile-email">Email</label><input id="profile-email" type="email" required placeholder="請輸入信箱">
-      <button type="submit" class="goldbtn">驗證並送出</button>
-      <p id="profile-email-status" role="status" hidden></p>
-    </form></section>
+    <header class="profile-identity">
+      <img class="portrait-avatar" data-member-avatar src="assets/member-avatar.svg" alt="" width="76" height="76">
+      <div><span>帳號</span><strong>demo001</strong></div>
+      <div class="profile-identity-actions">
+        <button type="button" class="outline-gold" data-avatar-picker>更換頭像</button>
+        <button type="button" class="goldbtn" id="profile-edit">編輯資料</button>
+      </div>
+    </header>
+    <form id="profile-edit-form" class="profile-info-grid">
+      <section class="profile-info-card"><h2>個人資訊</h2><dl>
+          <div><dt>姓名</dt><dd><span data-profile-value="name">示範會員</span><input name="name" type="text" autocomplete="name" aria-label="姓名" maxlength="100" hidden disabled></dd></div>
+          <div><dt>生日</dt><dd><span data-profile-value="birthday">未填寫</span><input name="birthday" type="date" autocomplete="bday" aria-label="生日"  hidden disabled></dd></div>
+          <div><dt>聯絡電話</dt><dd><span data-profile-value="phone">未填寫</span><input name="phone" type="tel" autocomplete="tel" aria-label="聯絡電話" maxlength="100" hidden disabled></dd></div>
+      </dl></section>
+      <section class="profile-info-card"><h2>聯絡資訊</h2><dl>
+          <div><dt>LINE</dt><dd><span data-profile-value="line">未綁定</span><input name="line" type="text" autocomplete="off" aria-label="LINE" maxlength="100" hidden disabled></dd></div>
+          <div><dt>WeChat</dt><dd><span data-profile-value="wechat">未綁定</span><input name="wechat" type="text" autocomplete="off" aria-label="WeChat" maxlength="100" hidden disabled></dd></div>
+          <div><dt>WhatsApp</dt><dd><span data-profile-value="whatsapp">未綁定</span><input name="whatsapp" type="tel" autocomplete="off" aria-label="WhatsApp" maxlength="100" hidden disabled></dd></div>
+          <div><dt>Telegram</dt><dd><span data-profile-value="telegram">未綁定</span><input name="telegram" type="text" autocomplete="off" aria-label="Telegram" maxlength="100" hidden disabled></dd></div>
+          <div><dt>Email</dt><dd><span data-profile-value="email">未填寫</span><input name="email" type="email" autocomplete="email" aria-label="Email" maxlength="100" hidden disabled></dd></div>
+      </dl></section>
+      <div class="profile-edit-actions" hidden>
+        <button type="submit" class="goldbtn">儲存</button>
+        <button type="button" class="outline-gold" id="profile-edit-cancel">取消</button>
+      </div>
+      <p id="profile-edit-status" role="status" hidden></p>
+    </form>
   </section>
 </div>
   <div class="member-mobile-dashboard personal-mobile-only">
@@ -1618,7 +1481,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <a href="#announcements" data-deposit-view="announcements" data-unread-link="announcements"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h5l11-5v14L8 15H3zm5 5 2 5H7l-2-5"/></svg><span>消息公告</span><span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a>
 <a href="#messages" data-deposit-view="messages" data-unread-link="messages"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zm0 1 9 7 9-7"/></svg><span>個人訊息</span><span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a>
 <a href="#referral" data-deposit-view="referral"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 20H3v-2a5 5 0 0 1 5-5h3m-1-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 1v8m-4-4h8"/></svg><span>推薦好友</span></a>
-<a href="#personal-center?tab=membership"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zm4 10h5m3-5h5m-5 4h5M8.5 12a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/></svg><span>個人資料</span></a>
+<a href="#personal-center?tab=details"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zm4 10h5m3-5h5m-5 4h5M8.5 12a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/></svg><span>個人資料</span></a>
 <a href="#password-change" data-deposit-view="password"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zm3 0V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg><span>密碼修改</span></a>
 <a href="#maintenance" data-deposit-view="maintenance"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v15H3zm0 5h18M7 3v5m10-5v5m-9 7h2m4 0h2"/></svg><span>維護時間</span></a>
   </nav>
@@ -1775,12 +1638,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     </div>
   </section>
   <section class="settings-panel" aria-labelledby="site-volume-heading">
-    <h2 id="site-volume-heading"><label for="site-volume">音量</label></h2>
-    <div class="settings-volume">
-      <input type="range" id="site-volume" min="0" max="100" step="1" value="100">
-      <output id="site-volume-value" for="site-volume">100%</output>
-      <button type="button" class="outline-gold" id="site-volume-test">試聽</button>
-    </div>
+    <h2 id="site-volume-heading">音量</h2>
+    <label class="settings-music"><span>背景音樂</span><input type="checkbox" id="site-volume" role="switch"></label>
   </section>
   <section class="settings-panel settings-haptics" aria-labelledby="site-haptic-heading">
     <h2 id="site-haptic-heading">觸覺回饋</h2>
@@ -2051,7 +1910,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 
 <script src="app-install.js?v=43" defer></script>
 <link rel="stylesheet" href="demo-auth.css?v=3">
-<script src="demo-member.js?v=4" defer></script><script src="demo-auth.js?v=3" defer></script><script src="member-avatar.js" defer></script>
+<script src="demo-member.js?v=4" defer></script><script src="demo-auth.js?v=4" defer></script><script src="member-avatar.js" defer></script>
 <script src="site-1.js?v=63" defer></script>
 <script src="room-transfer.js?v=3" defer></script>
 <script src="site-2.js?v=48" defer></script>
@@ -2060,7 +1919,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="promotion-qr.js" defer></script>
 <script src="account-guild.js?v=4" defer></script>
 <script src="vip-data.js?v=56" defer></script>
-<script src="account-profile.js?v=61" defer></script>
+<script src="account-profile.js?v=62" defer></script>
 <script src="desktop-games.js?v=60" defer></script>
 <script src="back-to-top.js" defer></script>
 <script src="account-inbox.js?v=56" defer></script>

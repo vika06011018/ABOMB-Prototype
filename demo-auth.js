@@ -59,9 +59,9 @@
   const referralField = dialog.querySelector('#auth-referral-code');
   const referralNote = dialog.querySelector('#auth-referral-note');
   if (referral?.valid) {
-    dialog.querySelector('#auth-referral-label').textContent = referral.type === 'guild' ? '公會推薦碼' : '好友推薦碼';
+    dialog.querySelector('#auth-referral-label').textContent = ({guild: '公會推薦碼', friend: '好友推薦碼', official: '官網推薦碼'})[referral.type];
     referralField.defaultValue = referral.code;
-    referralNote.textContent = '已從分享連結帶入，無法修改。';
+    referralNote.textContent = referral.type === 'official' ? '已自動帶入官網推薦碼。' : '已從分享連結帶入，無法修改。';
   } else if (referral) {
     referralNote.textContent = '推薦連結無效或已失效，請向分享者索取新連結。';
   }
@@ -168,10 +168,10 @@
 
   window.openDemoAuth = () => {
     if (dialog.open) return;
-    const initial = referral ? 'register' : 'login';
+    const initial = referral && referral.type !== 'official' ? 'register' : 'login';
     select(initial, false);
     dialog.showModal();
     dialog.querySelector('#auth-' + initial + ' input').focus();
   };
-  if (referral && location.pathname.endsWith('/index.html')) window.openDemoAuth();
+  if (referral && referral.type !== 'official' && (location.pathname.endsWith('/') || location.pathname.endsWith('/index.html'))) window.openDemoAuth();
 })();

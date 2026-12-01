@@ -75,10 +75,53 @@
     item.append(textElement('strong',title),textElement('p',description));
     document.querySelector('#vip-rule-list').append(item);
   }
-  document.querySelector('#profile-email-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const status = document.querySelector('#profile-email-status');
-    status.textContent = '示範模式，未寄送驗證信。';
-    status.hidden = false;
+  const editButton = document.querySelector('#profile-edit');
+  const editForm = document.querySelector('#profile-edit-form');
+  const editControls = editForm.querySelector('.profile-edit-actions');
+  const message = document.querySelector('#profile-edit-status');
+  const fields = [...editForm.querySelectorAll('input[name]')];
+  const storageKey = 'bomb-demo-profile-details-demo001';
+  let details = {name: '示範會員'};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && typeof saved === 'object') details = {...details, ...saved};
+  } catch { /* Use the demo information when storage is unavailable. */ }
+  editForm.elements.birthday.max = new Intl.DateTimeFormat('sv-SE', {
+    timeZone:'Asia/Taipei', dateStyle:'short'
+  }).format();
+
+  function renderDetails(editing) {
+    editButton.hidden = editing;
+    editControls.hidden = !editing;
+    for (const field of fields) {
+      const display = field.previousElementSibling;
+      display.hidden = editing;
+      field.hidden = !editing;
+      field.disabled = !editing;
+      field.value = details[field.name] ?? '';
+      display.textContent = field.value || (['name','birthday','phone','email'].includes(field.name) ? '未填寫' : '未綁定');
+    }
+  }
+
+  editButton.addEventListener('click', () => {
+    message.hidden = true;
+    renderDetails(true);
+    fields[0].focus();
   });
+  document.querySelector('#profile-edit-cancel').addEventListener('click', () => {
+    renderDetails(false);
+    editButton.focus();
+  });
+  editForm.addEventListener('submit', event => {
+    event.preventDefault();
+    details = Object.fromEntries(fields.map(field => [field.name, field.value.trim()]));
+    let feedback = '資料已儲存在目前瀏覽器。';
+    try { localStorage.setItem(storageKey, JSON.stringify(details)); }
+    catch { feedback = '已更新本頁資料。關閉頁面後可能無法保留。'; }
+    renderDetails(false);
+    message.textContent = feedback;
+    message.hidden = false;
+    editButton.focus();
+  });
+  renderDetails(false);
 })();

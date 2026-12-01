@@ -45,7 +45,7 @@ const bombPromotion = (() => {
 
   function registrationReferral() {
     const types = ['friend', 'guild'].filter(type => query.has(type));
-    if (!types.length) return null;
+    if (!types.length) return {valid: true, type: 'official', code: 'ABOMB'};
     const [type] = types;
     const current = state();
     const code = query.get(type);
