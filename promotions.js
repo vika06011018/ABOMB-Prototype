@@ -8,6 +8,11 @@
     period.textContent = '活動時間 ' + (campaign?.period || '待公告');
     period.hidden = false;
 
+    item.addEventListener('toggle', () => {
+      if (!item.open) return;
+      for (const sibling of items) if (sibling !== item) sibling.open = false;
+    });
+    if (item.dataset.promoId === "referral") continue;
     const action = campaign?.action;
     const needsSupport = action?.mode === 'support';
     const label = action?.label || (needsSupport ? '聯繫客服申請' : '申請活動');
@@ -32,10 +37,7 @@
     }
     item.querySelector('.promo-actions').append(control);
 
-    item.addEventListener('toggle', () => {
-      if (!item.open) return;
-      for (const sibling of items) if (sibling !== item) sibling.open = false;
-    });
+
   }
   const filters = [...document.querySelectorAll('.promo-filters button')];
   for (const filter of filters) {
@@ -47,4 +49,15 @@
       }
     });
   }
+
+  function openLinkedCampaign() {
+    if (location.hash !== '#refer-friend') return;
+    const homeFilter = filters.find(filter => filter.dataset.filter === 'all');
+    if (homeFilter?.getAttribute('aria-pressed') !== 'true') homeFilter?.click();
+    const campaign = document.getElementById('refer-friend');
+    campaign.open = true;
+    requestAnimationFrame(() => campaign.scrollIntoView({block: 'start'}));
+  }
+  window.addEventListener('hashchange', openLinkedCampaign);
+  openLinkedCampaign();
 })();

@@ -108,3 +108,15 @@ html body .promo-filters > button[aria-pressed="true"] {
 .promo-item[hidden] { display:none; }
 
 .promo-banner { display:block; width:100%; height:auto; aspect-ratio:1536 / 605; }
+
+#refer-friend { scroll-margin-top: 110px; }
+.promo-referral-title {
+  position: absolute;
+  inset-inline-start: 7%;
+  inset-block-start: 42%;
+  color: #ffe2a4;
+  font-size: clamp(24px, 4.6vw, 76px);
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-shadow: 0 2px 12px #0c0807;
+}

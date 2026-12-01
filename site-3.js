@@ -5,7 +5,7 @@
   const destinations = {
     help: 'company.html#support',
     promo: 'promotions.html',
-    referral: 'index.html#invite'
+    referral: 'deposit.html#referral'
   };
 
   actions.addEventListener('click', event => {
@@ -17,6 +17,11 @@
 
     const toggle = document.querySelector('#floatToggle');
     if (toggle && !actions.hidden) toggle.click();
+
+    if (button.dataset.action === 'referral') {
+      demoMember.openReferral();
+      return;
+    }
 
     const target = new URL(destination, location.href);
     if (target.pathname === location.pathname && target.hash) {

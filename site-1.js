@@ -289,9 +289,9 @@ const actions = {
   recent: () => openHomeGameList('玩過', recentProviders.map(provider => provider.id), true),
   favorites: () => openHomeGameList('收藏', favorites),
   referral: () => showModal('推薦好友', '依序取得推薦資訊、分享給好友並確認活動條件。', [
-    ['1　取得推薦資訊', placeholder('取得推薦資訊', '正式推薦連結等待會員服務提供。')],
-    ['2　分享給好友', placeholder('分享給好友', '可於取得正式連結後傳送給好友。')],
-    ['3　確認活動條件', placeholder('確認活動條件', '獎勵及資格等待活動公告。')]
+    ['1　取得推薦資訊', () => { modal.close(); demoMember.openReferral(); }],
+    ['2　分享給好友', () => { modal.close(); demoMember.openReferral(); }],
+    ['3　確認活動條件', () => demoMember.navigate('promotions.html#refer-friend')]
   ]),
   deposit: () => openAccountView(),
   withdraw: () => openAccountView('#withdraw'),
