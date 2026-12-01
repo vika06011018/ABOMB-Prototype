@@ -40,20 +40,23 @@
 
   }
   const filters = [...document.querySelectorAll('.promo-filters button')];
-  for (const filter of filters) {
-    filter.addEventListener('click', () => {
-      for (const button of filters) button.setAttribute('aria-pressed', String(button === filter));
-      for (const item of items) {
-        item.hidden = filter.dataset.filter !== 'all' && item.dataset.promoCategory !== filter.dataset.filter;
-        if (item.hidden) item.open = false;
-      }
-    });
+  const select = document.querySelector('#promo-category');
+
+  function filterBy(category) {
+    select.value = category;
+    for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === category));
+    for (const item of items) {
+      item.hidden = category !== 'all' && item.dataset.promoCategory !== category;
+      if (item.hidden) item.open = false;
+    }
   }
+
+  for (const button of filters) button.addEventListener('click', () => filterBy(button.dataset.filter));
+  select.addEventListener('change', () => filterBy(select.value));
 
   function openLinkedCampaign() {
     if (location.hash !== '#refer-friend') return;
-    const homeFilter = filters.find(filter => filter.dataset.filter === 'all');
-    if (homeFilter?.getAttribute('aria-pressed') !== 'true') homeFilter?.click();
+    filterBy('all');
     const campaign = document.getElementById('refer-friend');
     campaign.open = true;
     requestAnimationFrame(() => campaign.scrollIntoView({block: 'start'}));

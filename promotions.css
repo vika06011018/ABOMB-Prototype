@@ -120,3 +120,18 @@ html body .promo-filters > button[aria-pressed="true"] {
   letter-spacing: .08em;
   text-shadow: 0 2px 12px #0c0807;
 }
+
+.promo-mobile-filter { display: none; }
+@media (max-width: 899px) {
+  .promo-layout .promo-filters { display: none; }
+  .promo-mobile-filter {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    gap: 10px; margin-bottom: 14px; color: var(--site-ink, #fff0d9);
+  }
+  .promo-mobile-filter select {
+    min-width: 0; min-height: 44px; padding: 6px 10px;
+    border: 1px solid var(--site-edge, #785244); border-radius: 8px;
+    color: var(--site-ink, #fff0d9); background: var(--site-field, #291626);
+    font: inherit; color-scheme: dark;
+  }
+}

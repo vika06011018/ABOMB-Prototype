@@ -1,7 +1,7 @@
 (() => {
   const key = 'bomb-site-settings';
   const themes = new Set(['original', 'red', 'navy', 'indigo', 'bronze', 'gold']);
-  let settings = { theme: 'original', volume: 100, haptics: false };
+  let settings = { theme: 'original', music: false, haptics: false };
 
   function restore() {
     try {
@@ -10,7 +10,7 @@
       const theme = { f:'bronze', h:'gold' }[stored.theme] ?? stored.theme;
       settings = {
         theme: themes.has(theme) ? theme : 'original',
-        volume: Number.isInteger(stored.volume) && stored.volume >= 0 && stored.volume <= 100 ? stored.volume : 100,
+        music: stored.music === true,
         haptics: stored.haptics === true
       };
     } catch { /* Use the current settings when storage is unavailable. */ }
@@ -19,12 +19,6 @@
   function applyTheme() {
     if (settings.theme === 'original') delete document.documentElement.dataset.siteTheme;
     else document.documentElement.dataset.siteTheme = settings.theme;
-  }
-
-  function applyVolume() {
-    for (const media of document.querySelectorAll('audio,video')) {
-      media.volume = settings.volume / 100;
-    }
   }
 
   restore();
@@ -36,6 +30,48 @@
     applyTheme();
     return;
   }
+
+  const tracks = [
+    'berrydeep-80s-retro-wave-inspirational-643443.mp3',
+    'berrydeep-80s-synth-pop-643404.mp3',
+    'berrydeep-action-sport-rock-643431.mp3',
+    'berrydeep-retro-quirky-fun-upbeat-643396.mp3',
+    'berrydeep-soundscape-643451.mp3',
+    'korshunmusic-christmas-music-643532.mp3',
+  ];
+  const music = new Audio();
+  music.preload = 'none';
+  let track = 0;
+  let resumeAt = 0;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('bomb-background-track'));
+    if (Number.isInteger(saved?.track) && saved.track >= 0 && saved.track < tracks.length) {
+      track = saved.track;
+      resumeAt = Number.isFinite(saved.time) && saved.time >= 0 ? saved.time : 0;
+    }
+  } catch { /* Start with the first track when storage is unavailable. */ }
+
+  function playMusic() {
+    if (!settings.music || !music.paused) return;
+    if (!music.getAttribute('src')) {
+      music.src = 'assets/music/' + tracks[track];
+      if (resumeAt) music.currentTime = resumeAt;
+    }
+    music.play().catch(() => { /* Retry on the next user interaction if autoplay is blocked. */ });
+  }
+
+  music.addEventListener('ended', () => {
+    track = (track + 1) % tracks.length;
+    resumeAt = 0;
+    music.removeAttribute('src');
+    playMusic();
+  });
+  document.addEventListener('click', playMusic);
+  document.addEventListener('keydown', playMusic);
+  window.addEventListener('pagehide', () => {
+    try { sessionStorage.setItem('bomb-background-track', JSON.stringify({track, time: music.currentTime || resumeAt})); } catch {}
+    music.pause();
+  });
 
   const initControls = () => {
     const preview = document.querySelector('#site-home-preview');
@@ -51,20 +87,17 @@
     }
 
     const volume = document.querySelector('#site-volume');
-    const volumeOutput = document.querySelector('#site-volume-value');
     const haptics = document.querySelector('#site-haptics');
     const status = document.querySelector('#site-haptic-status');
 
     function refresh() {
       applyTheme();
-      applyVolume();
+      if (settings.music) playMusic();
+      else music.pause();
       for (const option of document.querySelectorAll('[name="site-theme"]')) {
         option.checked = option.value === draftTheme;
       }
-      if (volume) {
-        volume.value = settings.volume;
-        volumeOutput.textContent = settings.volume + '%';
-      }
+      if (volume) volume.checked = settings.music;
       if (haptics) haptics.checked = settings.haptics;
       refreshPreview();
     }
@@ -87,27 +120,9 @@
       save();
       themeStatus.textContent = '配色已儲存。';
     });
-    volume?.addEventListener('input', () => {
-      settings.volume = Number(volume.value);
+    volume?.addEventListener('change', () => {
+      settings.music = volume.checked;
       save();
-    });
-    let audioContext;
-    document.querySelector('#site-volume-test')?.addEventListener('click', async () => {
-      if (!window.AudioContext || settings.volume === 0) return;
-      try {
-        audioContext ??= new AudioContext();
-        await audioContext.resume();
-        const now = audioContext.currentTime;
-        const tone = audioContext.createOscillator();
-        const level = audioContext.createGain();
-        tone.frequency.value = 520;
-        level.gain.setValueAtTime(0, now);
-        level.gain.linearRampToValueAtTime(settings.volume / 100 * 0.12, now + 0.03);
-        level.gain.linearRampToValueAtTime(0, now + 0.28);
-        tone.connect(level).connect(audioContext.destination);
-        tone.start(now);
-        tone.stop(now + 0.28);
-      } catch { /* Sound preview is optional on browsers that block audio. */ }
     });
     haptics?.addEventListener('change', () => {
       settings.haptics = haptics.checked;
@@ -123,9 +138,6 @@
       if (!event.target.closest('button:not(:disabled),a[href],.deposit-tile')) return;
       navigator.vibrate?.(12);
     });
-    document.addEventListener('play', event => {
-      if (event.target.matches('audio,video')) event.target.volume = settings.volume / 100;
-    }, true);
     window.addEventListener('storage', event => {
       if (event.key !== key) return;
       const wasSaved = draftTheme === settings.theme;
