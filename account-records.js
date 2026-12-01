@@ -4,7 +4,7 @@
   const periods = [...view.querySelectorAll('[data-period]')];
   const heading = view.querySelector('thead');
   const body = view.querySelector('tbody');
-  const total = view.querySelector('.records-total');
+  const [subtotal, total] = view.querySelectorAll('.records-total');
   const [previous, next] = view.querySelectorAll('[data-step]');
   const count = view.querySelector('output');
   const taipeiDate = new Intl.DateTimeFormat('en-CA', {
@@ -39,6 +39,9 @@
       [0,'10:22:18','192.0.2.10','桌機','成功'], [1,'19:20:01','192.0.2.24','手機','成功']
     ] },
     bonus: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows: [
+      [0,'09:15:00','紅利',120,'成功']
+    ] },
+    offer: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows: [
       [1,'06:50:14','優惠',288,'成功']
     ] },
     rebate: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows:
@@ -94,13 +97,12 @@
       empty.className = 'records-empty';
       empty.textContent = '尚無資訊';
     }
-    total.hidden = sum === undefined || !visible.length;
-    if (!total.hidden) {
-      const amount = visible.reduce((cents, entry) => {
-        const values = entry.slice(2);
-        return cents + Math.round(values[sum - Number(sum > date)] * 100);
-      }, 0) / 100;
-      total.querySelector('strong').textContent = numbers.format(amount);
+    for (const [summary, entries] of [[subtotal, visible], [total, filtered]]) {
+      summary.hidden = sum === undefined;
+      if (summary.hidden) continue;
+      const index = 2 + sum - Number(sum > date);
+      const cents = entries.reduce((balance, row) => balance + Math.round(row[index] * 100), 0);
+      summary.querySelector('strong').textContent = numbers.format(cents / 100);
     }
     count.textContent = '共 ' + filtered.length + ' 筆資料 · 第 ' + page + '/' + pages + ' 頁';
     previous.disabled = page === 1;

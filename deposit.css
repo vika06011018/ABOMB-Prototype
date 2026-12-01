@@ -122,9 +122,6 @@
   .profile-tier-header p { margin:4px 0; }
   .profile-tier-header strong { color:#ffdb8a; }
   .profile-tier-badge { display:grid; place-items:center; flex:none; width:85px; height:74px; border-radius:14px; border:2px solid #d5ced6; background:linear-gradient(145deg,#ebe3ec,#89828c); color:#302635; font-size:22px; font-weight:900; }
-  .profile-levels { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); padding:0; margin:14px 0; list-style:none; gap:3px; text-align:center; color:#d5baca; font-size:12px; }
-  .profile-levels li { padding:7px 0; border-top:3px solid #664054; }
-  .profile-levels [aria-current] { color:#ffdb8a; border-color:#eac477; font-weight:800; }
   .profile-benefits { border:1px solid #664054; background:#270e26; border-radius:10px; padding:12px; margin:10px 0; }
   .profile-benefits dl { margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); gap:8px; text-align:center; }
   .profile-benefits dl div { display:flex; flex-direction:column-reverse; gap:5px; padding:7px 3px; font-size:13px; }

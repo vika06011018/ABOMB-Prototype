@@ -31,7 +31,10 @@
   const fields = get('wallet-fields');
   const review = get('wallet-review');
   const amount = get('wallet-input');
-  const type = get('wallet-type');
+  const singleTabs = get('single-tabs');
+  const typeTabs = get('type-tabs');
+  const submit = get('wallet-submit');
+  const error = get('wallet-error');
   const confirm = get('wallet-confirm');
   const result = get('operation-result');
   let page = 1;
@@ -41,6 +44,10 @@
   const matching = () => members.filter(member => member.account.includes(query.value.trim().toLowerCase()));
   const onPage = rows => rows.slice((page - 1) * pageSize, page * pageSize);
   const label = action => action === 'recover' ? '收回' : '贈送';
+  const actionLabel = (action, member, kind) => {
+    if (action === 'send' && member) return kind === 'bonus' ? '贈點' : '轉點';
+    return label(action);
+  };
   const category = kind => kind === 'points' ? '贈點' : '紅利';
 
   function render() {
@@ -104,30 +111,64 @@
 
   function renderTotal() {
     const value = amount.valueAsNumber;
-    get('wallet-total').textContent = operation.member || !amount.checkValidity()
+    get('wallet-total').textContent = operation.member || amount.disabled || !amount.checkValidity()
       ? '' : operation.members.length + ' 位 × ' + format.format(value) + ' 點 = ' + format.format(value * operation.members.length) + ' 點';
   }
 
-  function open(member, kind, action) {
-    operation = {member,kind,action,members:member ? [member] : members.filter(item => selected.has(item.account))};
+  function renderFields() {
+    const {member,kind,action} = operation;
+    const all = !member && action === 'recover';
+    singleTabs.hidden = !member || kind === 'bonus';
+    typeTabs.hidden = Boolean(member) || all;
+    get('wallet-member').hidden = !member;
+    get('recover-all').hidden = !all;
+    get('batch-count').hidden = Boolean(member);
+    get('batch-count').textContent = '已選 ' + operation.members.length + ' 位會員';
+    for (const tab of singleTabs.querySelectorAll('button')) tab.setAttribute('aria-pressed',String(tab.dataset.walletAction === action));
+    for (const tab of typeTabs.querySelectorAll('button')) tab.setAttribute('aria-pressed',String(tab.dataset.walletKind === kind));
+    amount.disabled = all;
+    amount.hidden = all;
+    const amountLabel = get('wallet-input-label');
+    amountLabel.hidden = all;
+    amountLabel.textContent = member ? actionLabel(action, member, kind) : '每位會員點數';
+    amount.placeholder = '請輸入' + (member ? actionLabel(action, member, kind) : '') + '點數';
+    submit.textContent = member ? '確認' : '檢查名單';
+    submit.classList.toggle('guild-red',Boolean(member) && action === 'recover');
+    submit.classList.toggle('goldbtn',!member || action !== 'recover');
+    error.textContent = '';
+    renderTotal();
+  }
+
+  function open(member, kind, action = 'send') {
+    operation = {member,kind:kind ?? 'points',action,members:member ? [member] : members.filter(item => selected.has(item.account))};
     if (!operation.members.length) return;
     plan = null;
     form.reset();
     fields.hidden = false;
     review.hidden = true;
     get('wallet-title').textContent = member ? category(kind) : '批次' + label(action);
-    get('wallet-member').hidden = !member;
-    get('wallet-type-label').hidden = Boolean(member);
     if (member) {
       get('wallet-account').textContent = member.account;
-      get('wallet-balance').textContent = format.format(member.wallet);
+      get('wallet-balance').textContent = format.format(member.wallet) + ' 點';
     }
-    get('wallet-input-label').textContent = member ? '點數' : '每位會員點數';
-    for (const button of form.querySelectorAll('button[type=submit]')) button.hidden = member ? button.value === 'batch' : button.value !== 'batch';
-    renderTotal();
+    renderFields();
     dialog.showModal();
-    amount.focus();
+    (amount.disabled ? submit : amount).focus();
   }
+
+  singleTabs.addEventListener('click', event => {
+    const tab = event.target.closest('button[data-wallet-action]');
+    if (!tab || singleTabs.hidden) return;
+    operation.action = tab.dataset.walletAction;
+    amount.value = '';
+    renderFields();
+  });
+  typeTabs.addEventListener('click', event => {
+    const tab = event.target.closest('button[data-wallet-kind]');
+    if (!tab) return;
+    operation.kind = tab.dataset.walletKind;
+    renderFields();
+  });
 
   body.addEventListener('change', event => {
     const box = event.target.closest('input[data-account]');
@@ -153,35 +194,66 @@
   get('search').addEventListener('submit', event => { event.preventDefault(); page = 1; render(); });
   query.addEventListener('input', () => { page = 1; render(); });
   get('wallet-close').addEventListener('click', () => dialog.close());
-  get('wallet-back').addEventListener('click', () => { plan = null; review.hidden = true; fields.hidden = false; amount.focus(); });
+  get('wallet-back').addEventListener('click', () => { plan = null; review.hidden = true; fields.hidden = false; (amount.disabled ? submit : amount).focus(); });
   amount.addEventListener('input', renderTotal);
+
+  function apply(action, kind, entries, skipped) {
+    for (const {member,value} of entries) {
+      const delta = action === 'recover' ? -value : value;
+      member[kind] += delta;
+      member.wallet += delta;
+    }
+    const total = entries.reduce((sum, entry) => sum + entry.value, 0);
+    result.textContent = actionLabel(action, operation.member, kind) + '完成：' + entries.map(entry => entry.member.account).join('、') +
+      '，共 ' + format.format(total) + ' 點。' +
+      (skipped.length ? '未處理（無可收回額度）：' + skipped.map(entry => entry.member.account).join('、') + '。' : '');
+    dialog.close();
+    render();
+  }
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!amount.reportValidity()) return;
-    const action = operation.action ?? event.submitter?.value;
-    if (!['send','recover'].includes(action)) return;
-    const kind = operation.kind ?? type.value;
+    const {action,kind,member,members:targets} = operation;
+    const all = !member && action === 'recover';
+    if (!all && !amount.reportValidity()) return;
     const value = amount.valueAsNumber;
-    const entries = operation.members.map(member => ({
-      member, eligible:action === 'send' || (member[kind] >= value && member.wallet >= value)
-    }));
-    const eligible = entries.filter(entry => entry.eligible);
-    plan = {action,kind,value,eligible};
-    get('wallet-summary').textContent = label(action) + category(kind) + ' · 每位 ' + format.format(value) +
-      ' 點 · 可處理 ' + eligible.length + ' 位，共 ' + format.format(eligible.length * value) + ' 點';
+    const available = target => Math.min(target[kind],target.wallet);
+    if (member) {
+      if (action === 'recover' && value > available(member)) {
+        error.textContent = '可收回額度不足，目前可收回 ' + format.format(available(member)) + ' 點。';
+        return;
+      }
+      apply(action,kind,[{member,value}],[]);
+      return;
+    }
+    const entries = targets.map(target => ({member:target,value:all ? available(target) : value}));
+    const eligible = entries.filter(entry => entry.value > 0);
+    const skipped = entries.filter(entry => entry.value === 0);
+    plan = {action,kind,eligible,skipped};
+    const total = eligible.reduce((sum, entry) => sum + entry.value, 0);
+    get('wallet-summary').textContent = (all ? '全部收回' : '贈送' + category(kind) + ' · 每位 ' + format.format(value) + ' 點') +
+      ' · 可處理 ' + eligible.length + ' 位，共 ' + format.format(total) + ' 點';
     const checks = get('wallet-checks');
     checks.replaceChildren();
     for (const entry of entries) {
       const line = document.createElement('li');
-      line.textContent = entry.member.account + (entry.eligible ? '｜可處理' :
-        '｜額度不足（可收回 ' + format.format(Math.min(entry.member[kind],entry.member.wallet)) + ' 點）');
+      const points = format.format(entry.value) + ' 點';
+      if (all) {
+        line.className = 'guild-recovery-row';
+        for (const text of [entry.member.account, '收回', points]) {
+          const cell = document.createElement('span');
+          cell.textContent = text;
+          line.append(cell);
+        }
+      } else {
+        line.textContent = entry.member.account + '｜贈送 ' + points;
+      }
       checks.append(line);
     }
     confirm.disabled = !eligible.length;
     confirm.textContent = '確認' + label(action) + ' ' + eligible.length + ' 位';
-    confirm.classList.toggle('guild-red', action === 'recover');
-    confirm.classList.toggle('goldbtn', action === 'send');
+    confirm.classList.toggle('guild-red', all);
+    confirm.classList.toggle('goldbtn', !all);
     fields.hidden = true;
     review.hidden = false;
     get('wallet-back').focus();
@@ -189,18 +261,9 @@
 
   confirm.addEventListener('click', () => {
     if (!plan?.eligible.length) return;
-    const {action,kind,value,eligible} = plan;
+    const {action,kind,eligible,skipped} = plan;
     plan = null;
-    const delta = action === 'recover' ? -value : value;
-    for (const {member} of eligible) {
-      member[kind] += delta;
-      member.wallet += delta;
-    }
-    const skipped = operation.members.filter(member => !eligible.some(entry => entry.member === member));
-    result.textContent = label(action) + '完成：' + eligible.map(entry => entry.member.account).join('、') +
-      (skipped.length ? '。未處理（額度不足）：' + skipped.map(member => member.account).join('、') : '。');
-    dialog.close();
-    render();
+    apply(action,kind,eligible,skipped);
   });
   render();
 })();

@@ -101,7 +101,6 @@
   .deposit-layout .profile-tabs button { flex:1; padding:8px 4px; text-align:center; border:1px solid #805064; }
   .deposit-layout .profile-tabs [aria-pressed="true"] { color:#231225; background:#eac477; }
   .profile-tier-header, .profile-benefits, .profile-details > section { border:1px solid #805064; border-radius:10px; padding:10px; margin-bottom:8px; }
-  .profile-levels { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; }
   .profile-details dd { margin:0; }
 }
 @media (min-width:900px) {

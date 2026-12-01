@@ -1,0 +1,33 @@
+.account-transfer-form {
+  display:grid; gap:12px; margin:12px 0; padding:clamp(10px,2vw,20px);
+  background:var(--site-surface,#281629); border:1px solid var(--site-edge,#775067); border-radius:12px;
+}
+.account-transfer-route { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center; }
+.account-transfer-route label { display:grid; gap:5px; min-width:0; }
+.account-transfer-form :is(select,input) {
+  min-width:0; width:100%; min-height:40px; padding:6px 8px; font:inherit;
+  border:1px solid var(--site-edge,#775067); border-radius:8px;
+  color:var(--site-ink,#fff0de); background:var(--site-field,#1d101f); color-scheme:dark;
+}
+.account-transfer-route output { color:var(--site-heading,#f0c67a); font-size:clamp(11px,2vw,14px); font-weight:700; }
+.account-transfer-form button { min-height:40px; padding:6px 10px; }
+.account-transfer-form > .account-transfer-confirm {
+  justify-self:center; width:min(200px,70%); min-height:44px;
+}
+.account-transfer-amount { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.records-grand-total { color:var(--records-accent); font-weight:750; }
+.guild-operation-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+.guild-operation-tabs button { padding:8px; border:1px solid var(--guild-edge); border-radius:7px; background:var(--guild-field); color:var(--guild-ink); }
+html body .guild-view .guild-operation-tabs [aria-pressed="true"] { background:linear-gradient(#f1d494,#ba8d46); color:#251709; font-weight:750; }
+html body .guild-view .guild-operation-tabs :is([data-wallet-action="recover"],[data-wallet-kind="bonus"])[aria-pressed="true"] { background:linear-gradient(#98283f,#5f1024); color:#fff2df; }
+#guild-wallet-error { color:#ffaaa7; }
+#guild-wallet-error:empty { display:none; }
+#guild-single-tabs[hidden] { display:none; }
+#guild-wallet-checks { max-height:35vh; overflow:auto; }
+#guild-wallet-checks:has(.guild-recovery-row) { padding-inline:0; list-style:none; }
+.guild-recovery-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:12px; align-items:baseline; padding:4px 0;
+}
+.guild-recovery-row > :nth-child(1) { overflow-wrap:anywhere; }
+.guild-recovery-row > :last-child { text-align:right; font-variant-numeric:tabular-nums; }

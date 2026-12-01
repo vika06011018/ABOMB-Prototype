@@ -172,3 +172,49 @@ document.querySelector('[data-transfer-action="return"]').addEventListener('clic
 window.addEventListener('bomb-room-balances', refreshTransferRooms);
 window.addEventListener('pageshow', refreshTransferRooms);
 refreshTransferRooms();
+
+const accountTransfer = document.querySelector('#account-transfer-form');
+const transferFrom = document.querySelector('#transfer-from');
+const transferTo = document.querySelector('#transfer-to');
+const transferAmount = document.querySelector('#transfer-amount');
+const transferBalance = name => name ? roomTransfer.balance(name) : roomTransfer.wallet();
+const transferName = name => name || '主錢包';
+const transferPoints = name => roomTransfer.format(transferBalance(name)) + ' 點';
+
+function refreshTransferOptions() {
+  const names = ['', ...roomCards.keys()];
+  for (const [select, fallback] of [[transferFrom,''], [transferTo,names[1]]]) {
+    const value = select.options.length ? select.value : fallback;
+    select.replaceChildren(...names.map(name => new Option(transferName(name) + ' · ' + transferPoints(name),name)));
+    select.value = names.includes(value) ? value : fallback;
+    const output = document.getElementById(select.id + '-balance');
+    output.textContent = '可用 ' + transferPoints(select.value);
+  }
+}
+
+accountTransfer.addEventListener('change',refreshTransferOptions);
+document.querySelector('#transfer-swap').addEventListener('click', () => {
+  [transferFrom.value,transferTo.value] = [transferTo.value,transferFrom.value];
+  refreshTransferOptions();
+});
+document.querySelector('#transfer-max').addEventListener('click', () => {
+  transferAmount.value = roomTransfer.format(transferBalance(transferFrom.value));
+});
+accountTransfer.addEventListener('submit', event => {
+  event.preventDefault();
+  const raw = transferAmount.value.replaceAll(',','').trim();
+  const from = transferFrom.value;
+  const to = transferTo.value;
+  const error = /^\d+$/.test(raw) ? roomTransfer.move(from,to,Number(raw)) : '請輸入大於 0 的整數點數。';
+  if (error) {
+    showTransferStatus(error);
+    refreshTransferOptions();
+    return;
+  }
+  showTransferStatus('已從' + transferName(from) + '轉出 ' + roomTransfer.format(Number(raw)) + ' 點至' + transferName(to) + '。');
+  transferAmount.value = '';
+});
+document.querySelector('[data-transfer-action="refresh"]').addEventListener('click',refreshTransferOptions);
+window.addEventListener('bomb-room-balances',refreshTransferOptions);
+window.addEventListener('pageshow',refreshTransferOptions);
+refreshTransferOptions();

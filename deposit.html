@@ -743,9 +743,9 @@ body { background: radial-gradient(ellipse at 50% 43%,#350128,#1c0029 72%,#18001
 @media (max-width:899px) { .top-actions .notification-bell { width:clamp(20px,5.8vw,25px); height:auto; } }
 </style>
 <link rel="stylesheet" href="bomb-final.css?v=44">
-<link rel="stylesheet" href="deposit.css?v=78">
+<link rel="stylesheet" href="deposit.css?v=79">
 <link rel="stylesheet" href="account-entry.css?v=64">
-<link rel="stylesheet" href="member-layout.css?v=62">
+<link rel="stylesheet" href="member-layout.css?v=63">
 <link rel="stylesheet" href="shared-footer.css?v=56">
 <link rel="stylesheet" href="room-transfer.css">
 <script id="bomb-account-entry">
@@ -1211,6 +1211,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <link rel="stylesheet" href="promotion-preview.css">
 <script src="promotion-preview.js"></script>
 <link rel="stylesheet" href="account-guild.css?v=4">
+<link rel="stylesheet" href="account-operation-update.css?v=3">
 </head>
 <body class="deposit-page">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -1314,7 +1315,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <option value="game" selected>遊戲紀錄</option>
         <option value="transfer">轉點</option>
         <option value="login">登入歷史</option>
-        <option value="bonus">紅利優惠</option>
+        <option value="bonus">紅利</option>
+        <option value="offer">優惠</option>
         <option value="rebate">返水紀錄</option>
       </select>
     </div>
@@ -1329,7 +1331,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     <table aria-label="交易紀錄"><thead></thead><tbody></tbody></table>
   </div>
   <footer class="records-footer">
-    <div class="records-total"><span>本頁總計</span><strong></strong></div>
+    <div class="records-total"><span>本頁小計</span><strong></strong></div>
+    <div class="records-total records-grand-total"><span>總計</span><strong></strong></div>
     <div class="records-pages">
       <button type="button" data-step="-1">上一頁</button>
       <output aria-live="polite"></output>
@@ -1521,6 +1524,18 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   <div class="transfer-toolbar"><p><svg class="wallet-brand-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#i-main-wallet"/></svg>主錢包 <strong><span data-room-wallet>$ 1,000,000.00</span></strong></p>
   <button type="button" class="outline-gold" data-transfer-action="refresh">刷新</button>
   <button type="button" class="outline-gold" data-transfer-action="return">一鍵轉回</button></div>
+  <form id="account-transfer-form" class="account-transfer-form" aria-label="館別轉點">
+    <div class="account-transfer-route">
+      <label>轉出<select id="transfer-from"></select><output id="transfer-from-balance"></output></label>
+      <button type="button" class="outline-gold" id="transfer-swap" aria-label="交換轉出與轉入">⇄</button>
+      <label>轉入<select id="transfer-to"></select><output id="transfer-to-balance"></output></label>
+    </div>
+    <div class="account-transfer-amount">
+      <input id="transfer-amount" type="text" inputmode="numeric" required aria-label="轉點點數" placeholder="請輸入轉點點數">
+      <button type="button" class="outline-gold" id="transfer-max">最大金額</button>
+    </div>
+    <button type="submit" class="goldbtn account-transfer-confirm">確認</button>
+  </form>
   <p id="transferStatus" role="status" hidden></p>
   <ul class="transfer-grid" aria-label="館別餘額"><li><img src="assets/catalog/logo-0.webp" alt="" width="96" height="40"><strong>BOMB 真人百家</strong><span>0</span></li><li><img src="assets/catalog/logo-1.webp" alt="" width="96" height="40"><strong>BOMB 柏青 SLOT</strong><span>0</span></li><li><img src="assets/catalog/logo-2.webp" alt="" width="96" height="40"><strong>MT 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-3.webp" alt="" width="96" height="40"><strong>DG 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-4.webp" alt="" width="96" height="40"><strong>T9 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-5.webp" alt="" width="96" height="40"><strong>WM 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-6.webp" alt="" width="96" height="40"><strong>WINNER 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-7.webp" alt="" width="96" height="40"><strong>OG 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-8.webp" alt="" width="96" height="40"><strong>SA 真人</strong><span>0</span></li><li><img src="assets/provider-marks/rsg-official.svg" alt="" width="96" height="40"><strong>RSG 電子</strong><span>0</span></li><li><img src="assets/provider-marks/qt-paw.svg" alt="" width="96" height="40"><strong>QT 電子</strong><span>0</span></li><li><img src="assets/provider-marks/bng-official.png" alt="" width="96" height="40"><strong>BNG 電子</strong><span>0</span></li><li><img src="assets/provider-marks/zg-symbol.png" alt="" width="96" height="40"><strong>ZG 電子</strong><span>0</span></li><li><img src="assets/provider-marks/tag-official.png" alt="" width="96" height="40"><strong>TAG 電子</strong><span>0</span></li><li><img src="assets/provider-marks/atg-official.png" alt="" width="96" height="40"><strong>ATG 電子</strong><span>0</span></li><li><img src="assets/catalog/logo-6.webp" alt="" width="96" height="40"><strong>WINNER 彩票</strong><span>0</span></li><li><img src="assets/provider-marks/gc.png" alt="" width="96" height="40"><strong>GC 彩票</strong><span>0</span></li><li><img src="assets/provider-marks/db-symbol.png" alt="" width="96" height="40"><strong>DB 彩票</strong><span>0</span></li><li><img src="assets/provider-marks/db-symbol.png" alt="" width="96" height="40"><strong>DB 棋牌</strong><span>0</span></li><li><img src="assets/provider-marks/provider-20.png" alt="" width="96" height="40"><strong>高登棋牌</strong><span>0</span></li><li><img src="assets/provider-marks/gr.png" alt="" width="96" height="40"><strong>GR 棋牌</strong><span>0</span></li><li><img src="assets/provider-marks/boyaa-official.png" alt="" width="96" height="40"><strong>BOYAA 棋牌</strong><span>0</span></li><li><img src="assets/provider-marks/provider-18.png" alt="" width="96" height="40"><strong>熊貓體育</strong><span>0</span></li><li><img src="assets/provider-marks/super-official.png" alt="" width="96" height="40"><strong>SUPER 體育</strong><span>0</span></li><li><img src="assets/provider-marks/provider-19.png" alt="" width="96" height="40"><strong>鑫寶體育</strong><span>0</span></li><li><img src="assets/provider-marks/live.png" alt="" width="96" height="40"><strong>Live 體育</strong><span>0</span></li><li><img src="assets/provider-marks/we.png" alt="" width="96" height="40"><strong>WE 體育</strong><span>0</span></li><li><img src="assets/provider-marks/zg-symbol.png" alt="" width="96" height="40"><strong>ZG 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/rsg-official.svg" alt="" width="96" height="40"><strong>RSG 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/db-symbol.png" alt="" width="96" height="40"><strong>DB 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/gr.png" alt="" width="96" height="40"><strong>GR 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/boya-fishing-white.png" alt="" width="96" height="40"><strong>博雅捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/s-plus.png" alt="" width="96" height="40"><strong>S PLUS 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/tag-official.png" alt="" width="96" height="40"><strong>TAG 捕魚</strong><span>0</span></li></ul>
 </div>
@@ -1564,9 +1579,9 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     <div class="profile-tier-header">
       <span class="profile-tier-badge">VIP 1</span>
       <div><h2>demo001</h2><p>累計儲值 <strong>$0</strong>，距 VIP2 尚差 <strong>$10,000</strong></p>
-      <p>累計流水 <strong>$0</strong>，距 VIP2 尚差 <strong>$100,000</strong></p></div>
+      <p>累計流水 <strong>$0</strong>，距 VIP2 尚差 <strong>$100,000</strong></p>
+      <p>累計託售流水 <strong id="profile-withdrawal-turnover">$0</strong>，距 VIP2 尚差 <strong id="profile-withdrawal-turnover-remaining">待確認</strong></p></div>
     </div>
-    <ol class="profile-levels" aria-label="VIP 等級"></ol>
     <section class="profile-benefits"><h2>VIP1 專享</h2><dl id="profile-current-benefits"></dl></section>
     <section class="profile-benefits"><h2>晉升 VIP2 的優惠</h2><dl id="profile-next-benefits"></dl></section>
   </section>
@@ -1689,17 +1704,23 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       <form id="guild-wallet-form">
         <header><h2 id="guild-wallet-title"></h2><button type="button" id="guild-wallet-close" aria-label="關閉視窗">×</button></header>
         <div id="guild-wallet-fields">
+          <div class="guild-operation-tabs" id="guild-single-tabs" role="group" aria-label="操作">
+            <button type="button" data-wallet-action="send" aria-pressed="true">轉點</button>
+            <button type="button" data-wallet-action="recover" aria-pressed="false">收回</button>
+          </div>
+          <div class="guild-operation-tabs" id="guild-type-tabs" role="group" aria-label="贈送類型">
+            <button type="button" data-wallet-kind="points" aria-pressed="true">贈點</button>
+            <button type="button" data-wallet-kind="bonus" aria-pressed="false">紅利</button>
+          </div>
           <dl id="guild-wallet-member"><dt>會員帳號</dt><dd id="guild-wallet-account"></dd><dt>錢包額度</dt><dd id="guild-wallet-balance"></dd></dl>
-          <label id="guild-wallet-type-label">類型
-            <select id="guild-wallet-type"><option value="points">贈點</option><option value="bonus">紅利</option></select>
-          </label>
+          <p id="guild-recover-all" hidden>類型　<strong>全部收回</strong></p>
+          <p id="guild-batch-count" hidden></p>
           <label for="guild-wallet-input" id="guild-wallet-input-label">點數</label>
           <input type="number" id="guild-wallet-input" min="1" max="1000000000" step="1" inputmode="numeric" required placeholder="請輸入點數">
           <p id="guild-wallet-total" aria-live="polite"></p>
+          <p id="guild-wallet-error" role="status"></p>
           <div class="guild-dialog-actions">
-            <button type="submit" class="goldbtn" value="send">贈送</button>
-            <button type="submit" class="guild-red" value="recover">收回</button>
-            <button type="submit" class="goldbtn" value="batch">檢查名單</button>
+            <button type="submit" class="goldbtn" id="guild-wallet-submit">確認</button>
           </div>
         </div>
         <div id="guild-wallet-review" hidden>
@@ -1816,16 +1837,16 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="app-install.js?v=43" defer></script>
 <script src="demo-member.js" defer></script><script src="member-avatar.js" defer></script>
 <script src="site-1.js?v=62" defer></script>
-<script src="room-transfer.js?v=2" defer></script>
+<script src="room-transfer.js?v=3" defer></script>
 <script src="site-2.js?v=48" defer></script>
 <script src="site-3.js" defer></script>
-<script src="deposit.js?v=77" defer></script>
-<script src="account-records.js" defer></script>
+<script src="deposit.js?v=78" defer></script>
+<script src="account-records.js?v=2" defer></script>
 <script src="promotion-qr.js" defer></script>
 <script src="account-guild.js?v=3" defer></script>
-<script src="guild-wallet.js?v=2" defer></script>
-<script src="vip-data.js?v=55" defer></script>
-<script src="account-profile.js?v=59" defer></script>
+<script src="guild-wallet.js?v=4" defer></script>
+<script src="vip-data.js?v=56" defer></script>
+<script src="account-profile.js?v=61" defer></script>
 <script src="desktop-games.js?v=60" defer></script>
 <script src="back-to-top.js" defer></script>
 <script src="account-inbox.js?v=54" defer></script>
