@@ -41,9 +41,7 @@
       [1,'19:38:59','小額轉帳-04',1500,'派發'], [2,'10:12:31','小額轉帳-01',2500,'派發'],
       [3,'18:37:46','銀行轉帳-07',3300,'派發']
     ] },
-    withdraw: { columns: ['日期','提領類型','金額','狀態','模擬後台操作'], date: 0, money: [2], sum: 2, rows: [
-      [2,'10:16:32','USDT 錢包',5000,'完成',null]
-    ] },
+    withdraw: { columns: ['日期','提領類型','金額','狀態'], date: 0, money: [2], sum: 2 },
     game: { columns: ['遊戲分類','日期','有效遊戲','結果'], date: 1, money: [2,3], sum: 3, rows: [
       [0,'','DG真人',850,-850], [0,'','SUPER體育',1329,852.66],
       [1,'','DG真人',665,665], [2,'','DG真人',712.5,712.5],
@@ -77,7 +75,6 @@
     return offset > daysSinceMonday && offset <= daysSinceMonday + 7;
   }
 
-  const withdrawalActions = {'審核中': '模擬審核通過', '待派發': '模擬派發成功'};
   const demoLabel = view.querySelector('.records-demo');
 
   function datedRow(at, today, ...values) {
@@ -96,7 +93,7 @@
     view.dataset.recordType = type;
     const today = new Date(taipeiDate.format(new Date()) + 'T00:00:00Z');
     let rows = records[type].rows;
-    demoLabel.textContent = type === 'withdraw' ? '示範資料｜審核與派發皆為模擬操作' : '示範資料';
+    demoLabel.textContent = '示範資料';
     if (type === 'guild') {
       rows = guildRows.filter(record => !isGuildBonus(record))
         .map(({at, account, action, value, status}) => datedRow(at, today, account, action, value, status));
@@ -107,9 +104,8 @@
       rows = [...sentBonuses, ...rows];
     }
     if (type === 'withdraw') {
-      const requests = window.demoWithdrawals.list()
-        .map(({id, at, method, value, status}) => datedRow(at, today, method, value, status, id));
-      rows = [...requests, ...rows];
+      rows = window.demoWithdrawals.list()
+        .map(({at, method, value, status}) => datedRow(at, today, method, value, status));
     }
     if (type === 'rebate') {
       const first = (today.getUTCDay() + 6) % 7 + 1;
@@ -136,7 +132,6 @@
     body.replaceChildren();
     for (const [offset, time, ...values] of visible) {
       const day = new Date(+today - offset * dayMs).toISOString().slice(0,10);
-      const requestId = type === 'withdraw' ? values.pop() : null;
       values.splice(date, 0, day);
       const row = body.insertRow();
       values.forEach((value, index) => {
@@ -151,26 +146,7 @@
         if (['成功','派發','已派發','完成'].includes(value) || (select.value === 'game' && index === sum && value > 0)) cell.classList.add('records-positive');
         if (select.value === 'game' && index === sum && value < 0) cell.classList.add('records-negative');
       });
-      if (type === 'withdraw') {
-        const actionCell = row.insertCell();
-        const status = values[3];
-        if (requestId && withdrawalActions[status]) {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'outline-gold withdrawal-demo-action';
-          button.textContent = withdrawalActions[status];
-          button.addEventListener('click', () => {
-            window.demoWithdrawals.advance(requestId, status);
-            // Rendering replaces rows, so find the updated row by its request ID.
-            const updated = [...body.rows].find(item => item.dataset.requestId === requestId);
-            (updated?.querySelector('button') ?? view.querySelector('h1')).focus();
-          });
-          row.dataset.requestId = requestId;
-          actionCell.append(button);
-        } else {
-          actionCell.textContent = '—';
-        }
-      }
+
     }
     if (!visible.length) {
       const empty = body.insertRow().insertCell();

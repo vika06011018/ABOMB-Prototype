@@ -746,7 +746,7 @@ body { background: radial-gradient(ellipse at 50% 43%,#350128,#1c0029 72%,#18001
 <link rel="stylesheet" href="deposit.css?v=79">
 <link rel="stylesheet" href="account-entry.css?v=64">
 <link rel="stylesheet" href="member-layout.css?v=63">
-<link rel="stylesheet" href="shared-footer.css?v=56">
+<link rel="stylesheet" href="shared-footer.css?v=57">
 <link rel="stylesheet" href="room-transfer.css">
 <script id="bomb-account-entry">
 (() => {
@@ -1211,7 +1211,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <link rel="stylesheet" href="promotion-preview.css">
 <script src="promotion-preview.js"></script>
 <link rel="stylesheet" href="account-guild.css?v=5">
-<link rel="stylesheet" href="account-operation-update.css?v=5">
+<link rel="stylesheet" href="account-operation-update.css?v=6">
 </head>
 <body class="deposit-page">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -1572,11 +1572,6 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       <a href="#game-records?type=withdraw">查看交易紀錄 ›</a>
     </header>
     <div id="withdraw-history" aria-live="polite"></div>
-  </section>
-  <section class="account-detail-card" aria-labelledby="withdraw-demo-title">
-    <h2 id="withdraw-demo-title" tabindex="-1">模擬後台操作</h2>
-    <p class="account-demo-note">審核通過後進入待派發，確認派發成功才會更新為完成。</p>
-    <div id="withdraw-demo-queue"></div>
   </section>
 </div>
 <div id="personalView" hidden>
@@ -1951,7 +1946,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-28">2026/11/28</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>提交前請確認目前可用的通道。已送出的提領可查詢審核及派發進度。</p><a href="#game-records?type=withdraw">查看提領紀錄 ›</a></div>
+      <div class="inbox-detail"><p>提交前請確認目前可用的通道。已送出的提領可查詢處理狀態。</p><a href="#game-records?type=withdraw">查看提領紀錄 ›</a></div>
     </details>
     <details class="inbox-item" data-notice="site-2" data-notice-category="site">
       <summary>
@@ -1998,7 +1993,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-30">2026/11/30</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>提領會依序經過審核、待派發及完成。派發成功後可查看完成時間。</p><a href="#withdraw">前往提領 ›</a></div>
+      <div class="inbox-detail"><p>提交後顯示「處理中」，審核完成後可查看完成時間。</p><a href="#withdraw">前往提領 ›</a></div>
     </details>
     <details class="inbox-item" data-notice="personal-2" data-notice-category="personal">
       <summary>
@@ -2024,7 +2019,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 </section></div>
 
 </main>
-<footer class="footer shared-footer"><span>BOMB 娛樂平台</span><div><button data-action="about">關於我們</button><button data-action="terms">使用條款</button><button data-action="privacy">隱私政策</button><button data-action="help">幫助中心</button></div><picture class="footer-partners"><source media="(prefers-reduced-motion: reduce)" srcset="assets/desktop-home/partners.webp"><img src="assets/desktop-home/partners.gif" width="900" height="60" alt="合作商"></picture><span>18+　未滿18歲不得進入</span></footer>
+<footer class="footer shared-footer"><span>BOMB 娛樂平台</span><div><a href="company.html#about">關於我們</a><a href="company.html#terms">使用條款</a><a href="company.html#privacy">隱私政策</a><button data-action="help">幫助中心</button></div><picture class="footer-partners"><source media="(prefers-reduced-motion: reduce)" srcset="assets/desktop-home/partners.webp"><img src="assets/desktop-home/partners.gif" width="900" height="60" alt="合作商"></picture><span>18+　未滿18歲不得進入</span></footer>
 <aside class="floating" aria-label="快速工具"><div id="floatActions" hidden><button data-action="help" aria-label="客服中心"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M6 24v-4a14 14 0 0 1 28 0v4m0 6c0 5-4 7-9 7"/><rect x="5" y="19" width="6" height="12" rx="2"/><rect x="29" y="19" width="6" height="12" rx="2"/></svg><span>客服中心</span></button><button data-action="promo" aria-label="優惠活動"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="5" y="15" width="30" height="8" rx="2"/><path d="M8 23v13h24V23M20 15v21m0-21c-15 0-12-12-5-8l5 8c15 0 12-12 5-8z"/></svg><span>優惠活動</span></button><button data-action="referral" aria-label="推薦好友"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="14" cy="13" r="6"/><circle cx="28" cy="12" r="6"/><path d="M4 33v-2a10 10 0 0 1 20 0v2zm22-12a9 9 0 0 1 10 9v3h-7"/></svg><span>推薦好友</span></button></div><button id="floatToggle" class="is-collapsed" aria-expanded="false" aria-controls="floatActions" aria-label="展開工具列"><img src="assets/desktop-home/gift.webp" alt="" aria-hidden="true" class="float-gift-icon"></button></aside>
 <nav class="mobile-bottom" aria-label="手機底部導覽"><svg class="dock-surface" viewBox="0 0 900 118" preserveAspectRatio="none" aria-hidden="true">
 <defs>
@@ -2050,11 +2045,12 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 
 
 <script src="app-install.js?v=43" defer></script>
-<script src="demo-member.js" defer></script><script src="member-avatar.js" defer></script>
+<link rel="stylesheet" href="demo-auth.css?v=2">
+<script src="demo-member.js?v=3" defer></script><script src="demo-auth.js?v=2" defer></script><script src="member-avatar.js" defer></script>
 <script src="site-1.js?v=62" defer></script>
 <script src="room-transfer.js?v=3" defer></script>
 <script src="site-2.js?v=48" defer></script>
-<script src="site-3.js" defer></script>
+<script src="site-3.js?v=2" defer></script>
 <script src="deposit.js?v=79" defer></script>
 <script src="promotion-qr.js" defer></script>
 <script src="account-guild.js?v=3" defer></script>
@@ -2067,8 +2063,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="bank-code-directory.js" defer></script>
 <script src="account-binding.js?v=72" defer></script>
 <script src="avatar-picker.js" defer></script>
-<script src="account-withdraw.js?v=75" defer></script>
-<script src="account-records.js?v=6" defer></script>
+<script src="account-withdraw.js?v=76" defer></script>
+<script src="account-records.js?v=7" defer></script>
 <script src="guild-wallet.js?v=6" defer></script>
 
 </body>

@@ -22,7 +22,6 @@
   const quotaKey = 'bomb-demo-withdraw-quota-demo001';
   const calendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei', dateStyle:'short'});
   const format = new Intl.NumberFormat('zh-TW');
-  const states = ['審核中', '待派發', '完成'];
   let savedState = {};
 
   function readState() {
@@ -39,19 +38,19 @@
     window.dispatchEvent(new Event('demo-withdrawals-change'));
   }
 
+  const savedRequests = () => readState().requests ?? [];
+  const now = Date.now();
+  const todayStart = Date.parse(calendar.format(now) + 'T00:00:00+08:00');
+  const sampleTime = offset => new Date(Math.max(todayStart, now - offset)).toISOString();
+  const samples = [
+    {at: sampleTime(3600000), method: '銀行帳戶', value: 2500, status: '處理中', sample: true},
+    {at: sampleTime(7200000), method: 'USDT 錢包', value: 5000, status: '完成',
+      completedAt: sampleTime(5400000), sample: true}
+  ];
   window.demoWithdrawals = {
-    list: () => readState().requests ?? [],
-    advance(id, expectedStatus) {
-      const state = readState();
-      const requests = state.requests ?? [];
-      const index = requests.findIndex(request => request.id === id && request.status === expectedStatus);
-      const nextStatus = states[states.indexOf(expectedStatus) + 1];
-      if (index < 0 || expectedStatus === '完成' || !states.includes(expectedStatus)) return;
-      const timestamp = new Date().toISOString();
-      const milestone = nextStatus === '完成' ? 'completedAt' : 'reviewedAt';
-      requests[index] = {...requests[index], status: nextStatus, [milestone]: timestamp};
-      writeState({...state, requests});
-    }
+    list: () => [...savedRequests(), ...samples]
+      .map(request => ({...request, status: request.status === '完成' ? '完成' : '處理中'}))
+      .sort((left, right) => right.at.localeCompare(left.at))
   };
   let method = 'bank';
 
@@ -147,13 +146,13 @@
       at: new Date().toISOString(),
       method: method === 'bank' ? '銀行帳戶' : 'USDT 錢包',
       value: Number(amount.value.replaceAll(',', '')),
-      status: states[0]
+      status: '處理中'
     };
     writeState({
       day: current.day,
       used: current.used + 1,
       freeUsed: current.freeUsed + Number(current.freeUsed < freeLimit),
-      requests: [request, ...window.demoWithdrawals.list()]
+      requests: [request, ...savedRequests()]
     });
     form.reset();
     refreshAmount();
@@ -167,34 +166,20 @@
   function renderHistory() {
     const requests = window.demoWithdrawals.list();
     const history = get('history');
-    const queue = get('demo-queue');
     history.replaceChildren();
-    queue.replaceChildren();
-
-    function empty(container, message) {
-      const text = document.createElement('p');
-      text.textContent = message;
-      container.append(text);
-    }
-
-    if (!requests.length) empty(history, '目前沒有提領紀錄。');
-    if (!requests.some(request => request.status !== '完成')) {
-      empty(queue, '目前沒有待處理的提領。');
-    }
-
     for (const request of requests) {
-      const {id, at, method, value, status, reviewedAt, completedAt} = request;
+      const {at, method, value, status, completedAt, sample} = request;
       const record = document.createElement('article');
       record.className = 'withdraw-history-entry';
       const title = document.createElement('h3');
-      title.textContent = method + '　' + format.format(value) + ' 點';
+      title.textContent = method + '　' + format.format(value) + ' 點' + (sample ? '（示範）' : '');
       const state = document.createElement('strong');
       state.className = 'withdraw-history-state';
       state.dataset.status = status;
       state.textContent = status;
       record.append(title, state);
       const steps = document.createElement('dl');
-      for (const [label, time] of [['提交時間', at], ['審核通過', reviewedAt], ['派發完成', completedAt]]) {
+      for (const [label, time] of [['提交時間', at], ['完成時間', completedAt]]) {
         const term = document.createElement('dt');
         const detail = document.createElement('dd');
         term.textContent = label;
@@ -204,23 +189,7 @@
       record.append(steps);
       history.append(record);
 
-      if (status === '完成') continue;
-      const task = document.createElement('div');
-      task.className = 'withdraw-queue-entry';
-      const description = document.createElement('span');
-      description.textContent = method + ' · ' + format.format(value) + ' 點 · ' + status;
-      const action = document.createElement('button');
-      action.type = 'button';
-      action.className = 'outline-gold';
-      action.textContent = status === '審核中' ? '模擬審核通過' : '模擬派發成功';
-      action.dataset.requestId = id;
-      action.addEventListener('click', () => {
-        window.demoWithdrawals.advance(id, status);
-        const nextAction = [...queue.querySelectorAll('button')].find(button => button.dataset.requestId === id);
-        (nextAction ?? get('history-title')).focus();
-      });
-      task.append(description, action);
-      queue.append(task);
+
     }
   }
 

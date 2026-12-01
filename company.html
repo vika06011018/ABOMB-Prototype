@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>企業事務｜ABOMB</title>
+  <style>
+    :root { color-scheme: dark; background: #120e14; color: #faf0db; font-family: system-ui, sans-serif; }
+    body { margin: 0; }
+    header { padding: 18px max(18px, calc((100% - 960px) / 2)); border-bottom: 1px solid #46382e; background: #1e151b; }
+    header a { color: #f6d391; font-weight: 760; text-decoration: none; }
+    main { width: min(960px, calc(100% - 36px)); margin: clamp(22px, 5vw, 56px) auto; }
+    h1 { margin: 0 0 20px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    nav a { padding: 9px 14px; border: 1px solid #78604c; border-radius: 9px; color: inherit; text-decoration: none; }
+    nav a[aria-current] { background: linear-gradient(#ffdfa1,#bc8a50); color: #281709; font-weight: 700; }
+    article { padding: clamp(18px, 4vw, 36px); background: #20161d; border: 1px solid #594536; border-radius: 14px; line-height: 1.75; }
+    h2 { margin-top: 0; }
+    h3 { color: #f6d391; margin-bottom: 4px; font-size: 1rem; }
+    p { margin: 0 0 12px; }
+    .draft { color: #dec9a8; font-size: .875rem; }
+  </style>
+</head>
+<body>
+<header><a href="index.html">‹ ABOMB 首頁</a></header>
+<main>
+  <h1>企業事務</h1>
+  <nav aria-label="企業事務分類">
+    <a href="#about">關於我們</a>
+    <a href="#privacy">隱私政策</a>
+    <a href="#terms">使用條款</a>
+    <a href="#support" hidden>客服中心</a>
+  </nav>
+  <article id="about">
+    <h2>關於我們</h2>
+    <p>ABOMB 娛樂平台原型展示遊戲大廳、活動資訊、會員中心與帳務查詢流程。</p>
+    <p>會員可從網站的客服入口了解公告、帳號及服務相關資訊。</p>
+  </article>
+  <article id="privacy" hidden>
+    <h2>隱私政策</h2>
+    <p class="draft">ABOMB 原型示範文案</p>
+    <h3>1. 資料與用途</h3>
+    <p>註冊表單展示手機、帳號及 LINE 聯絡資料在會員流程中的使用方式。本原型只接受測試資料，驗證碼在畫面上顯示，密碼不會由 ABOMB 儲存。</p>
+    <h3>2. 帳戶安全</h3>
+    <p>請妥善保管帳號、密碼與驗證碼。請勿共用帳戶，並避免未成年人使用帳戶。</p>
+    <h3>3. 服務訊息</h3>
+    <p>可在消息公告與個人訊息查看平台、維護及活動資訊。</p>
+    <h3>4. 政策更新</h3>
+    <p>若 ABOMB 調整隱私政策，更新內容將在此頁公布。</p>
+  </article>
+  <article id="terms" hidden>
+    <h2>使用條款</h2>
+    <p class="draft">ABOMB 原型示範文案</p>
+    <h3>1. 使用資格</h3>
+    <p>註冊前請確認已符合法定年齡，並閱讀及同意使用條款與隱私政策。</p>
+    <h3>2. 帳戶使用</h3>
+    <p>請妥善保管帳號與登入資訊。若發現異常，請透過客服入口查詢。</p>
+    <h3>3. 服務範圍</h3>
+    <p>本網站展示 ABOMB 的介面與操作流程。註冊、驗證碼、儲值及提領均為原型示範。</p>
+    <h3>4. 條款更新</h3>
+    <p>若 ABOMB 調整使用條款，更新內容將在此頁公布。</p>
+  </article>
+  <article id="support" hidden>
+    <h2>客服中心</h2>
+    <p>可先查看平台公告、維護時間及帳務紀錄。</p>
+    <p>正式客服聯絡方式待 ABOMB 公告。</p>
+  </article>
+</main>
+<script>
+  const links = [...document.querySelectorAll('nav a')];
+  const panels = [...document.querySelectorAll('article')];
+  function update() {
+    const active = panels.find(panel => '#' + panel.id === location.hash) ?? panels[0];
+    for (const panel of panels) panel.hidden = panel !== active;
+    for (const link of links) {
+      if (link.hash === '#support') link.hidden = active.id !== 'support';
+      if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('hashchange', update);
+  update();
+</script>
+</body>
+</html>

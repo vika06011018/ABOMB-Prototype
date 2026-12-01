@@ -38,15 +38,14 @@ const demoMember = (() => {
     document.documentElement.classList.toggle('demo-guest', guest);
     const header = document.querySelector('.top-actions');
     let login = header?.querySelector('.demo-login');
-    if (guest && header && !login) {
+    if (!accountRoute && header && !login) {
       login = document.createElement('button');
       login.type = 'button';
       login.className = 'outline-gold demo-login';
-      login.textContent = '登入示範帳號';
-      login.addEventListener('click', () => setGuest(false));
+      login.textContent = '登入';
+      login.addEventListener('click', () => window.openDemoAuth());
       header.prepend(login);
     }
-    if (login) login.hidden = !guest;
   }
 
   document.addEventListener('click', event => {
@@ -56,7 +55,7 @@ const demoMember = (() => {
     if (memberActions.has(control.dataset.action) || (control.matches('a') && new URL(control.href).pathname.endsWith('/deposit.html'))) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      document.querySelector('.demo-login')?.focus();
+      window.openDemoAuth?.();
       return;
     }
 
@@ -70,6 +69,7 @@ const demoMember = (() => {
   window.addEventListener('pageshow', render);
   render();
   return {
+    login: () => setGuest(false),
     logout: () => setGuest(true),
     navigate(href) {
       location.assign(filePreview && readGuestState() ? guestUrl(href) : href);

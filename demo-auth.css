@@ -1,0 +1,85 @@
+.demo-auth {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(16px, 4vw, 27px);
+  overflow-y: auto;
+  color: var(--site-ink, #fff2da);
+  background: var(--site-surface, #20161c);
+  border: 1px solid var(--site-edge, #b6814d);
+  border-radius: 18px;
+  box-shadow: 0 22px 72px #0009;
+}
+.demo-auth::backdrop { background: #100a13cc; }
+.demo-auth [hidden] { display: none !important; }
+.demo-auth header, .auth-options { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.demo-auth h2 { margin: 0; font-size: 1.3rem; }
+.demo-auth button { font: inherit; cursor: pointer; }
+.auth-close { width: 40px; height: 40px; background: transparent; border: 0; color: inherit; font-size: 1.5rem !important; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+.auth-tabs button { min-height: 42px; border: 1px solid var(--site-edge, #b6814d); border-radius: 8px; background: var(--site-field, #100d15); color: inherit; }
+.auth-tabs [aria-selected="true"] { background: var(--site-action, linear-gradient(#ffe2a3,#aa743c)); color: var(--site-action-ink,#22150d); font-weight: 750; }
+.demo-auth form { display: grid; gap: 12px; margin-top: 10px; }
+.demo-auth label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+.demo-auth input:not([type="checkbox"]) {
+  box-sizing: border-box; min-width: 0; width: 100%; min-height: 43px; padding: 8px 11px;
+  border-radius: 8px; border: 1px solid var(--site-edge, #b6814d);
+  background: var(--site-field, #100d15); color: var(--site-ink,#fff2da); font: inherit; font-size: 16px;
+}
+.auth-phone { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 9px; }
+.demo-auth .auth-options label, .demo-auth .auth-consent { display: flex; gap: 6px; align-items: baseline; font-size: .85rem; }
+.demo-auth .auth-text, .demo-auth a { color: var(--site-heading,#ffcf80); text-decoration: underline; }
+.demo-auth .auth-text { padding: 4px; border: 0; background: none; font-size: .85rem; }
+.auth-send { justify-self: end; }
+.demo-auth .auth-submit { min-height: 44px; margin-top: 3px; }
+.auth-note, .auth-feedback, .auth-code { margin: 9px 0 0; font-size: .85rem; }
+.auth-code { margin: 0; }
+
+.top-actions .demo-login {
+  min-height: 34px;
+  padding-inline: clamp(8px, 1vw, 16px);
+  white-space: nowrap;
+  font-size: clamp(12px, 1.15vw, 15px);
+}
+.demo-auth {
+  --auth-accent: var(--site-accent, #e9bd78);
+  padding: 0;
+  background: var(--site-surface, #21171c);
+  border-color: color-mix(in srgb, var(--site-edge, #a68156), var(--auth-accent) 42%);
+  box-shadow: 0 22px 72px #000a, 0 1px 0 #fff3 inset;
+}
+.demo-auth::backdrop { background: #090710aa; backdrop-filter: blur(5px); }
+.demo-auth .auth-masthead {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 23px 48px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--auth-accent), transparent 58%);
+  background:
+    linear-gradient(155deg, transparent 66%, #fff1 66.3%, transparent 67%) right top / 100% 100%,
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--auth-accent), transparent 69%), transparent 76%),
+    linear-gradient(135deg, var(--site-bg, #151016), var(--site-surface, #342124));
+}
+.auth-brand { font: 750 24px/1.1 Georgia, serif; letter-spacing: .17em; color: var(--site-heading, #ffdc9c); }
+.demo-auth h2 { font-size: 1.06rem; }
+.demo-auth .auth-close { position: absolute; right: 7px; top: 7px; }
+.demo-auth > :is(section, .auth-tabs, .auth-note, .auth-feedback) { margin-inline: clamp(14px, 4vw, 25px); }
+.demo-auth > section:last-of-type { margin-bottom: 19px; }
+.demo-auth > section { padding-bottom: 16px; }
+.demo-auth > .auth-feedback { margin-block: 0 18px; }
+.demo-auth .auth-note { opacity: .82; }
+.demo-auth .auth-tabs { margin-top: 16px; gap: 8px; }
+.demo-auth .auth-submit {
+  border: 1px solid color-mix(in srgb, var(--auth-accent), #392410 30%);
+  border-radius: 10px;
+  background: var(--site-action, linear-gradient(#f9dda3,#ba873e));
+  color: var(--site-action-ink,#251809);
+  box-shadow: inset 0 1px #fff7, 0 3px 0 #0005;
+  font-weight: 750;
+}
+.demo-auth input:focus-visible, .demo-auth button:focus-visible, .demo-auth a:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 2px;
+}
