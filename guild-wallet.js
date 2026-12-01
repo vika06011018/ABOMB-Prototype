@@ -228,10 +228,13 @@
     const total = entries.reduce((sum, entry) => sum + entry.value, 0);
     const name = action === 'recover' ? '收回' : (kind === 'bonus' ? '紅利贈點' : '贈送');
     window.guildPointRecords.add([...entries, ...skipped].map(({member,value}) => ({
-      account: member.account, action: name, value, status: value ? '成功' : '未收回'
+      account: member.account, kind, action: name, value, status: value ? '成功' : '未收回'
     })));
     result.textContent = name + '完成，共 ' + entries.length + ' 位、' + format.format(total) + ' 點。';
-    get('operation-history').hidden = false;
+    const history = get('operation-history');
+    history.hidden = false;
+    history.href = kind === 'bonus' ? '#game-records?type=bonus' : '#game-records?type=guild';
+    history.textContent = kind === 'bonus' ? '查看紅利紀錄' : '查看會員互轉';
     dialog.close();
     render();
   }
@@ -292,7 +295,7 @@
   for (const record of window.guildPointRecords.rows) {
     const member = members.find(item => item.account === record.account);
     if (!member || record.status !== '成功') continue;
-    const kind = record.action === '紅利贈點' ? 'bonus' : 'points';
+    const kind = record.kind ?? (record.action === '紅利贈點' ? 'bonus' : 'points');
     const delta = record.action === '收回' ? -record.value : record.value;
     member[kind] += delta;
     member.wallet += delta;

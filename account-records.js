@@ -41,8 +41,8 @@
       [1,'19:38:59','小額轉帳-04',1500,'派發'], [2,'10:12:31','小額轉帳-01',2500,'派發'],
       [3,'18:37:46','銀行轉帳-07',3300,'派發']
     ] },
-    withdraw: { columns: ['日期','託售型別','金額','狀態'], date: 0, money: [2], sum: 2, rows: [
-      [0,'15:20:05','銀行帳戶',2500,'處理中'], [2,'10:16:32','USDT 錢包',5000,'成功']
+    withdraw: { columns: ['日期','提領類型','金額','狀態','模擬後台操作'], date: 0, money: [2], sum: 2, rows: [
+      [2,'10:16:32','USDT 錢包',5000,'完成',null]
     ] },
     game: { columns: ['遊戲分類','日期','有效遊戲','結果'], date: 1, money: [2,3], sum: 3, rows: [
       [0,'','DG真人',850,-850], [0,'','SUPER體育',1329,852.66],
@@ -59,11 +59,9 @@
     login: { columns: ['登入時間','登入 IP','登入裝置','狀態'], date: 0, money: [], rows: [
       [0,'10:22:18','192.0.2.10','桌機','成功'], [1,'19:20:01','192.0.2.24','手機','成功']
     ] },
-    bonus: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows: [
-      [0,'09:15:00','紅利',120,'成功']
-    ] },
+    bonus: { columns: ['類型','日期','金額','狀態','會員帳號'], date: 1, money: [2], sum: 2, rows: [] },
     offer: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows: [
-      [1,'06:50:14','優惠',288,'成功']
+      [0,'09:15:00','紅利',120,'成功'], [1,'06:50:14','優惠',288,'成功']
     ] },
     guild: { columns: ['日期','會員帳號','操作','點數','狀態'], date: 0, money: [3], sum: 3 },
     rebate: { columns: ['型別','日期','金額','狀態'], date: 1, money: [2], sum: 2, rows:
@@ -79,18 +77,39 @@
     return offset > daysSinceMonday && offset <= daysSinceMonday + 7;
   }
 
+  const withdrawalActions = {'審核中': '模擬審核通過', '待派發': '模擬派發成功'};
+  const demoLabel = view.querySelector('.records-demo');
+
+  function datedRow(at, today, ...values) {
+    const timestamp = new Date(at);
+    const day = new Date(taipeiDate.format(timestamp) + 'T00:00:00Z');
+    return [(today - day) / dayMs, taipeiTime.format(timestamp), ...values];
+  }
+
+  function isGuildBonus(record) {
+    return (record.kind ?? (record.action === '紅利贈點' ? 'bonus' : 'points')) === 'bonus';
+  }
+
   function render() {
     const type = select.value;
     const {columns, date, money, sum} = records[type];
     view.dataset.recordType = type;
     const today = new Date(taipeiDate.format(new Date()) + 'T00:00:00Z');
     let rows = records[type].rows;
+    demoLabel.textContent = type === 'withdraw' ? '示範資料｜審核與派發皆為模擬操作' : '示範資料';
     if (type === 'guild') {
-      rows = guildRows.map(({at, account, action, value, status}) => {
-        const timestamp = new Date(at);
-        const day = new Date(taipeiDate.format(timestamp) + 'T00:00:00Z');
-        return [(today - day) / dayMs, taipeiTime.format(timestamp), account, action, value, status];
-      });
+      rows = guildRows.filter(record => !isGuildBonus(record))
+        .map(({at, account, action, value, status}) => datedRow(at, today, account, action, value, status));
+    }
+    if (type === 'bonus') {
+      const sentBonuses = guildRows.filter(isGuildBonus)
+        .map(({at, account, value, status}) => datedRow(at, today, '公會紅利贈送', value, status, account));
+      rows = [...sentBonuses, ...rows];
+    }
+    if (type === 'withdraw') {
+      const requests = window.demoWithdrawals.list()
+        .map(({id, at, method, value, status}) => datedRow(at, today, method, value, status, id));
+      rows = [...requests, ...rows];
     }
     if (type === 'rebate') {
       const first = (today.getUTCDay() + 6) % 7 + 1;
@@ -117,6 +136,7 @@
     body.replaceChildren();
     for (const [offset, time, ...values] of visible) {
       const day = new Date(+today - offset * dayMs).toISOString().slice(0,10);
+      const requestId = type === 'withdraw' ? values.pop() : null;
       values.splice(date, 0, day);
       const row = body.insertRow();
       values.forEach((value, index) => {
@@ -128,9 +148,29 @@
           clock.textContent = time;
           cell.append(clock);
         }
-        if (['成功','派發','已派發'].includes(value) || (select.value === 'game' && index === sum && value > 0)) cell.classList.add('records-positive');
+        if (['成功','派發','已派發','完成'].includes(value) || (select.value === 'game' && index === sum && value > 0)) cell.classList.add('records-positive');
         if (select.value === 'game' && index === sum && value < 0) cell.classList.add('records-negative');
       });
+      if (type === 'withdraw') {
+        const actionCell = row.insertCell();
+        const status = values[3];
+        if (requestId && withdrawalActions[status]) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'outline-gold withdrawal-demo-action';
+          button.textContent = withdrawalActions[status];
+          button.addEventListener('click', () => {
+            window.demoWithdrawals.advance(requestId, status);
+            // Rendering replaces rows, so find the updated row by its request ID.
+            const updated = [...body.rows].find(item => item.dataset.requestId === requestId);
+            (updated?.querySelector('button') ?? view.querySelector('h1')).focus();
+          });
+          row.dataset.requestId = requestId;
+          actionCell.append(button);
+        } else {
+          actionCell.textContent = '—';
+        }
+      }
     }
     if (!visible.length) {
       const empty = body.insertRow().insertCell();
@@ -162,13 +202,15 @@
     render();
   });
   function openFromHash() {
-    if (isAgent && location.hash === '#game-records?type=guild') {
-      select.value = 'guild';
-      periods[0].click();
-    }
+    const [route, query] = location.hash.split('?');
+    const type = new URLSearchParams(query).get('type');
+    if (route !== '#game-records' || !Object.hasOwn(records, type) || (type === 'guild' && !isAgent)) return;
+    select.value = type;
+    periods[0].click();
   }
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('pageshow', render);
+  window.addEventListener('demo-withdrawals-change', () => { if (select.value === 'withdraw') render(); });
   openFromHash();
   render();
 })();

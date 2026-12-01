@@ -40,11 +40,37 @@ depositForm.addEventListener('submit', event => {
   showModal('儲值資料確認', `${fields.get('channel')} · NT$ ${amountFormat.format(depositAmount.valueAsNumber)}。此為原型預覽，尚未串接金流。`);
 });
 
-for (const button of document.querySelectorAll('[data-account-label]')) {
-  button.addEventListener('click', () => {
-    showModal(button.dataset.accountLabel, '此功能待正式串接。');
-  });
+const passwordForm = document.querySelector('#password-form');
+const oldPassword = document.querySelector('#old-password');
+const newPassword = document.querySelector('#new-password');
+const confirmation = document.querySelector('#confirm-password');
+const passwordFeedback = document.querySelector('#password-feedback');
+
+function validatePasswordChange() {
+  const unchanged = newPassword.value && newPassword.value === oldPassword.value;
+  newPassword.setCustomValidity(unchanged ? '新登入密碼需與舊密碼不同。' : '');
+  const mismatch = confirmation.value && confirmation.value !== newPassword.value;
+  confirmation.setCustomValidity(mismatch ? '兩次輸入的新登入密碼不一致。' : '');
 }
+
+function clearPasswordForm() {
+  passwordForm.reset();
+  validatePasswordChange();
+  passwordFeedback.hidden = true;
+}
+
+passwordForm.addEventListener('input', () => {
+  validatePasswordChange();
+  passwordFeedback.hidden = true;
+});
+passwordForm.addEventListener('submit', event => {
+  event.preventDefault();
+  validatePasswordChange();
+  if (!passwordForm.reportValidity()) return;
+  clearPasswordForm();
+  passwordFeedback.hidden = false;
+  passwordFeedback.textContent = '已完成模擬送出。';
+});
 
 function updateChannel() {
   const channel = depositForm.querySelector('[name="channel"]:checked');
@@ -81,6 +107,8 @@ const accountViews = {
   '#messages': [document.querySelector('#messagesView'), 'messages'],
   '#referral': [document.querySelector('#referralView'), 'referral'],
   '#personal-center': [document.querySelector('#personalView'), 'personal'],
+  '#password-change': [document.querySelector('#passwordView'), 'password'],
+  '#maintenance': [document.querySelector('#maintenanceView'), 'maintenance'],
   '#settings': [document.querySelector('#settingsView'), 'settings'],
 };
 const accountMenu = document.querySelector('.deposit-mobile-menu');
@@ -94,12 +122,13 @@ function updateAccountView(focusHeading) {
   const allowed = (!route.startsWith('#guild-') || bombPromotion.isAgent)
     && (route !== '#referral' || bombPromotion.friendEnabled);
   const [view, key] = accountViews[allowed ? route : '#personal-center'] ?? accountViews['#deposit-title'];
+  if (key !== 'password') clearPasswordForm();
   for (const [panel] of Object.values(accountViews)) panel.hidden = panel !== view;
   for (const link of accountLinks) {
     if (link.dataset.depositView === key) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  const personal = key.startsWith('guild-') || ['personal','announcements','messages','referral','settings'].includes(key);
+  const personal = key.startsWith('guild-') || ['personal','announcements','messages','referral','settings','password','maintenance'].includes(key);
   accountMenu.hidden = personal || key === 'records';
   const profileTab = new URLSearchParams(location.hash.split('?')[1]).get('tab');
   document.querySelector('#personalView').classList.toggle('profile-is-open', key === 'personal' && Boolean(profileTab));

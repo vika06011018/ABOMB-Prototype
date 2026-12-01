@@ -22,16 +22,43 @@
   const quotaKey = 'bomb-demo-withdraw-quota-demo001';
   const calendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei', dateStyle:'short'});
   const format = new Intl.NumberFormat('zh-TW');
-  let usage = null;
+  const states = ['審核中', '待派發', '完成'];
+  let savedState = {};
+
+  function readState() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(quotaKey));
+      if (stored && typeof stored === 'object') return stored;
+    } catch {}
+    return savedState;
+  }
+
+  function writeState(state) {
+    savedState = state;
+    try { localStorage.setItem(quotaKey, JSON.stringify(state)); } catch {}
+    window.dispatchEvent(new Event('demo-withdrawals-change'));
+  }
+
+  window.demoWithdrawals = {
+    list: () => readState().requests ?? [],
+    advance(id, expectedStatus) {
+      const state = readState();
+      const requests = state.requests ?? [];
+      const index = requests.findIndex(request => request.id === id && request.status === expectedStatus);
+      const nextStatus = states[states.indexOf(expectedStatus) + 1];
+      if (index < 0 || expectedStatus === '完成' || !states.includes(expectedStatus)) return;
+      const timestamp = new Date().toISOString();
+      const milestone = nextStatus === '完成' ? 'completedAt' : 'reviewedAt';
+      requests[index] = {...requests[index], status: nextStatus, [milestone]: timestamp};
+      writeState({...state, requests});
+    }
+  };
   let method = 'bank';
 
   function currentUsage() {
     const today = calendar.format(new Date());
-    try {
-      const saved = JSON.parse(localStorage.getItem(quotaKey));
-      if (saved?.day === today) return saved;
-    } catch {}
-    return usage?.day === today ? usage : {day:today, used:0, freeUsed:0};
+    const saved = readState();
+    return saved.day === today ? saved : {day:today, used:0, freeUsed:0};
   }
 
   function feeFor(current) {
@@ -106,16 +133,99 @@
   form.addEventListener('reset', () => requestAnimationFrame(refreshAmount));
   window.addEventListener('pageshow', refreshAmount);
   window.addEventListener('storage', event => {
-    if (event.key === quotaKey) refreshAmount();
+    if (event.key === quotaKey || event.key === null) {
+      refreshAmount();
+      window.dispatchEvent(new Event('demo-withdrawals-change'));
+    }
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const current = currentUsage();
     if (remainingTurnover > 0 || current.used >= totalLimit || !form.reportValidity()) return;
-    usage = {day:current.day, used:current.used + 1, freeUsed:current.freeUsed + Number(current.freeUsed < freeLimit)};
-    try { localStorage.setItem(quotaKey,JSON.stringify(usage)); } catch {}
+    const request = {
+      id: current.day + '-' + (current.used + 1),
+      at: new Date().toISOString(),
+      method: method === 'bank' ? '銀行帳戶' : 'USDT 錢包',
+      value: Number(amount.value.replaceAll(',', '')),
+      status: states[0]
+    };
+    writeState({
+      day: current.day,
+      used: current.used + 1,
+      freeUsed: current.freeUsed + Number(current.freeUsed < freeLimit),
+      requests: [request, ...window.demoWithdrawals.list()]
+    });
+    form.reset();
     refreshAmount();
-    showModal('提領確認','示範提領已受理，本次未送出正式提領申請。');
+    get('history-title').focus();
   });
+
+  const timestampFormat = new Intl.DateTimeFormat('zh-TW', {
+    timeZone: 'Asia/Taipei', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23'
+  });
+
+  function renderHistory() {
+    const requests = window.demoWithdrawals.list();
+    const history = get('history');
+    const queue = get('demo-queue');
+    history.replaceChildren();
+    queue.replaceChildren();
+
+    function empty(container, message) {
+      const text = document.createElement('p');
+      text.textContent = message;
+      container.append(text);
+    }
+
+    if (!requests.length) empty(history, '目前沒有提領紀錄。');
+    if (!requests.some(request => request.status !== '完成')) {
+      empty(queue, '目前沒有待處理的提領。');
+    }
+
+    for (const request of requests) {
+      const {id, at, method, value, status, reviewedAt, completedAt} = request;
+      const record = document.createElement('article');
+      record.className = 'withdraw-history-entry';
+      const title = document.createElement('h3');
+      title.textContent = method + '　' + format.format(value) + ' 點';
+      const state = document.createElement('strong');
+      state.className = 'withdraw-history-state';
+      state.dataset.status = status;
+      state.textContent = status;
+      record.append(title, state);
+      const steps = document.createElement('dl');
+      for (const [label, time] of [['提交時間', at], ['審核通過', reviewedAt], ['派發完成', completedAt]]) {
+        const term = document.createElement('dt');
+        const detail = document.createElement('dd');
+        term.textContent = label;
+        detail.textContent = time ? timestampFormat.format(new Date(time)) : '—';
+        steps.append(term, detail);
+      }
+      record.append(steps);
+      history.append(record);
+
+      if (status === '完成') continue;
+      const task = document.createElement('div');
+      task.className = 'withdraw-queue-entry';
+      const description = document.createElement('span');
+      description.textContent = method + ' · ' + format.format(value) + ' 點 · ' + status;
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'outline-gold';
+      action.textContent = status === '審核中' ? '模擬審核通過' : '模擬派發成功';
+      action.dataset.requestId = id;
+      action.addEventListener('click', () => {
+        window.demoWithdrawals.advance(id, status);
+        const nextAction = [...queue.querySelectorAll('button')].find(button => button.dataset.requestId === id);
+        (nextAction ?? get('history-title')).focus();
+      });
+      task.append(description, action);
+      queue.append(task);
+    }
+  }
+
+  window.addEventListener('demo-withdrawals-change', renderHistory);
+  window.addEventListener('pageshow', renderHistory);
+  renderHistory();
   setMethod('bank');
 })();

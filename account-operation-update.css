@@ -31,3 +31,195 @@ html body .guild-view .guild-operation-tabs :is([data-wallet-action="recover"],[
 }
 .guild-recovery-row > :nth-child(1) { overflow-wrap:anywhere; }
 .guild-recovery-row > :last-child { text-align:right; font-variant-numeric:tabular-nums; }
+
+.account-demo-note {
+  margin: 8px 0 14px;
+  color: var(--site-ink, inherit);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+#password-form {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+#password-form button {
+  justify-self: start;
+  min-width: 8rem;
+  min-height: 42px;
+}
+
+.maintenance-groups {
+  display: grid;
+  gap: 12px;
+}
+
+.maintenance-groups .deposit-notes {
+  margin: 0;
+}
+
+.records-view .withdrawal-demo-action {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  white-space: normal;
+  font-size: inherit;
+  line-height: 1.3;
+}
+
+.records-view[data-record-type="withdraw"] th:first-child {
+  width: 25%;
+}
+
+.records-view[data-record-type="withdraw"] th:last-child {
+  width: 23%;
+}
+
+.maintenance-schedule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: 12px 24px;
+}
+
+.maintenance-schedule h3 {
+  margin: 8px 0 4px;
+  font-size: 1rem;
+}
+
+.maintenance-schedule dl {
+  margin: 0;
+}
+
+.maintenance-schedule dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--site-edge, #775067);
+}
+
+.maintenance-schedule dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.maintenance-schedule small {
+  display: block;
+}
+
+@media (min-width: 900px) {
+  #password-form label {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  #password-form button {
+    justify-self: center;
+  }
+}
+
+.account-detail-card {
+  margin-block: 18px;
+  padding: clamp(12px, 2.5vw, 24px);
+  border: 1px solid var(--site-edge, #775067);
+  border-radius: 14px;
+  background: var(--site-surface, #281629);
+  color: var(--site-ink, #fff0de);
+}
+
+.account-detail-card h2 { margin: 0; font-size: 1.15rem; }
+.account-detail-header, .withdraw-queue-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.account-detail-header { margin-bottom: 12px; }
+.account-detail-card a { color: var(--site-heading, #f0c67a); }
+.withdraw-history-entry, .withdraw-queue-entry {
+  padding: 12px;
+  border: 1px solid var(--site-edge, #775067);
+  border-radius: 9px;
+  background: var(--site-field, #1d101f);
+}
+.withdraw-history-entry + .withdraw-history-entry,
+.withdraw-queue-entry + .withdraw-queue-entry { margin-top: 8px; }
+.withdraw-history-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.withdraw-history-entry h3 { margin: 0; font-size: 1rem; }
+.withdraw-history-state {
+  padding: 3px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--site-heading, #f0c67a);
+  font-size: .875rem;
+}
+.withdraw-history-state[data-status="完成"] { color: #74e2ad; }
+.withdraw-history-entry dl {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: .875rem;
+}
+.withdraw-history-entry dd { margin: 0; }
+.withdraw-queue-entry button { min-height: 40px; padding: 4px 12px; }
+
+#password-form {
+  max-width: 44rem;
+  margin-inline: 0;
+}
+#password-form label {
+  padding-block: 5px 13px;
+  border-bottom: 1px solid var(--site-edge, #775067);
+}
+#password-form button { justify-self: center; }
+
+.account-detail-card .inbox-item {
+  background: var(--site-field, #1d101f);
+  border-color: var(--site-edge, #775067);
+}
+.account-detail-card .inbox-item summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 8px 10px;
+  color: inherit;
+  list-style: none;
+}
+.account-detail-card .inbox-item summary::-webkit-details-marker { display: none; }
+.account-detail-card .inbox-item summary::after { content: '▾'; }
+.account-detail-card .inbox-item[open] summary::after { content: '▴'; }
+.account-detail-card .inbox-item .inbox-dot { position: static; align-self: center; }
+.inbox-title small { display: block; margin-top: 4px; font-size: .85rem; }
+.inbox-category, .account-detail-card time { font-size: .8rem; }
+.inbox-category { color: var(--site-heading, #f0c67a); }
+.inbox-detail { padding: 0 12px 12px; }
+.account-detail-card .inbox-detail p { color: inherit; padding: 0 0 8px; }
+#announcementsView .inbox-filters, #messagesView .inbox-filters { flex-wrap: wrap; }
+.maintenance-jump { margin-bottom: 14px; flex-wrap: wrap; }
+.maintenance-group h2 { scroll-margin-top: 130px; }
+.maintenance-schedule > section {
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--site-field, #1d101f);
+}
+.maintenance-schedule dt { overflow-wrap: anywhere; }
+.maintenance-schedule h3 { color: var(--site-heading, #f0c67a); }
+.maintenance-schedule small { color: var(--site-heading, #f0c67a); }
+
+@media (max-width: 599px) {
+  .account-detail-card .inbox-item summary { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  .account-detail-card .inbox-item .inbox-title { grid-column: 1 / -1; grid-row: 2; }
+  .maintenance-schedule { grid-template-columns: minmax(0, 1fr); }
+}
