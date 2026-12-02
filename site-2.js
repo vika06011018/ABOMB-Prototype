@@ -18,6 +18,10 @@ document.getElementById('floatToggle').addEventListener('click', (event) => {
   const actions = document.getElementById('floatActions');
   if (!floating || !toggle || !actions) return;
   const desktop = window.matchMedia('(min-width:900px)');
+  if (desktop.matches && actions.hidden) toggle.click();
+  desktop.addEventListener('change', () => {
+    if (actions.hidden === desktop.matches) toggle.click();
+  });
   const key = 'bomb-floating-gift-position-v1';
   const gap = 10;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
