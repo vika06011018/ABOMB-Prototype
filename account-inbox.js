@@ -1,8 +1,5 @@
 (() => {
-  const desktop = matchMedia('(min-width:900px)');
   const bell = document.querySelector('#inboxBell');
-  const menu = document.querySelector('#inboxMenu');
-  const drop = bell.closest('.inbox-drop');
   const storageKey = 'bomb-inbox-read-v1';
   const messageItems = [...document.querySelectorAll('#messagesView [data-notice]')];
   const announcements = [...document.querySelectorAll('#announcementsView [data-notice]')];
@@ -30,37 +27,9 @@
       for (const mark of item.querySelectorAll('.inbox-dot,.inbox-sr')) mark.hidden = read.has(item.dataset.notice);
     }
     updateMessageFilter();
-    bell.querySelector('.unread').hidden = desktop.matches && !Object.values(unread).some(Boolean);
+    bell.querySelector('.unread').hidden = !unread.announcements;
   }
 
-  function showMenu(open) {
-    menu.hidden = !open;
-    menu.classList.toggle('open', open);
-    if (desktop.matches) {
-      bell.setAttribute('aria-controls', 'inboxMenu');
-      bell.setAttribute('aria-expanded', String(open));
-    } else {
-      bell.removeAttribute('aria-controls');
-      bell.removeAttribute('aria-expanded');
-    }
-  }
-
-  bell.addEventListener('click', event => {
-    if (!desktop.matches) return;
-    event.stopPropagation();
-    openMenu(null);
-    showMenu(menu.hidden);
-  });
-  document.addEventListener('click', event => {
-    if (!drop.contains(event.target) || event.target.closest('.inbox-menu a')) showMenu(false);
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !menu.hidden) {
-      showMenu(false);
-      bell.focus();
-    }
-  });
-  desktop.addEventListener('change', () => { showMenu(false); updateDots(); });
   window.addEventListener('storage', event => {
     if (event.key === storageKey || event.key === null) {
       read = readStored();
@@ -119,6 +88,5 @@
       }
     });
   }
-  showMenu(false);
   updateDots();
 })();

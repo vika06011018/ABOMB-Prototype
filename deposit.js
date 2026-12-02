@@ -98,6 +98,7 @@ updateChannel();
 const accountViews = {
   '#guild-promotion': [document.querySelector('#guildPromotionView'), 'guild-promotion'],
   '#guild-members': [document.querySelector('#guildMembersView'), 'guild-members'],
+  '#guild-password': [document.querySelector('#guildPasswordView'), 'guild-password'],
   '#game-records': [document.querySelector('#recordsView'), 'records'],
   '#deposit-title': [depositView, 'deposit'],
   '#bind-bank-card': [bindingView, 'binding'],
@@ -234,7 +235,7 @@ accountTransfer.addEventListener('submit', event => {
   const raw = transferAmount.value.replaceAll(',','').trim();
   const from = transferFrom.value;
   const to = transferTo.value;
-  const error = /^\d+$/.test(raw) ? roomTransfer.move(from,to,Number(raw)) : '請輸入大於 0 的整數點數。';
+  const error = /^\d+(\.\d{1,2})?$/.test(raw) ? roomTransfer.move(from,to,Number(raw)) : '請輸入大於 0、至多兩位小數的點數。';
   if (error) {
     showTransferStatus(error);
     refreshTransferOptions();

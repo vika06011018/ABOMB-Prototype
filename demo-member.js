@@ -4,7 +4,7 @@ const demoMember = (() => {
   const filePreview = location.protocol === 'file:';
   let afterLogin = 'index.html';
   const accountRoute = location.pathname.endsWith('/deposit.html');
-  const memberActions = new Set(['deposit', 'withdraw', 'transfer', 'personal', 'member']);
+  const memberActions = new Set(['deposit', 'withdraw', 'transfer', 'personal', 'member', 'notifications']);
 
   function readGuestState() {
     if (filePreview) return query.get('member') === 'guest';
@@ -57,7 +57,7 @@ const demoMember = (() => {
     if (memberActions.has(control.dataset.action) || (control.matches('a') && new URL(control.href).pathname.endsWith('/deposit.html'))) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      const route = control.matches('a') ? new URL(control.href).hash : '';
+      const route = control.dataset.action === 'notifications' ? '#announcements' : control.matches('a') ? new URL(control.href).hash : '';
       afterLogin = ['#referral', '#announcements'].includes(route) ? 'deposit.html' + route : 'index.html';
       const currentDialog = control.closest('dialog[open]');
       currentDialog?.close();

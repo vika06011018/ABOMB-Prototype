@@ -604,9 +604,9 @@ body { background: radial-gradient(ellipse at 50% 43%,#350128,#1c0029 72%,#18001
 (() => {
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || document.documentElement.classList.contains('demo-guest')) return;
-    const control = event.target.closest('[data-action="deposit"], #walletBtn, #memberMenuButton');
+    const control = event.target.closest('[data-action="deposit"], #memberMenuButton');
     if (!control) return;
-    if (control.id === 'walletBtn' && !matchMedia('(max-width:899px)').matches) return;
+
 
     if (control.id === 'memberMenuButton') {
       const menu = document.querySelector('#memberMenu');
@@ -1056,11 +1056,11 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 
 </style>
 <link rel="stylesheet" href="account-records.css?v=2">
-<link rel="stylesheet" href="promotion-preview.css">
+<link rel="stylesheet" href="promotion-preview.css?v=2">
 <script src="promotion-preview.js?v=3"></script>
 <link rel="stylesheet" href="account-guild.css?v=5">
 <link rel="stylesheet" href="account-operation-update.css?v=7">
-<link rel="stylesheet" href="interface-polish.css?v=5">
+<link rel="stylesheet" href="interface-polish.css?v=6">
 </head>
 <body class="deposit-page">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -1105,35 +1105,9 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     <a href="deposit.html#personal-center?tab=details">個人中心</a>
     <button type="button" data-action="logout">登出</button>
   </nav>
-</div><div class="top-drop"><button id="walletBtn" class="outline-gold" aria-haspopup="true" aria-expanded="false"><svg class="icon gold wallet-icon"><use href="#i-wallet"/></svg><span class="wallet-readout"><span class="wallet-account wallet-account-mobile"><img class="wallet-avatar" data-member-avatar src="assets/member-avatar.svg" alt="" width="23" height="23"> demo001</span><span class="wallet-amount"><span class="wallet-line-label"><svg class="wallet-brand-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#i-main-wallet"/></svg></span><span data-room-wallet>$ 1,000,000.00</span></span></span><span class="gold wallet-chevron" aria-hidden="true">⌄</span></button><div class="dropdown" id="walletMenu"><p><strong>主錢包</strong><span class="wallet-menu-amount" data-room-wallet>$ 1,000,000.00</span></p><button type="button" data-action="deposit"><svg viewBox="0 0 64 60" aria-hidden="true" focusable="false">
-<defs><linearGradient id="wallet-art-gold" x2="0" y2="1">
-<stop stop-color="#fff3c4"/><stop offset=".28" stop-color="#f6d991"/>
-<stop offset=".61" stop-color="#bb823b"/><stop offset=".81" stop-color="#86511e"/>
-<stop offset="1" stop-color="#e1ad60"/></linearGradient>
-<linearGradient id="wallet-art-dark" x2="0" y2="1">
-<stop stop-color="#4d4a49"/><stop offset=".48" stop-color="#222633"/><stop offset="1" stop-color="#0a101d"/>
-</linearGradient></defs>
-
-<rect x="9" y="23" width="43" height="28" rx="5" class="wallet-art-face"/>
-<path d="M51 33H43a4 4 0 0 0 0 8h14v-8z" class="wallet-art-metal"/>
-<circle cx="46" cy="37" r="1.6" class="wallet-art-ink"/>
-<circle cx="30" cy="16" r="13" class="wallet-art-metal"/>
-<circle cx="30" cy="16" r="10" fill="none" stroke="#fff0bb" stroke-width="1.2"/>
-<path d="M30 10v11m-4-4 4 4 4-4m-10 16 6 6 6-6" class="wallet-art-arrow"/>
-</svg><span>儲值</span></button><button type="button" data-action="withdraw"><svg viewBox="0 0 64 60" aria-hidden="true" focusable="false">
-<rect x="7" y="23" width="50" height="29" rx="5" class="wallet-art-face"/>
-<path d="M8 29h48v5H8z" class="wallet-art-metal"/>
-<rect x="13" y="38" width="10" height="8" rx="2" class="wallet-art-metal"/>
-<path d="M29 40h20m-20 5h20" stroke="#eac185" stroke-width="1.5"/>
-<path d="M27 28V15h-6L32 3l11 12h-6v13z" class="wallet-art-metal"/>
-</svg><span>提領</span></button><button type="button" data-action="transfer"><svg viewBox="0 0 64 60" aria-hidden="true" focusable="false">
-<path d="M7 12h35V6l12 10-12 10v-6H7zM57 44H22v-6L10 48l12 10v-6h35z" class="wallet-art-metal"/>
-<circle cx="32" cy="32" r="11" class="wallet-art-metal"/>
-<circle cx="32" cy="32" r="8.4" fill="none" stroke="#fff0bb" stroke-width="1.2"/>
-<path d="M35 29c-1-2-6-2-6 1 0 2 6 1 6 4 0 3-5 3-7 1m4-9v12" class="wallet-art-arrow"/>
-</svg><span>轉點</span></button></div></div>
+</div><div class="top-drop"><span id="walletBtn" class="outline-gold"><svg class="icon gold wallet-icon"><use href="#i-wallet"/></svg><span class="wallet-readout"><span class="wallet-account wallet-account-mobile"><img class="wallet-avatar" data-member-avatar src="assets/member-avatar.svg" alt="" width="23" height="23"> demo001</span><span class="wallet-amount"><span class="wallet-line-label"><svg class="wallet-brand-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#i-main-wallet"/></svg></span><span data-room-wallet>$ 1,000,000.00</span></span></span><span class="gold wallet-chevron" aria-hidden="true">⌄</span></span></div>
 <button class="outline-gold deposit-mini" data-action="deposit"><svg class="icon"><use href="#i-wallet"/></svg>儲值</button>
-<div class="top-drop inbox-drop"><button class="notification" data-action="notifications" id="inboxBell" aria-label="通知"><svg class="notification-bell" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bell-metal" x2=".8" y2="1"><stop stop-color="#fff4cf"/><stop offset=".37" stop-color="#ffd477"/><stop offset=".72" stop-color="#ad631d"/><stop offset="1" stop-color="#ffdc8e"/></linearGradient></defs><path fill="#a86624" d="M14 6V4a2 2 0 1 1 4 0v2zm-2 21h8a4 4 0 0 1-8 0z"/><path fill="url(#bell-metal)" stroke="#ffdb8b" stroke-width=".75" d="M16 5c-5.1 0-8.4 4.5-8.4 9.1 0 4-1.2 7-3 9.2-.8 1 .1 2.3 1.5 2.3h19.8c1.4 0 2.3-1.3 1.5-2.3-1.8-2.2-3-5.2-3-9.2C24.4 9.5 21.1 5 16 5Z"/><path fill="none" stroke="#fff5cd" stroke-width="1.4" stroke-linecap="round" d="M11 15c0-3.7 1.6-6 4.1-6.8"/><path fill="none" stroke="#9a541f" stroke-width="1" stroke-linecap="round" d="M8 23.2h16"/></svg><span class="unread"></span></button><div class="dropdown inbox-menu" id="inboxMenu" hidden><a href="deposit.html#announcements" data-deposit-view="announcements" data-unread-link="announcements">消息中心<span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a><a href="deposit.html#messages" data-deposit-view="messages" data-unread-link="messages">個人訊息<span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a></div></div>
+<div class="top-drop inbox-drop"><button class="notification" data-action="notifications" id="inboxBell" aria-label="消息中心" title="消息中心"><svg class="notification-bell" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bell-metal" x2=".8" y2="1"><stop stop-color="#fff4cf"/><stop offset=".37" stop-color="#ffd477"/><stop offset=".72" stop-color="#ad631d"/><stop offset="1" stop-color="#ffdc8e"/></linearGradient></defs><path fill="#a86624" d="M14 6V4a2 2 0 1 1 4 0v2zm-2 21h8a4 4 0 0 1-8 0z"/><path fill="url(#bell-metal)" stroke="#ffdb8b" stroke-width=".75" d="M16 5c-5.1 0-8.4 4.5-8.4 9.1 0 4-1.2 7-3 9.2-.8 1 .1 2.3 1.5 2.3h19.8c1.4 0 2.3-1.3 1.5-2.3-1.8-2.2-3-5.2-3-9.2C24.4 9.5 21.1 5 16 5Z"/><path fill="none" stroke="#fff5cd" stroke-width="1.4" stroke-linecap="round" d="M11 15c0-3.7 1.6-6 4.1-6.8"/><path fill="none" stroke="#9a541f" stroke-width="1" stroke-linecap="round" d="M8 23.2h16"/></svg><span class="unread"></span></button></div>
 <div class="top-drop"><button id="languageBtn" class="outline-gold" aria-expanded="false" aria-haspopup="true"><img class="language-flag" id="languageFlag" src="assets/flags/tw.svg" alt="" width="20" height="15"><span id="languageLabel">繁中</span> <span class="gold">⌄</span></button><div class="dropdown" id="languageMenu"><button data-lang="繁中"><img class="language-flag" src="assets/flags/tw.svg" alt="" width="20" height="15">繁體中文</button><button data-lang="简中"><img class="language-flag" src="assets/flags/cn.svg" alt="" width="20" height="15">简体中文</button><button data-lang="EN"><img class="language-flag" src="assets/flags/gb.svg" alt="" width="20" height="15">English</button><button data-lang="VI"><img class="language-flag" src="assets/flags/vn.svg" alt="" width="20" height="15">Tiếng Việt</button><button data-lang="日本語"><img class="language-flag" src="assets/flags/jp.svg" alt="" width="20" height="15">日本語</button><button data-lang="ไทย"><img class="language-flag" src="assets/flags/th.svg" alt="" width="20" height="15">ภาษาไทย</button></div></div>
 <button type="button" class="header-sound" data-music-toggle role="switch" aria-checked="false" aria-label="聲音"><span class="sound-switch" aria-hidden="true"></span><span>聲音</span></button>
 </div></div></header>
@@ -1142,7 +1116,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <aside class="deposit-side"><h2>帳務中心</h2><nav aria-label="帳務中心選單">
 <a href="#deposit-title" data-deposit-view="deposit" aria-current="page"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h17v13H3zM3 10h17m-5 5h2"/></svg>儲值</a><a href="#withdraw" data-deposit-view="withdraw"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>提領</a>
 <a href="#transfer" data-deposit-view="transfer"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></svg>轉點</a><a href="#game-records" data-deposit-view="records"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h6"/></svg>交易紀錄</a><a href="#bind-bank-card" data-deposit-view="binding"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18m-14 5h4"/></svg>綁定銀行卡</a>
-<h2 data-guild-group>公會中心</h2><a href="#guild-promotion" data-deposit-view="guild-promotion"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>公會推廣</a><a href="#guild-members" data-deposit-view="guild-members"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 20v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2m3-6a4 4 0 0 1 4 4v2M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0m6-3a3 3 0 0 1 0 6"/></svg>公會成員</a><h2>個人中心</h2><a href="#announcements" data-deposit-view="announcements" data-unread-link="announcements"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zm6 3h4"/></svg>消息公告<span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a><a href="#messages" data-deposit-view="messages" data-unread-link="messages"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h18v14H3zm0 1 9 7 9-7"/></svg>個人訊息<span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a><a href="#referral" data-deposit-view="referral"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 20v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2m3-6a4 4 0 0 1 4 4v2M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0m6-3a3 3 0 0 1 0 6"/></svg>推薦好友</a><a href="#personal-center" data-deposit-view="personal"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h18v14H3zm4 5h3m-3 4h4m3-4h4m-4 4h4"/></svg>個人資料</a><a href="#password-change" data-deposit-view="password"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0v3"/></svg>密碼修改</a><a href="#maintenance" data-deposit-view="maintenance"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 2"/></svg>維護時間</a><a href="app-guide.html"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>APP 下載</a>
+<h2 data-guild-group>公會中心</h2><a href="#guild-promotion" data-deposit-view="guild-promotion"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>公會推廣</a><a href="#guild-members" data-deposit-view="guild-members"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 20v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2m3-6a4 4 0 0 1 4 4v2M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0m6-3a3 3 0 0 1 0 6"/></svg>公會成員</a><a href="#guild-password" data-deposit-view="guild-password">密碼修改</a><h2>個人中心</h2><a href="#announcements" data-deposit-view="announcements" data-unread-link="announcements"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zm6 3h4"/></svg>消息公告<span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a><a href="#messages" data-deposit-view="messages" data-unread-link="messages"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h18v14H3zm0 1 9 7 9-7"/></svg>個人訊息<span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a><a href="#referral" data-deposit-view="referral"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 20v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2m3-6a4 4 0 0 1 4 4v2M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0m6-3a3 3 0 0 1 0 6"/></svg>推薦好友</a><a href="#personal-center" data-deposit-view="personal"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h18v14H3zm4 5h3m-3 4h4m3-4h4m-4 4h4"/></svg>個人資料</a><a href="#password-change" data-deposit-view="password"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0v3"/></svg>密碼修改</a><a href="#maintenance" data-deposit-view="maintenance"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 2"/></svg>維護時間</a><a href="app-guide.html"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>APP 下載</a>
 <a href="#settings" data-deposit-view="settings"><svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4"/></svg>設定</a>
 </nav></aside>
 <section class="deposit-content">
@@ -1382,10 +1356,10 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       <label>轉入<select id="transfer-to"></select><output id="transfer-to-balance"></output></label>
     </div>
     <div class="account-transfer-amount">
-      <input id="transfer-amount" type="text" inputmode="numeric" required aria-label="轉點點數" placeholder="請輸入轉點點數">
+      <input id="transfer-amount" type="text" inputmode="decimal" required aria-label="轉點點數" placeholder="請輸入轉點點數">
       <button type="button" class="outline-gold" id="transfer-max">最大金額</button>
+      <button type="submit" class="goldbtn account-transfer-confirm">確認</button>
     </div>
-    <button type="submit" class="goldbtn account-transfer-confirm">確認</button>
   </form>
   <p id="transferStatus" role="status" hidden></p>
   <ul class="transfer-grid" aria-label="館別餘額"><li><img src="assets/catalog/logo-0.webp" alt="" width="96" height="40"><strong>BOMB 真人百家</strong><span>0</span></li><li><img src="assets/catalog/logo-1.webp" alt="" width="96" height="40"><strong>BOMB 柏青 SLOT</strong><span>0</span></li><li><img src="assets/catalog/logo-2.webp" alt="" width="96" height="40"><strong>MT 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-3.webp" alt="" width="96" height="40"><strong>DG 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-4.webp" alt="" width="96" height="40"><strong>T9 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-5.webp" alt="" width="96" height="40"><strong>WM 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-6.webp" alt="" width="96" height="40"><strong>WINNER 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-7.webp" alt="" width="96" height="40"><strong>OG 真人</strong><span>0</span></li><li><img src="assets/catalog/logo-8.webp" alt="" width="96" height="40"><strong>SA 真人</strong><span>0</span></li><li><img src="assets/provider-marks/rsg-official.svg" alt="" width="96" height="40"><strong>RSG 電子</strong><span>0</span></li><li><img src="assets/provider-marks/qt-paw.svg" alt="" width="96" height="40"><strong>QT 電子</strong><span>0</span></li><li><img src="assets/provider-marks/bng-official.png" alt="" width="96" height="40"><strong>BNG 電子</strong><span>0</span></li><li><img src="assets/provider-marks/zg-symbol.png" alt="" width="96" height="40"><strong>ZG 電子</strong><span>0</span></li><li><img src="assets/provider-marks/tag-official.png" alt="" width="96" height="40"><strong>TAG 電子</strong><span>0</span></li><li><img src="assets/provider-marks/atg-official.png" alt="" width="96" height="40"><strong>ATG 電子</strong><span>0</span></li><li><img src="assets/catalog/logo-6.webp" alt="" width="96" height="40"><strong>WINNER 彩票</strong><span>0</span></li><li><img src="assets/provider-marks/gc.png" alt="" width="96" height="40"><strong>GC 彩票</strong><span>0</span></li><li><img src="assets/provider-marks/db-symbol.png" alt="" width="96" height="40"><strong>DB 彩票</strong><span>0</span></li><li><img src="assets/provider-marks/db-symbol.png" alt="" width="96" height="40"><strong>DB 棋牌</strong><span>0</span></li><li><img src="assets/provider-marks/provider-20.png" alt="" width="96" height="40"><strong>高登棋牌</strong><span>0</span></li><li><img src="assets/provider-marks/gr.png" alt="" width="96" height="40"><strong>GR 棋牌</strong><span>0</span></li><li><img src="assets/provider-marks/boyaa-official.png" alt="" width="96" height="40"><strong>BOYAA 棋牌</strong><span>0</span></li><li><img src="assets/provider-marks/provider-18.png" alt="" width="96" height="40"><strong>熊貓體育</strong><span>0</span></li><li><img src="assets/provider-marks/super-official.png" alt="" width="96" height="40"><strong>SUPER 體育</strong><span>0</span></li><li><img src="assets/provider-marks/provider-19.png" alt="" width="96" height="40"><strong>鑫寶體育</strong><span>0</span></li><li><img src="assets/provider-marks/live.png" alt="" width="96" height="40"><strong>Live 體育</strong><span>0</span></li><li><img src="assets/provider-marks/we.png" alt="" width="96" height="40"><strong>WE 體育</strong><span>0</span></li><li><img src="assets/provider-marks/zg-symbol.png" alt="" width="96" height="40"><strong>ZG 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/rsg-official.svg" alt="" width="96" height="40"><strong>RSG 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/db-symbol.png" alt="" width="96" height="40"><strong>DB 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/gr.png" alt="" width="96" height="40"><strong>GR 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/boya-fishing-white.png" alt="" width="96" height="40"><strong>博雅捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/s-plus.png" alt="" width="96" height="40"><strong>S PLUS 捕魚</strong><span>0</span></li><li><img src="assets/provider-marks/tag-official.png" alt="" width="96" height="40"><strong>TAG 捕魚</strong><span>0</span></li></ul>
@@ -1398,6 +1372,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     </div>
   </header>
   <p class="account-demo-note">原型示範帳號已達流水門檻。</p>
+  <p id="withdraw-status" role="status"></p>
   <form id="withdraw-form" class="bind-form withdraw-form">
     <p class="withdraw-counts" aria-live="polite">
       <span><span class="withdraw-count-label">今日提領</span><span class="withdraw-count-value"><strong id="withdraw-used">0/1</strong> 次</span></span>
@@ -1416,13 +1391,6 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     <div class="withdraw-row"><span id="withdraw-confirm-label">實際提領</span><div><output id="withdraw-confirm" for="withdraw-amount">—</output><small class="withdraw-u-note" id="withdraw-u-note" hidden>請注意只能U進U出</small></div></div>
     <div class="withdraw-actions"><button type="reset" class="outline-gold">重填</button><button id="withdraw-submit" type="submit" class="goldbtn" disabled>模擬提交提領</button></div>
   </form>
-  <section class="account-detail-card" aria-labelledby="withdraw-history-title">
-    <header class="account-detail-header">
-      <h2 id="withdraw-history-title" tabindex="-1">提領紀錄</h2>
-      <a href="#game-records?type=withdraw">查看交易紀錄 ›</a>
-    </header>
-    <div id="withdraw-history" aria-live="polite"></div>
-  </section>
 </div>
 <div id="personalView" hidden>
   <h1 id="personal-center" tabindex="-1"><span class="desktop-personal-title">個人資料</span><span class="mobile-personal-title">會員中心</span></h1>
@@ -1437,8 +1405,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     <div class="profile-tier-header">
       <span class="profile-tier-badge">VIP 1</span>
       <div><h2>demo001</h2><p>累計儲值 <strong>$0</strong>，距 VIP2 尚差 <strong>$10,000</strong></p>
-      <p>累計流水 <strong>$0</strong>，距 VIP2 尚差 <strong>$100,000</strong></p>
-      <p>累計託售流水 <strong id="profile-withdrawal-turnover">$0</strong>，距 VIP2 尚差 <strong id="profile-withdrawal-turnover-remaining">待確認</strong></p></div>
+      <p><label for="vip-turnover-progress">累計流水 <strong>$0</strong>／$100,000</label></p>
+      <progress id="vip-turnover-progress" value="0" max="100000">0%</progress></div>
     </div>
     <section class="profile-benefits"><h2>VIP1 專享</h2><dl id="profile-current-benefits"></dl></section>
     <section class="profile-benefits"><h2>晉升 VIP2 的優惠</h2><dl id="profile-next-benefits"></dl></section>
@@ -1513,6 +1481,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   <nav class="guild-tabs" aria-label="公會中心">
     <a href="#guild-promotion" data-deposit-view="guild-promotion">公會推廣</a>
     <a href="#guild-members" data-deposit-view="guild-members">公會成員</a>
+    <a href="#guild-password" data-deposit-view="guild-password">密碼修改</a>
   </nav>
   <section class="guild-card">
     <header class="guild-heading">
@@ -1520,8 +1489,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     </header>
     <div class="guild-sharing" id="guild-sharing">
       <div>
-        <h3><label for="guild-code">公會推廣碼</label></h3>
-        <input id="guild-code" type="text" readonly>
+        <h3 id="guild-code-label">公會推廣碼</h3>
+        <p class="static-code" id="guild-code" aria-labelledby="guild-code-label"></p>
         <div class="guild-buttons">
           <button class="outline-gold" id="guild-copy-code" type="button">複製推廣碼</button>
         </div>
@@ -1551,12 +1520,13 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   <nav class="guild-tabs" aria-label="公會中心">
     <a href="#guild-promotion" data-deposit-view="guild-promotion">公會推廣</a>
     <a href="#guild-members" data-deposit-view="guild-members">公會成員</a>
+    <a href="#guild-password" data-deposit-view="guild-password">密碼修改</a>
   </nav>
   <section class="guild-card">
     <div class="guild-heading">
       <div><h2>直屬會員</h2><p id="guild-count" aria-live="polite"></p></div>
       <form id="guild-search" class="guild-buttons" role="search">
-        <input id="guild-account-query" type="search" aria-label="搜尋會員帳號" placeholder="搜尋會員帳號">
+        <input id="guild-account-query" type="search" aria-label="搜尋會員帳號或暱稱" placeholder="搜尋會員帳號或暱稱">
         <button class="goldbtn" type="submit">搜尋</button>
       </form>
     </div>
@@ -1569,7 +1539,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     </div>
     <table class="guild-table guild-wallet-table" aria-label="公會邀請的直屬會員">
       <colgroup><col class="guild-member-col"><col class="guild-amount-col"><col><col></colgroup>
-      <thead><tr><th scope="col"><small class="guild-registration-label">註冊時間</small>直屬會員</th><th scope="col">會員錢包</th><th scope="col">贈點</th><th scope="col">紅利</th></tr></thead>
+      <thead><tr><th scope="col"><small class="guild-registration-label">註冊時間</small>直屬會員帳號<small class="guild-registration-label">暱稱</small></th><th scope="col">會員錢包</th><th scope="col">贈點</th><th scope="col">紅利</th></tr></thead>
       <tbody id="guild-members-list"></tbody>
     </table>
     <div class="guild-wallet-pages">
@@ -1591,14 +1561,14 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
             <button type="button" data-wallet-kind="points" aria-pressed="true">贈點</button>
             <button type="button" data-wallet-kind="bonus" aria-pressed="false">紅利</button>
           </div>
-          <dl id="guild-wallet-member"><dt>會員帳號</dt><dd id="guild-wallet-account"></dd><dt>錢包額度</dt><dd id="guild-wallet-balance"></dd>
+          <dl id="guild-wallet-member"><dt>會員帳號</dt><dd id="guild-wallet-account"></dd><dt>會員錢包</dt><dd id="guild-wallet-balance"></dd>
             <dt id="guild-wallet-preview-label" hidden>本次贈送</dt><dd id="guild-wallet-preview-amount" hidden>—</dd>
             <dt class="guild-wallet-after" hidden>操作後錢包總點</dt><dd class="guild-wallet-after" id="guild-wallet-preview-balance" aria-live="polite" hidden>—</dd>
           </dl>
           <p id="guild-recover-all" hidden>類型　<strong>全部收回</strong></p>
           <p id="guild-batch-count" hidden></p>
           <label for="guild-wallet-input" id="guild-wallet-input-label">點數</label>
-          <input type="number" id="guild-wallet-input" min="1" max="1000000000" step="1" inputmode="numeric" required placeholder="請輸入點數">
+          <input type="number" id="guild-wallet-input" min="0.01" max="1000000000" step="0.01" inputmode="decimal" required placeholder="請輸入點數">
           <p id="guild-wallet-total" aria-live="polite"></p>
           <p id="guild-wallet-error" role="status"></p>
           <div class="guild-dialog-actions">
@@ -1617,6 +1587,31 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     </dialog>
   </section>
 </section>
+<section id="guildPasswordView" class="guild-view" hidden>
+  <h1 id="guild-password" tabindex="-1">密碼修改</h1>
+  <nav class="guild-tabs" aria-label="公會中心">
+    <a href="#guild-promotion" data-deposit-view="guild-promotion">公會推廣</a>
+    <a href="#guild-members" data-deposit-view="guild-members">公會成員</a>
+    <a href="#guild-password" data-deposit-view="guild-password">密碼修改</a>
+  </nav>
+  <form id="guild-pin-change" class="guild-card guild-pin-form" autocomplete="off">
+    <h2>轉點密碼</h2>
+    <p>原型預設轉點密碼為 123456，請使用測試密碼。</p>
+    <label>目前密碼<input type="password" name="current" inputmode="numeric" pattern="[0-9]{6}" required></label>
+    <label>新密碼<input type="password" name="next" inputmode="numeric" pattern="[0-9]{6}" required></label>
+    <label>確認新密碼<input type="password" name="repeat" inputmode="numeric" pattern="[0-9]{6}" required></label>
+    <button class="goldbtn" type="submit">儲存</button>
+    <p id="guild-pin-status" role="status"></p>
+  </form>
+</section>
+<dialog id="guild-pin-dialog" class="guild-view guild-wallet-dialog" aria-labelledby="guild-pin-title">
+  <form id="guild-pin-confirm" class="guild-pin-form" autocomplete="off">
+    <h2 id="guild-pin-title">輸入轉點密碼</h2>
+    <label>六位數轉點密碼<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" required></label>
+    <p id="guild-pin-error" role="alert"></p>
+    <div class="guild-dialog-actions"><button type="submit" class="goldbtn">確認</button><button type="button" id="guild-pin-cancel" class="outline-gold">取消</button></div>
+  </form>
+</dialog>
 <div id="settingsView" hidden>
   <a class="outline-gold settings-back" href="#personal-center">‹ 返回會員中心</a>
   <h1 id="settings" tabindex="-1">設定</h1>
@@ -1660,7 +1655,6 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 </div></header>
 <div id="ref-invite" class="ref-grid">
 <div class="deposit-notes ref-values">
-<label for="ref-code">我的推薦碼</label><div><input id="ref-code" readonly value="DEMO001"><button type="button" data-copy="ref-code">複製</button></div>
 <label for="ref-url">我的推薦連結</label><div><input id="ref-url" readonly value="https://example.com/?ref=demo001"><button type="button" data-copy="ref-url">複製連結</button></div>
 </div>
 <div class="deposit-notes ref-qr"><h2>推薦 QR Code</h2><img src="assets/demo-referral-qr.png" width="176" height="176" alt="示範推薦連結 QR Code">
@@ -1795,7 +1789,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-30">2026/11/30</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>可從「會員中心」開啟密碼修改，從「帳務中心」查詢提領及交易紀錄。</p><a href="#personal-center">查看會員中心 ›</a></div>
+      <div class="inbox-detail"><p>可從「會員中心」開啟密碼修改，從「帳務中心」查詢提領及交易紀錄。</p></div>
     </details>
     <details class="inbox-item" data-notice="game-1" data-notice-category="game">
       <summary>
@@ -1804,7 +1798,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-29">2026/11/29</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>維護期間受影響的遊戲館暫停開放，請查看各館時段及國定假日順延備註。</p><a href="#maintenance">查看維護時間 ›</a></div>
+      <div class="inbox-detail"><p>維護期間受影響的遊戲館暫停開放，請查看各館時段及國定假日順延備註。</p></div>
     </details>
     <details class="inbox-item" data-notice="bank-1" data-notice-category="bank">
       <summary>
@@ -1813,7 +1807,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-28">2026/11/28</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>提交前請確認目前可用的通道。已送出的提領可查詢處理狀態。</p><a href="#game-records?type=withdraw">查看提領紀錄 ›</a></div>
+      <div class="inbox-detail"><p>提交前請確認目前可用的通道。已送出的提領可查詢處理狀態。</p></div>
     </details>
     <details class="inbox-item" data-notice="site-2" data-notice-category="site">
       <summary>
@@ -1822,7 +1816,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-27">2026/11/27</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>若發現不熟悉的登入紀錄，請到交易紀錄切換「登入歷史」確認。</p><a href="#game-records?type=login">查看登入歷史 ›</a></div>
+      <div class="inbox-detail"><p>若發現不熟悉的登入紀錄，請到交易紀錄切換「登入歷史」確認。</p></div>
     </details>
     <details class="inbox-item" data-notice="game-2" data-notice-category="game">
       <summary>
@@ -1831,7 +1825,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-26">2026/11/26</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>固定時段、假日順延及不定期館別均列於維護時間頁。</p><a href="#maintenance">查看維護時間 ›</a></div>
+      <div class="inbox-detail"><p>固定時段、假日順延及不定期館別均列於維護時間頁。</p></div>
     </details>
     <details class="inbox-item" data-notice="bank-2" data-notice-category="bank">
       <summary>
@@ -1840,7 +1834,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-25">2026/11/25</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>如交易仍在處理中，可先核對金額與提交時間，再透過客服查詢。</p><a href="#game-records">查看交易紀錄 ›</a></div>
+      <div class="inbox-detail"><p>如交易仍在處理中，可先核對金額與提交時間，再透過客服查詢。</p></div>
     </details>
   </section>
 </div>
@@ -1860,7 +1854,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-30">2026/11/30</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>提交後顯示「處理中」，審核完成後可查看完成時間。</p><a href="#withdraw">前往提領 ›</a></div>
+      <div class="inbox-detail"><p>提交後顯示「處理中」，審核完成後可查看完成時間。</p></div>
     </details>
     <details class="inbox-item" data-notice="personal-2" data-notice-category="personal">
       <summary>
@@ -1869,7 +1863,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-29">2026/11/29</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>進入交易紀錄後選擇「優惠」，可查看「每週好運紅包」的金額及狀態。</p><a href="#game-records?type=offer">查看優惠紀錄 ›</a></div>
+      <div class="inbox-detail"><p>進入交易紀錄後選擇「優惠」，可查看「每週好運紅包」的金額及狀態。</p></div>
     </details>
     <details class="inbox-item" data-notice="personal-3" data-notice-category="personal">
       <summary>
@@ -1878,7 +1872,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <time datetime="2026-11-27">2026/11/27</time>
         <span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span>
       </summary>
-      <div class="inbox-detail"><p>請定期檢查帳號資料並更新密碼。</p><a href="#password-change">前往密碼修改 ›</a></div>
+      <div class="inbox-detail"><p>請定期檢查帳號資料並更新密碼。</p></div>
     </details>
     <p id="message-empty" hidden>目前沒有未讀訊息。</p>
   </section>
@@ -1912,27 +1906,27 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 
 
 <script src="app-install.js?v=43" defer></script>
-<link rel="stylesheet" href="demo-auth.css?v=5">
-<script src="demo-member.js?v=5" defer></script><script src="demo-auth.js?v=4" defer></script><script src="member-avatar.js" defer></script>
-<script src="site-1.js?v=65" defer></script>
-<script src="room-transfer.js?v=3" defer></script>
+<link rel="stylesheet" href="demo-auth.css?v=6">
+<script src="demo-member.js?v=6" defer></script><script src="demo-auth.js?v=5" defer></script><script src="member-avatar.js" defer></script>
+<script src="site-1.js?v=66" defer></script>
+<script src="room-transfer.js?v=4" defer></script>
 <script src="site-2.js?v=48" defer></script>
 <script src="site-3.js?v=3" defer></script>
-<script src="deposit.js?v=79" defer></script>
+<script src="deposit.js?v=100" defer></script>
 <script src="promotion-qr.js" defer></script>
-<script src="account-guild.js?v=4" defer></script>
+<script src="account-guild.js?v=5" defer></script>
 <script src="vip-data.js?v=56" defer></script>
-<script src="account-profile.js?v=62" defer></script>
+<script src="account-profile.js?v=63" defer></script>
 <script src="desktop-games.js?v=60" defer></script>
 <script src="back-to-top.js" defer></script>
-<script src="account-inbox.js?v=56" defer></script>
+<script src="account-inbox.js?v=57" defer></script>
 <script src="account-referral.js?v=56" defer></script>
 <script src="bank-code-directory.js" defer></script>
 <script src="account-binding.js?v=72" defer></script>
 <script src="avatar-picker.js" defer></script>
-<script src="account-withdraw.js?v=76" defer></script>
-<script src="account-records.js?v=7" defer></script>
-<script src="guild-wallet.js?v=6" defer></script>
+<script src="account-withdraw.js?v=77" defer></script>
+<script src="account-records.js?v=8" defer></script>
+<script src="guild-wallet.js?v=7" defer></script>
 
 </body>
 </html>

@@ -156,45 +156,8 @@
     });
     form.reset();
     refreshAmount();
-    get('history-title').focus();
+    get('status').textContent = '提領已送出，請到交易紀錄查看。';
   });
 
-  const timestampFormat = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23'
-  });
-
-  function renderHistory() {
-    const requests = window.demoWithdrawals.list();
-    const history = get('history');
-    history.replaceChildren();
-    for (const request of requests) {
-      const {at, method, value, status, completedAt, sample} = request;
-      const record = document.createElement('article');
-      record.className = 'withdraw-history-entry';
-      const title = document.createElement('h3');
-      title.textContent = method + '　' + format.format(value) + ' 點' + (sample ? '（示範）' : '');
-      const state = document.createElement('strong');
-      state.className = 'withdraw-history-state';
-      state.dataset.status = status;
-      state.textContent = status;
-      record.append(title, state);
-      const steps = document.createElement('dl');
-      for (const [label, time] of [['提交時間', at], ['完成時間', completedAt]]) {
-        const term = document.createElement('dt');
-        const detail = document.createElement('dd');
-        term.textContent = label;
-        detail.textContent = time ? timestampFormat.format(new Date(time)) : '—';
-        steps.append(term, detail);
-      }
-      record.append(steps);
-      history.append(record);
-
-
-    }
-  }
-
-  window.addEventListener('demo-withdrawals-change', renderHistory);
-  window.addEventListener('pageshow', renderHistory);
-  renderHistory();
   setMethod('bank');
 })();

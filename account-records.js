@@ -19,21 +19,16 @@
   const isAgent = bombPromotion.isAgent;
   guildOption.hidden = !isAgent;
   guildOption.disabled = !isAgent;
-  let guildRows = [];
-  if (isAgent) {
+  function readGuildRows() {
+    if (!isAgent) return [];
+    let legacy = [];
     try {
       const saved = JSON.parse(localStorage.getItem(guildKey));
-      if (Array.isArray(saved)) guildRows = saved;
+      if (Array.isArray(saved)) legacy = saved;
     } catch {}
+    return [...roomTransfer.guildRecords(), ...legacy];
   }
-  window.guildPointRecords = {
-    rows: guildRows,
-    add(entries) {
-      const at = new Date().toISOString();
-      guildRows.unshift(...entries.map(entry => ({...entry, at})));
-      try { localStorage.setItem(guildKey, JSON.stringify(guildRows)); } catch {}
-    }
-  };
+  window.guildPointRecords = {read: readGuildRows};
 
   // Rows are demonstration data. Offsets are measured from today's Taiwan calendar date.
   const records = {
@@ -95,11 +90,11 @@
     let rows = records[type].rows;
     demoLabel.textContent = '示範資料';
     if (type === 'guild') {
-      rows = guildRows.filter(record => !isGuildBonus(record))
+      rows = readGuildRows().filter(record => !isGuildBonus(record))
         .map(({at, account, action, value, status}) => datedRow(at, today, account, action, value, status));
     }
     if (type === 'bonus') {
-      const sentBonuses = guildRows.filter(isGuildBonus)
+      const sentBonuses = readGuildRows().filter(isGuildBonus)
         .map(({at, account, value, status}) => datedRow(at, today, '紅利', value, status, account));
       rows = [...sentBonuses, ...rows];
     }
@@ -187,6 +182,7 @@
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('pageshow', render);
   window.addEventListener('demo-withdrawals-change', () => { if (select.value === 'withdraw') render(); });
+  window.addEventListener('bomb-room-balances', () => { if (['guild','bonus'].includes(select.value)) render(); });
   openFromHash();
   render();
 })();

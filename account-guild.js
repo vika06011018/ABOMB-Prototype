@@ -18,7 +18,7 @@
     const enabled = bombPromotion.guildEnabled();
     sharing.hidden = !enabled;
     status.textContent = enabled ? '' : '公會推廣已關閉，原有連結與 QR Code 已失效。';
-    code.value = enabled ? bombPromotion.guildCode : '';
+    code.textContent = enabled ? bombPromotion.guildCode : '';
     link.value = enabled ? bombPromotion.inviteUrl('guild') : '';
     if (enabled) download.href = renderPromotionQr(canvas, link.value);
     else {
@@ -32,11 +32,17 @@
   });
   async function copyValue(field, label) {
     try {
-      await navigator.clipboard.writeText(field.value);
+      await navigator.clipboard.writeText(field.value ?? field.textContent);
       status.textContent = '已複製' + label + '。';
     } catch {
-      field.focus();
-      field.select();
+      if (field.select) { field.focus(); field.select(); }
+      else {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(field);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
       status.textContent = '已選取' + label + '，可手動複製。';
     }
   }

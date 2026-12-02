@@ -1,6 +1,6 @@
 (() => {
   if (!bombPromotion.isAgent) return;
-  const members = [
+  const seeds = [
     ['demo012','2026/11/29 15:20',12500,500,120],
     ['demo008','2026/11/26 10:45',8200,150,80],
     ['demo004','2026/11/21 18:30',4600,60,0],
@@ -15,13 +15,16 @@
       (index % 4) * 50,
     ]),
   ].map(([account,date,wallet,points,bonus]) => ({account,date,wallet,points,bonus}));
+  const members = seeds.map((seed, index) => ({...seed, nickname: index === 0 ? '小金' : '會員 ' + seed.account.slice(4)}));
   const get = id => document.getElementById('guild-' + id);
   const view = document.querySelector('#guildMembersView');
   const query = get('account-query');
   const body = get('members-list');
   const selected = new Set();
   const pageSize = 10;
-  const format = new Intl.NumberFormat('zh-TW');
+  const format = new Intl.NumberFormat('zh-TW', {maximumFractionDigits: 2});
+  const cents = value => Math.round(value * 100);
+  const totalFor = entries => entries.reduce((sum, entry) => sum + cents(entry.value), 0) / 100;
   const batchButtons = [...view.querySelectorAll('[data-guild-batch]')];
   const [previous,next] = view.querySelectorAll('[data-guild-page]');
   const pageCheck = get('select-page');
@@ -41,11 +44,11 @@
   let operation;
   let plan;
 
-  const matching = () => members.filter(member => member.account.includes(query.value.trim().toLowerCase()));
+  const matching = () => members.filter(member => [member.account, member.nickname].some(value => value.toLowerCase().includes(query.value.trim().toLowerCase())));
   const onPage = rows => rows.slice((page - 1) * pageSize, page * pageSize);
   const label = action => action === 'recover' ? '收回' : '贈送';
   const actionLabel = (action, member, kind) => {
-    if (action === 'send' && member) return kind === 'bonus' ? '贈點' : '贈送';
+    if (action === 'send' && member) return kind === 'bonus' ? '紅利' : '贈送';
     return label(action);
   };
   const category = kind => kind === 'points' ? '贈點' : '紅利';
@@ -74,7 +77,9 @@
       date.textContent = member.date;
       const account = document.createElement('strong');
       account.textContent = member.account;
-      name.append(date,account);
+      const nickname = document.createElement('small');
+      nickname.textContent = member.nickname;
+      name.append(date, account, nickname);
       identity.append(checkbox,name);
       row.insertCell().append(identity);
       row.insertCell().textContent = format.format(member.wallet);
@@ -109,14 +114,14 @@
     for (const button of batchButtons) button.disabled = !selected.size;
   }
 
-  const available = (member, kind) => Math.min(member[kind], member.wallet);
+  const available = member => Math.max(0, member.wallet);
 
   function renderTotal() {
     const {member, kind, action} = operation;
     const value = amount.valueAsNumber;
     const preview = member && kind === 'points';
     const recovering = action === 'recover';
-    const limit = preview && recovering ? available(member, kind) : 0;
+    const limit = preview && recovering ? available(member) : 0;
     const exceedsLimit = preview && recovering && value > limit;
     const valid = amount.checkValidity() && !exceedsLimit;
     submit.disabled = Boolean(preview && !valid);
@@ -124,10 +129,10 @@
     if (preview) {
       get('wallet-preview-amount').textContent = valid ? format.format(value) + ' 點' : '—';
       get('wallet-preview-balance').textContent = valid
-        ? format.format(member.wallet + (recovering ? -value : value)) + ' 點' : '—';
+        ? format.format((cents(member.wallet) + (recovering ? -1 : 1) * cents(value)) / 100) + ' 點' : '—';
     }
     get('wallet-total').textContent = operation.member || amount.disabled || !amount.checkValidity()
-      ? '' : operation.members.length + ' 位 × ' + format.format(value) + ' 點 = ' + format.format(value * operation.members.length) + ' 點';
+      ? '' : '贈送' + (kind === 'bonus' ? '紅利' : '點數') + ' · 每位 ' + format.format(value) + ' 點，共 ' + format.format(cents(value) * operation.members.length / 100) + ' 點';
   }
 
   function renderFields() {
@@ -152,8 +157,8 @@
     amount.hidden = all;
     const amountLabel = get('wallet-input-label');
     amountLabel.hidden = all;
-    amountLabel.textContent = member ? actionLabel(action, member, kind) : '每位會員點數';
-    amount.placeholder = '請輸入' + (member ? actionLabel(action, member, kind) : '') + '點數';
+    amountLabel.textContent = member ? actionLabel(action, member, kind) : kind === 'bonus' ? '每位會員紅利' : '每位會員點數';
+    amount.placeholder = kind === 'bonus' ? '請輸入紅利' : '請輸入點數';
     submit.textContent = member ? '確認' : '檢查名單';
     submit.classList.toggle('guild-red',Boolean(member) && action === 'recover');
     submit.classList.toggle('goldbtn',!member || action !== 'recover');
@@ -220,16 +225,14 @@
   amount.addEventListener('input', renderTotal);
 
   function apply(action, kind, entries, skipped) {
-    for (const {member,value} of entries) {
-      const delta = action === 'recover' ? -value : value;
-      member[kind] += delta;
-      member.wallet += delta;
-    }
-    const total = entries.reduce((sum, entry) => sum + entry.value, 0);
+    const total = totalFor(entries);
     const name = action === 'recover' ? '收回' : (kind === 'bonus' ? '紅利贈點' : '贈送');
-    window.guildPointRecords.add([...entries, ...skipped].map(({member,value}) => ({
-      account: member.account, kind, action: name, value, status: value ? '成功' : '未收回'
-    })));
+    const at = new Date().toISOString();
+    const records = [...entries, ...skipped].map(({member,value}) => ({
+      at, account: member.account, kind, action: name, value, status: value ? '成功' : '未收回'
+    }));
+    const walletError = roomTransfer.commitGuild(records, action === 'recover' ? total : -total);
+    if (walletError) return walletError;
     result.textContent = name + '完成，共 ' + entries.length + ' 位、' + format.format(total) + ' 點。';
     const history = get('operation-history');
     history.hidden = false;
@@ -246,20 +249,21 @@
     if (!all && !amount.reportValidity()) return;
     const value = amount.valueAsNumber;
     if (member) {
-      if (action === 'recover' && value > available(member, kind)) {
-        error.textContent = '可收回額度不足，目前可收回 ' + format.format(available(member, kind)) + ' 點。';
+      if (action === 'recover' && value > available(member)) {
+        error.textContent = '可收回額度不足，目前可收回 ' + format.format(available(member)) + ' 點。';
         return;
       }
-      apply(action,kind,[{member,value}],[]);
+      requestPin(action, kind, [{member, value}], []);
       return;
     }
-    const entries = targets.map(target => ({member:target,value:all ? available(target, kind) : value}));
+    const entries = targets.map(target => ({member:target,value:all ? available(target) : value}));
     const eligible = entries.filter(entry => entry.value > 0);
     const skipped = entries.filter(entry => entry.value === 0);
     plan = {action,kind,eligible,skipped};
-    const total = eligible.reduce((sum, entry) => sum + entry.value, 0);
-    get('wallet-summary').textContent = (all ? '全部收回' : '贈送' + category(kind) + ' · 每位 ' + format.format(value) + ' 點') +
-      ' · 可處理 ' + eligible.length + ' 位，共 ' + format.format(total) + ' 點';
+    const total = totalFor(eligible);
+    get('wallet-summary').textContent = all
+      ? '全部收回，共 ' + format.format(total) + ' 點'
+      : '贈送' + (kind === 'bonus' ? '紅利' : '點數') + ' · 每位 ' + format.format(value) + ' 點，共 ' + format.format(total) + ' 點';
     const checks = get('wallet-checks');
     checks.replaceChildren();
     for (const entry of entries) {
@@ -289,16 +293,93 @@
   confirm.addEventListener('click', () => {
     if (!plan?.eligible.length) return;
     const {action,kind,eligible,skipped} = plan;
-    plan = null;
-    apply(action,kind,eligible,skipped);
+    requestPin(action, kind, eligible, skipped);
   });
-  for (const record of window.guildPointRecords.rows) {
-    const member = members.find(item => item.account === record.account);
-    if (!member || record.status !== '成功') continue;
-    const kind = record.kind ?? (record.action === '紅利贈點' ? 'bonus' : 'points');
-    const delta = record.action === '收回' ? -record.value : record.value;
-    member[kind] += delta;
-    member.wallet += delta;
+  function reconcile() {
+    for (const [index, member] of members.entries()) Object.assign(member, seeds[index]);
+    for (const record of window.guildPointRecords.read()) {
+      const member = members.find(item => item.account === record.account);
+      if (!member || record.status !== '成功') continue;
+      const delta = record.action === '收回' ? -record.value : record.value;
+      member.wallet = (cents(member.wallet) + cents(delta)) / 100;
+    }
   }
-  render();
+
+  const pinDialog = get('pin-dialog');
+  const pinForm = get('pin-confirm');
+  const pinError = get('pin-error');
+  const changeForm = get('pin-change');
+  const pinKey = 'bomb-demo-guild-pin';
+  let pending;
+  let confirming = false;
+
+  async function digest(pin) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+    return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+  async function verifyPin(pin) {
+    const saved = readPreference(pinKey, '', value => typeof value === 'string');
+    return saved ? await digest(pin) === saved : pin === '123456';
+  }
+  changeForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const {current, next, repeat} = changeForm.elements;
+    const status = get('pin-status');
+    if (!await verifyPin(current.value)) { status.textContent = '目前轉點密碼不符。'; return; }
+    if (next.value !== repeat.value) { status.textContent = '兩次新密碼不一致。'; return; }
+    try {
+      localStorage.setItem(pinKey, JSON.stringify(await digest(next.value)));
+      changeForm.reset();
+      status.textContent = '轉點密碼已修改。';
+    } catch { status.textContent = '目前無法儲存轉點密碼。'; }
+  });
+
+  function requestPin(action, kind, entries, skipped) {
+    pending = {action, kind, entries, skipped};
+    pinForm.reset();
+    pinError.textContent = '';
+    pinDialog.showModal();
+    pinForm.elements.pin.focus();
+  }
+  get('pin-cancel').addEventListener('click', () => pinDialog.close());
+  pinDialog.addEventListener('close', () => { pending = null; pinForm.reset(); });
+  pinForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!pending || confirming) return;
+    const transaction = pending;
+    confirming = true;
+    try {
+      if (!await verifyPin(pinForm.elements.pin.value)) {
+        pinError.textContent = '轉點密碼不正確。';
+        return;
+      }
+      const execute = () => {
+        if (!pinDialog.open || pending !== transaction) return;
+        reconcile();
+        const {action, kind, entries, skipped} = transaction;
+        if (action === 'recover' && [...entries, ...skipped].some(entry =>
+          operation.member ? entry.value > available(entry.member) : entry.value !== available(entry.member))) {
+          pinError.textContent = '會員錢包已變更，請重新檢查名單。';
+          return;
+        }
+        const issue = apply(action, kind, entries, skipped);
+        if (issue) { pinError.textContent = issue; return; }
+        pending = null;
+        pinDialog.close();
+      };
+      if (navigator.locks) await navigator.locks.request('bomb-demo-wallet-write', execute);
+      else execute();
+    } catch {
+      pinError.textContent = '無法驗證轉點密碼，請再試一次。';
+    } finally {
+      confirming = false;
+    }
+  });
+
+  function refresh() {
+    reconcile();
+    render();
+  }
+  window.addEventListener('bomb-room-balances', refresh);
+  refresh();
 })();

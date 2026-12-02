@@ -22,14 +22,8 @@
   window.addEventListener('hashchange', selectTabFromHash);
   selectTabFromHash();
 
-  const {levels, groups, invitationOnly, rules, withdrawalTurnoverProgress} = vipProgram;
+  const {levels, groups, invitationOnly, rules} = vipProgram;
   const textElement = (tag, text) => Object.assign(document.createElement(tag), {textContent:text});
-  const {total, vip2Threshold} = withdrawalTurnoverProgress;
-  const money = new Intl.NumberFormat('zh-TW');
-  document.getElementById('profile-withdrawal-turnover').textContent = '$' + money.format(total);
-  document.getElementById('profile-withdrawal-turnover-remaining').textContent = vip2Threshold === null
-    ? '待確認'
-    : '$' + money.format(Math.max(0, vip2Threshold - total));
 
   const benefits = ['升級禮金','每週好運紅包','介紹禮金','生日禮金','免費提領','每日提領金額上限'];
   const rows = groups.flatMap(group => group.rows);
