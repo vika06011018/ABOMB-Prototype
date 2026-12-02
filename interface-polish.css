@@ -72,7 +72,6 @@ html body #profile-details #profile-edit-form input:focus-visible {
 }
 
 .app-guide-page main { width: min(calc(100% - 28px), 660px); }
-.app-guide-page .guide-back { display: inline-flex; padding: 6px 0; color: var(--polish-heading); }
 .app-guide-page #install-guides {
   padding: clamp(16px, 4vw, 27px);
   margin-top: 12px;
@@ -122,4 +121,40 @@ html body.app-guide-page .tutorial button.dot[aria-current="step"]::before {
   width: min(180px, 70%); min-height: 34px; padding: 3px 6px;
   border: 1px solid var(--polish-edge); border-radius: 7px;
   background: var(--polish-field); color: var(--polish-ink); font: inherit;
+}
+
+html body a.home-return {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 7px 16px;
+  border: 1px solid var(--polish-edge);
+  border-radius: 999px;
+  background: linear-gradient(155deg, var(--polish-panel), var(--polish-field));
+  color: var(--polish-heading);
+  box-shadow: inset 0 1px #fff2, 0 2px 0 #0005;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-return::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-block-end: 1.5px solid currentColor;
+  border-inline-start: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+html body a.home-return:hover {
+  border-color: var(--site-accent, #dcc281);
+  background: var(--polish-panel);
+}
+html body a.home-return:focus-visible {
+  outline: 2px solid var(--site-accent, #dcc281);
+  outline-offset: 3px;
 }
