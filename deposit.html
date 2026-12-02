@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>儲值｜BOMB 娛樂平台</title>
-<script src="site-settings.js?v=2"></script>
+<script src="site-settings.js?v=6"></script>
 
 <style>
 
@@ -1060,6 +1060,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="promotion-preview.js?v=3"></script>
 <link rel="stylesheet" href="account-guild.css?v=5">
 <link rel="stylesheet" href="account-operation-update.css?v=7">
+<link rel="stylesheet" href="interface-polish.css?v=4">
 </head>
 <body class="deposit-page">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -1098,7 +1099,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <nav class="primary-menu" aria-label="桌機主選單"><button data-action="home">首頁</button><button data-category="視訊">視訊</button><button data-category="電子">電子</button><button data-category="彩票">彩票</button><button data-category="棋牌">棋牌</button><button data-category="捕魚">捕魚</button><button data-category="體育">體育</button><button data-action="promo">優惠</button></nav>
 <div class="top-actions"><div class="top-drop member-drop">
   <button type="button" class="desktop-account-entry" id="memberMenuButton" aria-label="demo001 會員選單" aria-expanded="false" aria-controls="memberMenu"><img class="avatar" data-member-avatar src="assets/member-avatar.svg" alt="" width="40" height="40"><span>demo001</span></button>
-  <nav class="dropdown member-menu" id="memberMenu" aria-label="會員選單">
+  <nav class="dropdown member-menu" id="memberMenu" aria-label="會員選單"><button type="button" data-music-off disabled>關閉音樂</button>
     <a href="deposit.html#deposit-title">帳務中心</a>
     <a href="deposit.html#guild-promotion">公會中心</a>
     <a href="deposit.html#personal-center?tab=details">個人中心</a>
@@ -1134,6 +1135,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <button class="outline-gold deposit-mini" data-action="deposit"><svg class="icon"><use href="#i-wallet"/></svg>儲值</button>
 <div class="top-drop inbox-drop"><button class="notification" data-action="notifications" id="inboxBell" aria-label="通知"><svg class="notification-bell" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bell-metal" x2=".8" y2="1"><stop stop-color="#fff4cf"/><stop offset=".37" stop-color="#ffd477"/><stop offset=".72" stop-color="#ad631d"/><stop offset="1" stop-color="#ffdc8e"/></linearGradient></defs><path fill="#a86624" d="M14 6V4a2 2 0 1 1 4 0v2zm-2 21h8a4 4 0 0 1-8 0z"/><path fill="url(#bell-metal)" stroke="#ffdb8b" stroke-width=".75" d="M16 5c-5.1 0-8.4 4.5-8.4 9.1 0 4-1.2 7-3 9.2-.8 1 .1 2.3 1.5 2.3h19.8c1.4 0 2.3-1.3 1.5-2.3-1.8-2.2-3-5.2-3-9.2C24.4 9.5 21.1 5 16 5Z"/><path fill="none" stroke="#fff5cd" stroke-width="1.4" stroke-linecap="round" d="M11 15c0-3.7 1.6-6 4.1-6.8"/><path fill="none" stroke="#9a541f" stroke-width="1" stroke-linecap="round" d="M8 23.2h16"/></svg><span class="unread"></span></button><div class="dropdown inbox-menu" id="inboxMenu" hidden><a href="deposit.html#announcements" data-deposit-view="announcements" data-unread-link="announcements">消息中心<span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a><a href="deposit.html#messages" data-deposit-view="messages" data-unread-link="messages">個人訊息<span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a></div></div>
 <div class="top-drop"><button id="languageBtn" class="outline-gold" aria-expanded="false" aria-haspopup="true"><img class="language-flag" id="languageFlag" src="assets/flags/tw.svg" alt="" width="20" height="15"><span id="languageLabel">繁中</span> <span class="gold">⌄</span></button><div class="dropdown" id="languageMenu"><button data-lang="繁中"><img class="language-flag" src="assets/flags/tw.svg" alt="" width="20" height="15">繁體中文</button><button data-lang="简中"><img class="language-flag" src="assets/flags/cn.svg" alt="" width="20" height="15">简体中文</button><button data-lang="EN"><img class="language-flag" src="assets/flags/gb.svg" alt="" width="20" height="15">English</button><button data-lang="VI"><img class="language-flag" src="assets/flags/vn.svg" alt="" width="20" height="15">Tiếng Việt</button><button data-lang="日本語"><img class="language-flag" src="assets/flags/jp.svg" alt="" width="20" height="15">日本語</button><button data-lang="ไทย"><img class="language-flag" src="assets/flags/th.svg" alt="" width="20" height="15">ภาษาไทย</button></div></div>
+<button type="button" class="header-sound" data-music-toggle role="switch" aria-checked="false" aria-label="聲音"><span class="sound-switch" aria-hidden="true"></span><span>聲音</span></button>
 </div></div></header>
 <main class="main site-width" id="top">
 <div class="deposit-layout">
@@ -1637,9 +1639,10 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
       <p id="site-theme-status" role="status"></p>
     </div>
   </section>
-  <section class="settings-panel" aria-labelledby="site-volume-heading">
-    <h2 id="site-volume-heading">音量</h2>
-    <label class="settings-music"><span>背景音樂</span><input type="checkbox" id="site-volume" role="switch"></label>
+  <section class="settings-panel settings-sound" aria-labelledby="site-volume-heading">
+    <h2 id="site-volume-heading">聲音</h2>
+    <label class="settings-music"><span>音量</span><input type="checkbox" id="site-volume" role="switch"></label>
+    <label class="settings-music"><span>音樂</span><select id="site-music-track"></select></label>
   </section>
   <section class="settings-panel settings-haptics" aria-labelledby="site-haptic-heading">
     <h2 id="site-haptic-heading">觸覺回饋</h2>
@@ -1909,9 +1912,9 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 
 
 <script src="app-install.js?v=43" defer></script>
-<link rel="stylesheet" href="demo-auth.css?v=3">
-<script src="demo-member.js?v=4" defer></script><script src="demo-auth.js?v=4" defer></script><script src="member-avatar.js" defer></script>
-<script src="site-1.js?v=63" defer></script>
+<link rel="stylesheet" href="demo-auth.css?v=5">
+<script src="demo-member.js?v=5" defer></script><script src="demo-auth.js?v=4" defer></script><script src="member-avatar.js" defer></script>
+<script src="site-1.js?v=65" defer></script>
 <script src="room-transfer.js?v=3" defer></script>
 <script src="site-2.js?v=48" defer></script>
 <script src="site-3.js?v=3" defer></script>

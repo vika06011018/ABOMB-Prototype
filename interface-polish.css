@@ -1,0 +1,125 @@
+html {
+  --polish-edge: color-mix(in srgb, var(--site-edge, #80566a) 64%, transparent);
+  --polish-ink: var(--site-ink, #fff1e0);
+  --polish-heading: var(--site-heading, #ffe1a5);
+  --polish-panel: var(--site-surface, #2a1931);
+  --polish-field: var(--site-field, #1e1428);
+  --polish-action: var(--site-action, linear-gradient(#ffe1a5,#b47e43));
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-edge, #80566a) transparent;
+}
+html body :is(.vip-scroll, .records-scroll, .modal-body, .promo-filters, .demo-auth, .bank-code-results) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-edge, #80566a) transparent;
+}
+html body #app .app-banner {
+  border: 1px solid var(--polish-edge) !important;
+  border-radius: 16px;
+  box-shadow: 0 5px 15px #0003 !important;
+}
+html body .main .marquee {
+  border: 1px solid var(--polish-edge) !important;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+html body .marquee > .more-announcement {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  align-self: stretch;
+  margin-inline-end: -6px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 999px;
+  box-shadow: none !important;
+  color: var(--polish-heading);
+  background: transparent !important;
+}
+.marquee > .more-announcement::before {
+  content: '';
+  width: 8px; height: 8px;
+  border-block-start: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+html body .marquee > .more-announcement:hover,
+html body .marquee > .more-announcement:focus-visible {
+  background: color-mix(in srgb, var(--polish-heading) 10%, transparent) !important;
+}
+html body .marquee > .more-announcement:focus-visible { outline-offset: -3px; }
+html body #profile-details {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#profile-details .profile-info-grid { align-items: start; }
+#profile-details :is(.profile-info-card,.profile-identity) {
+  border-color: var(--polish-edge);
+  box-shadow: 0 3px 10px #0002;
+}
+html body #profile-details #profile-edit-form input:not([hidden]) {
+  min-height: 42px;
+  border: 1px solid var(--polish-edge) !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+  color: var(--polish-ink) !important;
+  background: var(--polish-field) !important;
+}
+html body #profile-details #profile-edit-form input:focus-visible {
+  outline: 2px solid var(--site-accent, #ecc582);
+  outline-offset: 2px;
+}
+
+.app-guide-page main { width: min(calc(100% - 28px), 660px); }
+.app-guide-page .guide-back { display: inline-flex; padding: 6px 0; color: var(--polish-heading); }
+.app-guide-page #install-guides {
+  padding: clamp(16px, 4vw, 27px);
+  margin-top: 12px;
+  border: 1px solid var(--polish-edge);
+  border-radius: 18px;
+  background: var(--polish-panel);
+}
+.app-guide-page #install-guides :is(.brand,h1) { color: var(--polish-heading); }
+.app-guide-page #install-guides p { color: var(--polish-ink); opacity: .85; }
+.app-guide-page #install-guides nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.app-guide-page #install-guides nav a {
+  display: grid; place-items: center; min-height: 42px; border: 1px solid var(--polish-edge);
+  border-radius: 10px; padding: 5px; text-align: center;
+  background: var(--polish-field); color: var(--polish-ink);
+}
+.app-guide-page #install-guides nav a[aria-current] {
+  background: var(--polish-action); color: var(--site-action-ink,#281709); font-weight: 750;
+  box-shadow: 0 2px 0 #0005, inset 0 1px #fff6;
+}
+.app-guide-page .tutorial { border-color: var(--polish-edge); background: var(--polish-panel); }
+.app-guide-page .tutorial[hidden] { display: none; }
+.app-guide-page .tutorial :is(h2,.caption strong) { color: var(--polish-heading); }
+.app-guide-page .tutorial .arrow {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  padding: 0; border-radius: 50%; border: 1px solid var(--polish-edge) !important;
+  background: var(--polish-field) !important; color: var(--polish-heading) !important;
+  box-shadow: none !important;
+}
+.app-guide-page .tutorial .dots { gap: 1px; margin-block: 11px 4px; }
+html body.app-guide-page .tutorial button.dot {
+  width: 32px; height: 30px; padding: 0; border: 0 !important; border-radius: 20px;
+  background: transparent !important; box-shadow: none !important;
+}
+html body.app-guide-page .tutorial button.dot::before {
+  width: 7px; height: 7px; background: color-mix(in srgb, var(--polish-ink) 50%, transparent);
+}
+html body.app-guide-page .tutorial button.dot[aria-current="step"]::before {
+  width: 17px; background: var(--polish-heading);
+}
+#beginner-topics { padding-block: 4px; }
+.help-link { display: inline-block; margin-top: 4px; }
+
+
+.settings-sound { padding: 12px 16px; }
+.settings-sound .settings-music + .settings-music { margin-top: 8px; }
+.settings-sound select {
+  width: min(180px, 70%); min-height: 34px; padding: 3px 6px;
+  border: 1px solid var(--polish-edge); border-radius: 7px;
+  background: var(--polish-field); color: var(--polish-ink); font: inherit;
+}

@@ -4,22 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>企業事務｜ABOMB</title>
+  <script src="site-settings.js?v=6"></script>
   <style>
-    :root { color-scheme: dark; background: #120e14; color: #faf0db; font-family: system-ui, sans-serif; }
+html[data-site-theme="red"] {
+  --site-bg:#121212; --site-surface:#441012; --site-field:#280a0b; --site-ink:#fff1dc;
+  --site-heading:#ffd08a; --site-edge:#794039; --site-bar:#211314; --site-bar-ink:#ffe6d4; --site-accent:#ffb464;
+  --site-action:linear-gradient(#a51e19,#620906); --site-action-ink:#fff7e9;
+}
+html[data-site-theme="navy"] {
+  --site-bg:#090f26; --site-surface:#142348; --site-field:#101a36; --site-ink:#eef2ff;
+  --site-heading:#f0d69b; --site-edge:#526184; --site-bar:#101a34; --site-bar-ink:#eef2ff; --site-accent:#e9c578;
+  --site-action:linear-gradient(#ead091,#bc8c47); --site-action-ink:#24160a;
+}
+html[data-site-theme="indigo"] {
+  --site-bg:#100d1d; --site-surface:#241936; --site-field:#1a1229; --site-ink:#f6edff;
+  --site-heading:#f1d49c; --site-edge:#634a7d; --site-bar:#191126; --site-bar-ink:#f6edff; --site-accent:#dfbf83;
+  --site-action:linear-gradient(#70519c,#3b245e); --site-action-ink:#fff7e9;
+}
+html[data-site-theme="bronze"] {
+  --site-bg:#21160f; --site-surface:#38241a; --site-field:#2b1b13; --site-ink:#fff0dc;
+  --site-heading:#f1c287; --site-edge:#805b42; --site-bar:#2c1c14; --site-bar-ink:#fff0dc; --site-accent:#e1a765;
+  --site-action:linear-gradient(#a06b36,#613716); --site-action-ink:#fff7e9;
+}
+html[data-site-theme="gold"] {
+  --site-bg:#111111; --site-surface:#25231f; --site-field:#191815; --site-ink:#fff2d7;
+  --site-heading:#f2d09a; --site-edge:#6c5a3c; --site-bar:#191815; --site-bar-ink:#fff2d7; --site-accent:#ebc37d;
+  --site-action:linear-gradient(#f9db9d,#b48640); --site-action-ink:#24160a;
+}
+    :root { color-scheme: dark; background: var(--site-bg,#120e14); color: var(--site-ink,#faf0db); font-family: system-ui, sans-serif; }
     body { margin: 0; }
-    header { padding: 18px max(18px, calc((100% - 960px) / 2)); border-bottom: 1px solid #46382e; background: #1e151b; }
-    header a { color: #f6d391; font-weight: 760; text-decoration: none; }
+    header { padding: 18px max(18px, calc((100% - 960px) / 2)); border-bottom: 1px solid var(--site-edge,#46382e); background: var(--site-bar,#1e151b); }
+    header a { color: var(--site-heading,#f6d391); font-weight: 760; text-decoration: none; }
     main { width: min(960px, calc(100% - 36px)); margin: clamp(22px, 5vw, 56px) auto; }
     h1 { margin: 0 0 20px; }
     nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    nav a { padding: 9px 14px; border: 1px solid #78604c; border-radius: 9px; color: inherit; text-decoration: none; }
-    nav a[aria-current] { background: linear-gradient(#ffdfa1,#bc8a50); color: #281709; font-weight: 700; }
-    article { padding: clamp(18px, 4vw, 36px); background: #20161d; border: 1px solid #594536; border-radius: 14px; line-height: 1.75; }
+    [hidden] { display: none !important; }
+    nav a, .help-link { padding: 9px 14px; border: 1px solid var(--site-edge,#78604c); border-radius: 9px; color: inherit; text-decoration: none; }
+    nav a[aria-current] { background: var(--site-action,linear-gradient(#ffdfa1,#bc8a50)); color: var(--site-action-ink,#281709); font-weight: 700; }
+    article { padding: clamp(18px, 4vw, 36px); background: var(--site-surface,#20161d); border: 1px solid var(--site-edge,#594536); border-radius: 14px; line-height: 1.75; }
     h2 { margin-top: 0; }
-    h3 { color: #f6d391; margin-bottom: 4px; font-size: 1rem; }
+    h3 { color: var(--site-heading,#f6d391); margin-bottom: 4px; font-size: 1rem; }
     p { margin: 0 0 12px; }
     .draft { color: #dec9a8; font-size: .875rem; }
   </style>
+<link rel="stylesheet" href="interface-polish.css?v=4">
 </head>
 <body>
 <header><a href="index.html">‹ ABOMB 首頁</a></header>
@@ -29,6 +57,7 @@
     <a href="#about">關於我們</a>
     <a href="#privacy">隱私政策</a>
     <a href="#terms">使用條款</a>
+    <a href="#help-register" id="beginner-link">新手幫助</a>
     <a href="#support" hidden>客服中心</a>
   </nav>
   <article id="about">
@@ -60,6 +89,50 @@
     <h3>4. 條款更新</h3>
     <p>若 ABOMB 調整使用條款，更新內容將在此頁公布。</p>
   </article>
+  <nav id="beginner-topics" aria-label="新手幫助分類" hidden>
+    <a href="#help-register">註冊</a>
+    <a href="#help-deposit">儲值</a>
+    <a href="#help-withdraw">託售</a>
+    <a href="#help-offers">優惠</a>
+  </nav>
+  <article id="help-register" hidden>
+    <h2>註冊</h2>
+    <h3>如何註冊帳號？</h3>
+    <p>在 ABOMB 首頁打開「登入」視窗，切換到「註冊」。輸入手機號碼、取得驗證碼並填寫帳號、密碼與聯絡資料。推薦碼會自動帶入；確認已達法定年齡，閱讀條款及隱私政策後送出。</p>
+    <h3>忘記帳號或密碼怎麼辦？</h3>
+    <p>忘記帳號可透過客服入口查詢。忘記密碼請點登入視窗的「忘記密碼」，依步驟驗證手機並設定新密碼。</p>
+    <h3>如何更改個人資料？</h3>
+    <p>登入後進入「個人中心 → 個人資料」，點「編輯資料」修改後儲存。</p>
+    <a class="help-link" href="index.html">前往 ABOMB 首頁</a>
+  </article>
+  <article id="help-deposit" hidden>
+    <h2>儲值</h2>
+    <h3>如何儲值？</h3>
+    <p>登入後進入帳務中心，選擇可用的儲值方式，依頁面指示完成。若沒有網路銀行，可查看頁面上其他可用的通道。</p>
+    <h3>轉到舊帳戶或延遲入帳怎麼辦？</h3>
+    <p>每次操作前請核對收款資訊及附言。若轉到舊帳戶或逾時未入帳，保留交易明細，先到交易紀錄確認狀態，再透過客服入口查詢。入帳時間以實際通道資訊為準。</p>
+    <a class="help-link" href="deposit.html">前往儲值</a>
+  </article>
+  <article id="help-withdraw" hidden>
+    <h2>託售（提領）</h2>
+    <h3>如何提領？</h3>
+    <p>先完成提領帳戶綁定，再到帳務中心選擇提領方式和帳戶，輸入點數並確認送出。銀行資料應與本人驗證資訊一致。</p>
+    <h3>遊戲館有點數，為什麼無法提領？</h3>
+    <p>先把點數從遊戲館轉回主錢包，再查看提領頁的可用額度、手續費及流水條件。使用優惠時，另請核對該活動的要求。</p>
+    <h3>為什麼需要審核？</h3>
+    <p>提交後會顯示「處理中」，審核完成後顯示「完成」。可在提領頁下方或交易紀錄查看進度。</p>
+    <a class="help-link" href="deposit.html#withdraw">前往提領</a>
+  </article>
+  <article id="help-offers" hidden>
+    <h2>優惠</h2>
+    <h3>如何查看活動及申請？</h3>
+    <p>到優惠活動頁點開橫幅，確認活動期間、適用資格及申請方式，再依詳情操作。</p>
+    <h3>活動條件如何認定？</h3>
+    <p>活動可能限制同一帳戶的申領次數，以及可列入的館別、遊戲、有效紀錄與活動期間。是否可與其他活動併用、無效紀錄如何計算，依各活動詳情判定。</p>
+    <h3>優惠未派發怎麼辦？</h3>
+    <p>先在交易紀錄的「優惠」查詢，再備妥活動名稱與申請時間，透過客服入口確認。</p>
+    <a class="help-link" href="promotions.html">查看優惠活動</a>
+  </article>
   <article id="support" hidden>
     <h2>客服中心</h2>
     <p>可先查看平台公告、維護時間及帳務紀錄。</p>
@@ -71,10 +144,12 @@
   const panels = [...document.querySelectorAll('article')];
   function update() {
     const active = panels.find(panel => '#' + panel.id === location.hash) ?? panels[0];
+    const beginner = active.id.startsWith('help-');
+    document.querySelector('#beginner-topics').hidden = !beginner;
     for (const panel of panels) panel.hidden = panel !== active;
     for (const link of links) {
       if (link.hash === '#support') link.hidden = active.id !== 'support';
-      if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'page');
+      if (link.hash === '#' + active.id || (beginner && link.id === 'beginner-link')) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
   }

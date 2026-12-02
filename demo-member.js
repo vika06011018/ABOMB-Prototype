@@ -57,8 +57,10 @@ const demoMember = (() => {
     if (memberActions.has(control.dataset.action) || (control.matches('a') && new URL(control.href).pathname.endsWith('/deposit.html'))) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      afterLogin = control.matches('a') && new URL(control.href).hash === '#referral'
-        ? 'deposit.html#referral' : 'index.html';
+      const route = control.matches('a') ? new URL(control.href).hash : '';
+      afterLogin = ['#referral', '#announcements'].includes(route) ? 'deposit.html' + route : 'index.html';
+      const currentDialog = control.closest('dialog[open]');
+      currentDialog?.close();
       window.openDemoAuth?.();
       return;
     }
