@@ -11,7 +11,7 @@
     timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
   });
   const numbers = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 2 });
-  const pageSize = 6;
+  const pageSize = 15;
   const dayMs = 86400000;
   const taipeiTime = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei', timeStyle:'medium'});
   const guildKey = 'bomb-demo-guild-point-records-v1';
@@ -39,6 +39,11 @@
     withdraw: { columns: ['日期','提領類型','金額','狀態'], date: 0, money: [2], sum: 2 },
     game: { columns: ['遊戲分類','日期','有效遊戲','結果'], date: 1, money: [2,3], sum: 3, rows: [
       [0,'','DG真人',850,-850], [0,'','SUPER體育',1329,852.66],
+      [0,'','BOMB 真人百家',600,120], [0,'','MT真人',400,-100], [0,'','DG真人',320,65],
+      [0,'','SUPER體育',500,135], [0,'','RSG電子',275,-80], [0,'','熊貓體育',310,45],
+      [0,'','BOMB 柏青 SLOT',220,-45], [0,'','SA真人',250,72], [0,'','DG真人',355,-40],
+      [0,'','SUPER體育',715,140], [0,'','MT真人',200,-35], [0,'','RSG電子',270,65],
+      [0,'','BOMB 真人百家',450,100],
       [1,'','DG真人',665,665], [2,'','DG真人',712.5,712.5],
       [3,'','DG真人',5206,2090], [4,'','DG真人',1754.75,-605.25],
       [5,'','SUPER體育',1800,-1800], [6,'','SUPER體育',900,1822.36],
@@ -70,8 +75,6 @@
     return offset > daysSinceMonday && offset <= daysSinceMonday + 7;
   }
 
-  const demoLabel = view.querySelector('.records-demo');
-
   function datedRow(at, today, ...values) {
     const timestamp = new Date(at);
     const day = new Date(taipeiDate.format(timestamp) + 'T00:00:00Z');
@@ -88,7 +91,6 @@
     view.dataset.recordType = type;
     const today = new Date(taipeiDate.format(new Date()) + 'T00:00:00Z');
     let rows = records[type].rows;
-    demoLabel.textContent = '示範資料';
     if (type === 'guild') {
       rows = readGuildRows().filter(record => !isGuildBonus(record))
         .map(({at, account, action, value, status}) => datedRow(at, today, account, action, value, status));
@@ -111,7 +113,7 @@
       ];
     }
     const filtered = rows.filter(([offset]) => matchesPeriod(offset, today));
-    const perPage = type === 'rebate' ? 7 : pageSize;
+    const perPage = pageSize;
     const pages = Math.max(1, Math.ceil(filtered.length / perPage));
     page = Math.min(pages, Math.max(1, page));
     const visible = filtered.slice((page - 1) * perPage, page * perPage);

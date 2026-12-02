@@ -185,3 +185,53 @@ html body header.top .top-actions #walletBtn { cursor: default; }
   color: var(--site-heading,#ffdb8a); background: var(--polish-field);
   font-weight: 750; cursor: default;
 }
+
+.records-summary {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px;
+  margin: 9px 1px 6px; font-size: clamp(11px,1vw,13px);
+}
+.records-summary .records-total { margin: 0; padding: 0; border: 0; gap: 5px; }
+.records-summary strong { font-variant-numeric: tabular-nums; }
+.guild-lock-icon {
+  display: inline-block; width: 1.05em; height: 1.05em; margin-inline-end: 5px;
+  vertical-align: -.15em; fill: none; stroke: currentColor; stroke-width: 1.7;
+}
+.guild-code-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.guild-code-row button { min-height: 33px; padding: 4px 11px; }
+.vip-turnover-meter { width: min(100%, 390px); margin-top: 11px; }
+.vip-turnover-meter label { display: block; margin-bottom: 6px; }
+.vip-turnover-meter small { margin-inline-start: 3px; opacity: .8; }
+#vip-turnover-progress { width: 100%; height: 12px; }
+.vip-turnover-ticks {
+  display: flex; justify-content: space-between; gap: 1px;
+  margin-top: 3px; font-size: clamp(9px, 2.6vw, 11px); font-variant-numeric: tabular-nums;
+}
+.vip-turnover-ticks span { display: grid; justify-items: center; }
+.vip-turnover-ticks span::before { content: ''; height: 4px; border-inline-start: 1px solid currentColor; opacity: .6; }
+.vip-turnover-ticks span:first-child { justify-items: start; }
+.vip-turnover-ticks span:last-child { justify-items: end; }
+
+@media (max-width: 899px) {
+  #personalView .member-mobile-dashboard .member-hub-switch {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px;
+    padding: 4px; margin: 12px 0; border-radius: 12px; background: var(--polish-field);
+    border: 1px solid var(--polish-edge);
+  }
+  #personalView .member-hub-switch a { display: grid; place-items: center; min-height: 39px; border-radius: 8px; text-decoration: none; }
+  #personalView .member-hub-switch a[aria-current] {
+    background: var(--polish-action) !important;
+    color: var(--site-action-ink,#281709) !important; font-weight: 750;
+  }
+  #personalView .member-mobile-dashboard .account-tiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+  #personalView .member-mobile-dashboard .member-app-tile .account-tiles,
+  #personalView .member-mobile-dashboard .member-app-tile.account-tiles { grid-template-columns: 1fr; }
+  #personalView .member-mobile-dashboard .account-tile-icon {
+    width: 39px; height: 39px; padding: 7px;
+    border: 1px solid var(--polish-edge); border-radius: 12px;
+    background: linear-gradient(145deg, color-mix(in srgb,var(--polish-panel),white 15%), var(--polish-field));
+    color: var(--polish-heading); box-shadow: inset 0 1px #fff4, 0 2px 4px #0005;
+  }
+  #personalView .member-mobile-dashboard .member-tile-panel a {
+    font-size: clamp(11px, 3.2vw, 15px); text-decoration: none;
+  }
+}

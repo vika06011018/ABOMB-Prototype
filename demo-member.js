@@ -75,6 +75,11 @@ const demoMember = (() => {
   window.addEventListener('pageshow', render);
   render();
   return {
+    nicknameError(name) {
+      if (!/^[\p{Script=Han}A-Za-z]{1,5}$/u.test(name)) return '暱稱限 1 至 5 個中文字或英文字母。';
+      if (/(幹你|幹恁|幹林|操你|操他|他媽|你媽|媽的|白痴|白癡|智障|雞掰|機掰|三小|靠北|靠杯|靠腰|賤人|婊子|垃圾|fuck|fuk|shit|bitch|cunt|dick|whore|slut)/iu.test(name)) return '暱稱含有不當詞語，請修改。';
+      return '';
+    },
     login: () => setGuest(false),
     openReferral() {
       if (!readGuestState()) {

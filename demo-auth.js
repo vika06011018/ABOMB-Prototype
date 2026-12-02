@@ -31,11 +31,12 @@
     </section>
     <section id="auth-register" role="tabpanel" aria-labelledby="auth-register-tab" hidden>
       <form autocomplete="off">
-        <div><span id="auth-referral-label">經銷商</span><p id="auth-referral-code" class="static-code" aria-labelledby="auth-referral-label"></p><small id="auth-referral-note"></small></div>
+        <div class="auth-dealer"><span id="auth-referral-label">經銷商</span><p id="auth-referral-code" class="static-code" aria-labelledby="auth-referral-label"></p><small id="auth-referral-note"></small></div>
         <div class="auth-register-verification">${verificationFields('register')}</div>
         <label>帳號<input name="account" required placeholder="請輸入帳號"></label>
         <label>密碼<input name="password" type="password" minlength="8" required placeholder="至少 8 個字元"></label>
         <label>確認密碼<input name="confirm" type="password" required placeholder="請再次輸入密碼"></label>
+        <label>暱稱<input name="nickname" type="text" autocomplete="nickname" placeholder="最多 5 個中文字或英文字母" required></label>
         <label>LINE<input name="line" required placeholder="請輸入 LINE ID"></label>
         <label class="auth-consent"><input type="checkbox" name="consent" required><span>我已符合法定年齡並同意相關的 <a href="company.html#terms" target="_blank" rel="noopener">使用條款</a> 和 <a href="company.html#privacy" target="_blank" rel="noopener">隱私政策</a></span></label>
         <button class="goldbtn auth-submit" type="submit">註冊</button>
@@ -60,7 +61,8 @@
   if (referral?.valid) {
     dialog.querySelector('#auth-referral-label').textContent = ({guild: '公會推薦碼', friend: '好友推薦碼', official: '經銷商'})[referral.type];
     referralField.textContent = referral.code;
-    referralNote.textContent = referral.type === 'official' ? '已自動帶入官網經銷商碼。' : '已從分享連結帶入，無法修改。';
+    referralNote.hidden = referral.type === 'official';
+    referralNote.textContent = '已從分享連結帶入，無法修改。';
   } else if (referral) {
     referralNote.textContent = '推薦連結無效或已失效，請向分享者索取新連結。';
   }
@@ -151,6 +153,11 @@
         return;
       }
       const registered = Boolean(form.closest('#auth-register'));
+      if (registered) {
+        const nickname = form.elements.nickname;
+        const issue = demoMember.nicknameError(nickname.value);
+        if (issue) { notify(issue); nickname.focus(); return; }
+      }
       const currentReferral = registered && referral ? bombPromotion.registrationReferral() : null;
       if (currentReferral && !currentReferral.valid) {
         notify('推薦連結無效或已失效，請向分享者索取新連結。');

@@ -93,7 +93,7 @@
       field.hidden = !editing;
       field.disabled = !editing;
       field.value = details[field.name] ?? '';
-      display.textContent = field.value || (['name','birthday','phone','email'].includes(field.name) ? '未填寫' : '未綁定');
+      display.textContent = field.value || (['name','nickname','birthday','phone','email'].includes(field.name) ? '未填寫' : '未綁定');
     }
   }
 
@@ -108,6 +108,14 @@
   });
   editForm.addEventListener('submit', event => {
     event.preventDefault();
+    const nickname = editForm.elements.nickname.value;
+    const issue = nickname && demoMember.nicknameError(nickname);
+    if (issue) {
+      message.textContent = issue;
+      message.hidden = false;
+      editForm.elements.nickname.focus();
+      return;
+    }
     details = Object.fromEntries(fields.map(field => [field.name, field.value.trim()]));
     let feedback = '資料已儲存在目前瀏覽器。';
     try { localStorage.setItem(storageKey, JSON.stringify(details)); }

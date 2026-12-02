@@ -46,6 +46,7 @@
 
   const matching = () => members.filter(member => [member.account, member.nickname].some(value => value.toLowerCase().includes(query.value.trim().toLowerCase())));
   const onPage = rows => rows.slice((page - 1) * pageSize, page * pageSize);
+  const memberName = member => member.account + '（' + member.nickname + '）';
   const label = action => action === 'recover' ? '收回' : '贈送';
   const actionLabel = (action, member, kind) => {
     if (action === 'send' && member) return kind === 'bonus' ? '紅利' : '贈送';
@@ -175,7 +176,7 @@
     review.hidden = true;
     get('wallet-title').textContent = member ? (kind === 'points' ? '該會員贈點' : category(kind)) : '批次' + label(action);
     if (member) {
-      get('wallet-account').textContent = member.account;
+      get('wallet-account').textContent = memberName(member);
       get('wallet-balance').textContent = format.format(member.wallet) + ' 點';
     }
     renderFields();
@@ -253,7 +254,8 @@
         error.textContent = '可收回額度不足，目前可收回 ' + format.format(available(member)) + ' 點。';
         return;
       }
-      requestPin(action, kind, [{member, value}], []);
+      if (action === 'recover') recover([{member, value}], [], false);
+      else requestPin(action, kind, [{member, value}], []);
       return;
     }
     const entries = targets.map(target => ({member:target,value:all ? available(target) : value}));
@@ -271,13 +273,13 @@
       const points = format.format(entry.value) + ' 點';
       if (all) {
         line.className = 'guild-recovery-row';
-        for (const text of [entry.member.account, '收回', points]) {
+        for (const text of [memberName(entry.member), '收回', points]) {
           const cell = document.createElement('span');
           cell.textContent = text;
           line.append(cell);
         }
       } else {
-        line.textContent = entry.member.account + '｜贈送 ' + points;
+        line.textContent = memberName(entry.member) + '｜贈送 ' + points;
       }
       checks.append(line);
     }
@@ -293,7 +295,8 @@
   confirm.addEventListener('click', () => {
     if (!plan?.eligible.length) return;
     const {action,kind,eligible,skipped} = plan;
-    requestPin(action, kind, eligible, skipped);
+    if (action === 'recover') recover(eligible, skipped, true);
+    else requestPin(action, kind, eligible, skipped);
   });
   function reconcile() {
     for (const [index, member] of members.entries()) Object.assign(member, seeds[index]);
@@ -334,6 +337,34 @@
     } catch { status.textContent = '目前無法儲存轉點密碼。'; }
   });
 
+  let recovering = false;
+  async function recover(entries, skipped, all) {
+    if (recovering) return;
+    recovering = true;
+    const currentOperation = operation;
+    const currentPlan = plan;
+    const status = all ? get('wallet-summary') : error;
+    const execute = () => {
+      if (!dialog.open || operation !== currentOperation || plan !== currentPlan) return;
+      reconcile();
+      if ([...entries, ...skipped].some(({member, value}) =>
+        all ? value !== available(member) : value > available(member))) {
+        status.textContent = '會員錢包已變更，請重新確認收回點數。';
+        return;
+      }
+      const issue = apply('recover', 'points', entries, skipped);
+      if (issue) status.textContent = issue;
+    };
+    try {
+      if (navigator.locks) await navigator.locks.request('bomb-demo-wallet-write', execute);
+      else execute();
+    } catch {
+      status.textContent = '目前無法收回點數，請再試一次。';
+    } finally {
+      recovering = false;
+    }
+  }
+
   function requestPin(action, kind, entries, skipped) {
     pending = {action, kind, entries, skipped};
     pinForm.reset();
@@ -357,11 +388,6 @@
         if (!pinDialog.open || pending !== transaction) return;
         reconcile();
         const {action, kind, entries, skipped} = transaction;
-        if (action === 'recover' && [...entries, ...skipped].some(entry =>
-          operation.member ? entry.value > available(entry.member) : entry.value !== available(entry.member))) {
-          pinError.textContent = '會員錢包已變更，請重新檢查名單。';
-          return;
-        }
         const issue = apply(action, kind, entries, skipped);
         if (issue) { pinError.textContent = issue; return; }
         pending = null;

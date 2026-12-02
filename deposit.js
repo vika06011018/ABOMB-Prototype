@@ -131,7 +131,14 @@ function updateAccountView(focusHeading) {
   }
   const personal = key.startsWith('guild-') || ['personal','announcements','messages','referral','settings','password','maintenance'].includes(key);
   accountMenu.hidden = personal || key === 'records';
-  const profileTab = new URLSearchParams(location.hash.split('?')[1]).get('tab');
+  const params = new URLSearchParams(location.hash.split('?')[1]);
+  const profileTab = params.get('tab');
+  const hub = bombPromotion.isAgent && params.get('hub') === 'guild' ? 'guild' : 'member';
+  for (const panel of document.querySelectorAll('[data-member-panel]')) panel.hidden = panel.dataset.memberPanel !== hub;
+  for (const link of document.querySelectorAll('[data-member-hub]')) {
+    if (link.dataset.memberHub === hub) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
   document.querySelector('#personalView').classList.toggle('profile-is-open', key === 'personal' && Boolean(profileTab));
   memberTab.classList.toggle('active', personal);
   depositTab.removeAttribute('aria-current');

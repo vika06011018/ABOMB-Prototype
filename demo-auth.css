@@ -151,3 +151,22 @@ html body dialog#modalWrap.announcement-dialog > .modal {
 .auth-register-verification label[for="register-code"] { grid-area: 1 / 2; }
 .auth-register-verification .auth-send { grid-area: 2 / 1 / 3 / -1; }
 .auth-register-verification .auth-code { grid-column: 1 / -1; }
+
+.demo-auth .auth-dealer {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px;
+  font-size: .9rem;
+}
+.demo-auth .auth-dealer .static-code { margin: 0; }
+.demo-auth .auth-dealer small { flex-basis: 100%; }
+html body .demo-auth button.auth-close {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; border: 1px solid var(--site-edge,#735a74) !important;
+  background: var(--site-field,#21182c) !important; box-shadow: none !important;
+  color: var(--site-heading,#ffdc9c); line-height: 1; padding: 0;
+}
+html body .demo-auth button.auth-send {
+  min-height: 31px; padding: 4px 10px; border-radius: 7px;
+  border: 1px solid var(--site-edge,#735a74) !important;
+  background: var(--site-field,#21182c) !important; box-shadow: none !important;
+  color: var(--site-heading,#ffdc9c); text-decoration: none;
+}
