@@ -1,11 +1,13 @@
 const roomTransfer = (() => {
   const key = 'bomb-demo-room-balances';
   const format = new Intl.NumberFormat('zh-TW');
+  const cents = points => Math.round(points * 100);
+  const validPoints = points => Number.isFinite(points) && Number.isSafeInteger(cents(points)) && Math.abs(points - cents(points) / 100) < 1e-8;
   const initial = { wallet: 1000000, rooms: {} };
   let fallback = initial;
   const read = () => readPreference(key, fallback, value =>
-    Number.isSafeInteger(value?.wallet) && value.wallet >= 0 && value.rooms &&
-    Object.values(value.rooms).every(points => Number.isSafeInteger(points) && points >= 0));
+    validPoints(value?.wallet) && value.wallet >= 0 && value.rooms &&
+    Object.values(value.rooms).every(points => validPoints(points) && points >= 0));
   const pointsAt = (state, room) => Object.hasOwn(state.rooms, room) ? state.rooms[room] : 0;
   function save(state) {
     fallback = state;
@@ -25,7 +27,7 @@ const roomTransfer = (() => {
         <div>轉入<strong data-to></strong><output data-destination></output></div>
       </div>
       <div class="room-transfer-amount">
-        <input type="text" inputmode="numeric" aria-label="轉點金額" placeholder="請輸入轉帳金額">
+        <input type="text" inputmode="decimal" aria-label="轉點金額" placeholder="請輸入轉帳金額">
         <button type="button" data-all>全額轉點</button>
       </div>
       <p role="status" data-status></p>
@@ -91,8 +93,8 @@ const roomTransfer = (() => {
     event.preventDefault();
     const raw = input.value.replaceAll(',', '').trim();
     const amount = Number(raw);
-    if (!/^\d+$/.test(raw)) {
-      status.textContent = '請輸入大於 0 的整數點數。';
+    if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
+      status.textContent = '請輸入大於 0、至多兩位小數的點數。';
       return;
     }
     const error = move(isReturn ? room : '', isReturn ? '' : room, amount);
@@ -113,7 +115,7 @@ const roomTransfer = (() => {
     window.dispatchEvent(new Event('bomb-room-balances'));
   });
   function refreshWallet() {
-    const label = '$ ' + format.format(read().wallet) + '.00';
+    const label = '$ ' + read().wallet.toLocaleString('zh-TW', {minimumFractionDigits:2, maximumFractionDigits:2});
     for (const element of document.querySelectorAll('[data-room-wallet]')) {
       element.textContent = label;
     }
@@ -124,28 +126,42 @@ const roomTransfer = (() => {
 
   function move(from, to, amount) {
     if (from === to) return '轉出與轉入不可相同。';
-    if (!Number.isSafeInteger(amount) || amount <= 0) return '請輸入大於 0 的整數點數。';
+    if (!validPoints(amount) || amount <= 0) return '請輸入大於 0、至多兩位小數的點數。';
     const state = read();
     const source = from ? pointsAt(state, from) : state.wallet;
     const destination = to ? pointsAt(state, to) : state.wallet;
     if (amount > source) return '可轉出的點數不足。';
-    if (!Number.isSafeInteger(destination + amount)) return '轉入後的點數超過上限。';
-    const next = {wallet:state.wallet, rooms:{...state.rooms}};
-    if (from) next.rooms[from] = source - amount;
-    else next.wallet = source - amount;
-    if (to) next.rooms[to] = destination + amount;
-    else next.wallet = destination + amount;
+    if (!validPoints(destination + amount)) return '轉入後的點數超過上限。';
+    const next = {...state, rooms:{...state.rooms}};
+    if (from) next.rooms[from] = (cents(source) - cents(amount)) / 100;
+    else next.wallet = (cents(source) - cents(amount)) / 100;
+    if (to) next.rooms[to] = (cents(destination) + cents(amount)) / 100;
+    else next.wallet = (cents(destination) + cents(amount)) / 100;
     save(next);
   }
 
   function returnAll() {
     const state = read();
-    const total = Object.values(state.rooms).reduce((sum, points) => sum + points, 0);
-    if (total) save({ wallet: state.wallet + total, rooms: {} });
+    const total = Object.values(state.rooms).reduce((sum, points) => sum + cents(points), 0) / 100;
+    const wallet = (cents(state.wallet) + cents(total)) / 100;
+    if (total && validPoints(wallet)) save({...state, wallet, rooms: {}});
+    else if (total) return 0;
     return total;
   }
   return {
     open,
+    guildRecords: () => read().guildRecords ?? [],
+    commitGuild(entries, delta) {
+      const state = read();
+      const wallet = (cents(state.wallet) + cents(delta)) / 100;
+      if (wallet < 0) return '主錢包點數不足。';
+      if (!validPoints(wallet)) return '主錢包點數超過上限。';
+      const next = {...state, wallet, guildRecords: [...entries, ...(state.guildRecords ?? [])]};
+      try { localStorage.setItem(key, JSON.stringify(next)); }
+      catch { return '無法儲存錢包異動，請再試一次。'; }
+      fallback = next;
+      window.dispatchEvent(new Event('bomb-room-balances'));
+    },
     wallet: () => read().wallet,
     balance: name => pointsAt(read(), name),
     activeRooms: () => Object.keys(read().rooms).filter(name => pointsAt(read(), name) > 0),
