@@ -75,19 +75,10 @@
       checkbox.setAttribute('aria-label','選取 ' + member.account);
       const name = document.createElement('span');
       name.className = 'guild-member-details';
-      for (const [caption, value, tag] of [
-        ['註冊時間', member.date, 'span'],
-        ['會員帳號', member.account, 'strong'],
-        ['暱稱', member.nickname, 'span']
-      ]) {
-        const line = document.createElement('span');
-        line.className = 'guild-member-detail';
-        const label = document.createElement('small');
-        label.textContent = caption;
-        const text = document.createElement(tag);
+      for (const value of [member.date, member.account, member.nickname]) {
+        const text = document.createElement('span');
         text.textContent = value;
-        line.append(label, text);
-        name.append(line);
+        name.append(text);
       }
       identity.append(checkbox,name);
       row.insertCell().append(identity);

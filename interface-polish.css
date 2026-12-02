@@ -302,3 +302,25 @@ html body #guild-pin-dialog input[name="pin"] {
   outline: 2px solid var(--guild-gold);
   outline-offset: 2px;
 }
+
+@media (max-width: 899px) {
+  html body :is(a.return-button, button.return-button, a.home-return) {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    min-inline-size: 68px;
+    min-block-size: 38px;
+    padding: 5px 10px;
+    border: 1px solid var(--polish-edge);
+    border-radius: 10px;
+    background: linear-gradient(155deg, var(--polish-panel), var(--polish-field));
+    box-shadow: inset 0 1px #fff2, 0 2px 4px #0004;
+    white-space: nowrap;
+    word-break: keep-all;
+    line-height: 1.2;
+  }
+  html body :is(.return-button, .home-return)::before { flex: none; }
+  html body .records-heading .records-back { justify-self: start; grid-area: 1 / 1; }
+}
