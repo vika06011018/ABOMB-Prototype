@@ -97,7 +97,6 @@
 
     const volume = document.querySelector('#site-volume');
     const quickMusic = document.querySelector('[data-music-toggle]');
-    const closeMusic = document.querySelector('[data-music-off]');
     trackSelect = document.querySelector('#site-music-track');
     if (trackSelect) {
       for (const [index, title] of trackTitles.entries()) trackSelect.add(new Option(title, String(index)));
@@ -117,7 +116,6 @@
       if (quickMusic) {
         quickMusic.setAttribute('aria-checked', String(settings.music));
       }
-      if (closeMusic) closeMusic.disabled = !settings.music;
       if (haptics) haptics.checked = settings.haptics;
       refreshPreview();
     }
@@ -146,10 +144,6 @@
     });
     trackSelect?.addEventListener('change', () => {
       changeTrack(Number(trackSelect.value));
-      save();
-    });
-    closeMusic?.addEventListener('click', () => {
-      settings.music = false;
       save();
     });
     quickMusic?.addEventListener('click', () => {
