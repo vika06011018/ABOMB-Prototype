@@ -186,10 +186,18 @@ html body header.top .top-actions #walletBtn { cursor: default; }
   font-weight: 750; cursor: default;
 }
 
+body.deposit-page:has(#recordsView:not([hidden])) { overflow-x: clip; }
 .records-summary {
+  position: sticky;
+  top: calc(var(--records-header-height, 0px) + 4px);
+  z-index: 5;
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px;
-  margin: 9px 1px 6px; font-size: clamp(11px,1vw,13px);
+  margin: 9px 0 6px; padding: 5px 8px;
+  border: 1px solid var(--records-edge); border-radius: 8px;
+  background: var(--records-field);
+  font-size: clamp(11px,1vw,13px);
 }
+.records-summary:not(:has(.records-total:not([hidden]))) { display: none; }
 .records-summary .records-total { margin: 0; padding: 0; border: 0; gap: 5px; }
 .records-summary strong { font-variant-numeric: tabular-nums; }
 .guild-lock-icon {
@@ -234,4 +242,44 @@ html body header.top .top-actions #walletBtn { cursor: default; }
   #personalView .member-mobile-dashboard .member-tile-panel a {
     font-size: clamp(11px, 3.2vw, 15px); text-decoration: none;
   }
+}
+
+html body :is(a.return-button, button.return-button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: fit-content; min-height: 40px; padding: 6px 15px;
+  border: 1px solid var(--polish-edge); border-radius: 999px;
+  color: var(--polish-heading); background: linear-gradient(155deg,var(--polish-panel),var(--polish-field));
+  font-size: .9rem; font-weight: 700; text-decoration: none;
+}
+.return-button::before {
+  content: ''; inline-size: 7px; block-size: 7px;
+  border-inline-start: 1.5px solid currentColor; border-block-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+html body :is(.return-button,.home-return):hover { border-color: var(--site-accent,#dcc281); }
+@media (min-width: 900px) {
+  html body a.return-button:is(.mobile-profile-back,.records-back) { display: none; }
+}
+@media (max-width: 899px) {
+  html body .records-heading { grid-template-columns: 68px minmax(0,1fr) 68px; }
+  #personalView .personal-account {
+    grid-template-columns: auto minmax(0,1fr) auto auto;
+    gap: 6px; padding: 8px;
+  }
+  #personalView .personal-account .portrait-avatar { width: clamp(34px, 10.5vw, 45px); }
+  #personalView .personal-account :is([data-avatar-picker],.mobile-logout) {
+    min-height: 36px; margin: 0; padding: 4px 7px; font-size: clamp(11px,3vw,13px); white-space: nowrap;
+  }
+  html body #personalView .member-mobile-dashboard .member-tile-panel {
+    padding: 0; border: 0 !important; box-shadow: none !important; background: transparent !important;
+  }
+  html body #personalView .member-mobile-dashboard .account-tiles > a {
+    min-height: 78px; padding: 7px 2px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; border: 0 !important;
+    box-shadow: none !important; background: transparent !important;
+  }
+  #personalView .member-mobile-dashboard .account-tiles .account-tile-icon { width: 44px; height: 44px; padding: 8px; }
+}
+@media (max-width: 899px) {
+  #personalView:not(.profile-is-open) .personal-account { display: grid; align-items: center; }
 }

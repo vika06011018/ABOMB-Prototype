@@ -43,7 +43,7 @@
       </form>
     </section>
     <section id="auth-reset" aria-label="忘記密碼" hidden>
-      <button type="button" class="auth-text" data-auth-tab="login">‹ 返回登入</button>
+      <button type="button" class="auth-text auth-back" data-auth-tab="login" aria-label="返回登入">返回</button>
       <form autocomplete="off">
         ${verificationFields('reset')}
         <label>新密碼<input name="password" type="password" minlength="8" required placeholder="至少 8 個字元"></label>

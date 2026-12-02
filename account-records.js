@@ -1,5 +1,12 @@
 (() => {
   const view = document.querySelector('#recordsView');
+  const summaryBar = view.querySelector('.records-summary');
+  const siteHeader = document.querySelector('header.top');
+  function positionSummary() {
+    summaryBar.style.setProperty('--records-header-height', siteHeader.getBoundingClientRect().height + 'px');
+  }
+  positionSummary();
+  new ResizeObserver(positionSummary).observe(siteHeader);
   const select = view.querySelector('select');
   const periods = [...view.querySelectorAll('[data-period]')];
   const heading = view.querySelector('thead');

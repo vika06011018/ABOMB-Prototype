@@ -147,7 +147,7 @@ const demoVerifiedBankAccount = Object.freeze({
   editForm.addEventListener('submit', event => {
     event.preventDefault();
     showModal('身分資料未變更','若需更正已驗證的身分資料，請聯繫客服人員協助。',[
-      ['返回編輯', () => document.querySelector('#modalWrap').close()],
+      ['返回', () => document.querySelector('#modalWrap').close()],
       ['聯繫客服', () => {
         identityEditor.close();
         document.querySelector('#modalWrap').close();

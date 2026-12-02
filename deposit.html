@@ -1060,7 +1060,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="promotion-preview.js?v=3"></script>
 <link rel="stylesheet" href="account-guild.css?v=5">
 <link rel="stylesheet" href="account-operation-update.css?v=7">
-<link rel="stylesheet" href="interface-polish.css?v=7">
+<link rel="stylesheet" href="interface-polish.css?v=9">
 </head>
 <body class="deposit-page">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -1129,7 +1129,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 </nav>
 <section id="recordsView" class="records-view" hidden aria-labelledby="game-records">
   <header class="records-heading">
-    <a class="records-back" href="#deposit-title" aria-label="返回帳務中心">‹</a>
+    <a class="return-button records-back" href="#deposit-title" aria-label="返回帳務中心">返回</a>
     <h1 id="game-records" tabindex="-1">交易紀錄</h1>
     <div class="records-type">
       <label for="records-type">交易類型</label>
@@ -1248,7 +1248,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
    <p id="bind-notice" role="status"></p>
  </div>
  <div id="bind-flow" hidden>
-   <button type="button" id="bind-back" class="outline-gold">返回綁定清單</button>
+   <button type="button" id="bind-back" class="outline-gold return-button" aria-label="返回綁定清單">返回</button>
    <p class="bind-demo">此為示範流程，請使用測試資料。內容不會傳送或保存。</p>
    <form id="bind-bank" class="bind-form" autocomplete="off" hidden>
      <section class="bank-form-section" aria-labelledby="bank-identity-title">
@@ -1395,8 +1395,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 </div>
 <div id="personalView" hidden>
   <h1 id="personal-center" tabindex="-1"><span class="desktop-personal-title">個人資料</span><span class="mobile-personal-title">會員中心</span></h1>
-  <div class="personal-account personal-mobile-only"><img class="portrait-avatar" data-member-avatar src="assets/member-avatar.svg" alt="" width="76" height="76"><span>demo001</span><button type="button" class="outline-gold" data-avatar-picker>更換頭像</button></div>
-<div class="personal-desktop-profile"><a class="mobile-profile-back personal-mobile-only" href="#personal-center">‹ 返回會員中心</a>
+  <div class="personal-account personal-mobile-only"><img class="portrait-avatar" data-member-avatar src="assets/member-avatar.svg" alt="" width="76" height="76"><span>demo001</span><button type="button" class="outline-gold" data-avatar-picker>更換頭像</button><button class="outline-gold mobile-logout" type="button" data-action="logout">登出</button></div>
+<div class="personal-desktop-profile"><a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center">返回</a>
   <nav class="profile-tabs" aria-label="個人中心標籤">
     <button type="button" data-profile-tab="membership" aria-controls="profile-membership" aria-pressed="true">會員資料</button>
     <button type="button" data-profile-tab="vip" aria-controls="profile-vip" aria-pressed="false">VIP詳情</button>
@@ -1464,17 +1464,9 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <a href="#personal-center?tab=details"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zm4 10h5m3-5h5m-5 4h5M8.5 12a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/></svg><span>個人資料</span></a>
 <a href="#password-change" data-deposit-view="password"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zm3 0V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg><span>密碼修改</span></a>
 <a href="#maintenance" data-deposit-view="maintenance"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v15H3zm0 5h18M7 3v5m10-5v5m-9 7h2m4 0h2"/></svg><span>維護時間</span></a>
+    <a href="#settings" data-deposit-view="settings"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4"/></svg><span>設定</span></a>
+    <a href="app-guide.html"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg><span>APP 下載</span></a>
   </nav>
-  <div class="member-mobile-services">
-    <nav class="member-tile-panel account-tiles member-app-tile" aria-label="設定">
-      <a href="#settings" data-deposit-view="settings"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4"/></svg><span>設定</span></a>
-    </nav>
-    <nav class="member-tile-panel account-tiles member-app-tile member-download-tile" aria-label="APP 下載">
-      <a href="app-guide.html"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg><span>APP 下載</span></a>
-    </nav>
-
-  </div>
-  <button class="outline-gold mobile-logout" type="button" data-action="logout">登出</button>
   </section>
     <section class="member-tile-panel" data-guild-group data-member-panel="guild" hidden>
       <nav class="account-tiles" aria-label="公會中心">
@@ -1490,7 +1482,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 
 <section id="guildPromotionView" class="guild-view" hidden aria-labelledby="guild-promotion">
   <h1 id="guild-promotion" tabindex="-1">公會中心</h1>
-  <a class="mobile-profile-back personal-mobile-only" href="#personal-center?hub=guild">‹ 返回公會中心</a>
+  <a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center?hub=guild">返回</a>
   <nav class="guild-tabs" aria-label="公會中心">
     <a href="#guild-promotion" data-deposit-view="guild-promotion">公會推廣</a>
     <a href="#guild-members" data-deposit-view="guild-members">公會成員</a>
@@ -1530,7 +1522,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 </section>
 <section id="guildMembersView" class="guild-view" hidden aria-labelledby="guild-members">
   <h1 id="guild-members" tabindex="-1">公會中心</h1>
-  <a class="mobile-profile-back personal-mobile-only" href="#personal-center?hub=guild">‹ 返回公會中心</a>
+  <a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center?hub=guild">返回</a>
   <nav class="guild-tabs" aria-label="公會中心">
     <a href="#guild-promotion" data-deposit-view="guild-promotion">公會推廣</a>
     <a href="#guild-members" data-deposit-view="guild-members">公會成員</a>
@@ -1593,7 +1585,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
           <p id="guild-wallet-summary"></p>
           <ul id="guild-wallet-checks"></ul>
           <div class="guild-dialog-actions">
-            <button type="button" class="outline-gold" id="guild-wallet-back">返回修改</button>
+            <button type="button" class="outline-gold return-button" id="guild-wallet-back">返回</button>
             <button type="button" class="goldbtn" id="guild-wallet-confirm">確認</button>
           </div>
         </div>
@@ -1603,7 +1595,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 </section>
 <section id="guildPasswordView" class="guild-view" hidden>
   <h1 id="guild-password" tabindex="-1">轉點密碼</h1>
-  <a class="mobile-profile-back personal-mobile-only" href="#personal-center?hub=guild">‹ 返回公會中心</a>
+  <a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center?hub=guild">返回</a>
   <nav class="guild-tabs" aria-label="公會中心">
     <a href="#guild-promotion" data-deposit-view="guild-promotion">公會推廣</a>
     <a href="#guild-members" data-deposit-view="guild-members">公會成員</a>
@@ -1628,7 +1620,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   </form>
 </dialog>
 <div id="settingsView" hidden>
-  <a class="outline-gold settings-back" href="#personal-center">‹ 返回會員中心</a>
+  <a class="return-button outline-gold settings-back" href="#personal-center">返回</a>
   <h1 id="settings" tabindex="-1">設定</h1>
   <section class="settings-panel" aria-labelledby="site-theme-heading">
     <h2 id="site-theme-heading">頁面顏色選擇</h2>
@@ -1686,7 +1678,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <div class="ref-results"><table><thead><tr><th scope="col">會員帳號</th><th scope="col">有效投注額</th><th scope="col">返水金額</th></tr></thead><tbody><tr><td colspan="3">無資料</td></tr></tbody></table></div>
 </div></div>
 <section id="passwordView" hidden aria-labelledby="password-change">
-  <a class="mobile-profile-back personal-mobile-only" href="#personal-center">‹ 返回會員中心</a>
+  <a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center">返回</a>
   <h1 id="password-change" tabindex="-1">密碼修改</h1>
   <form id="password-form" class="bind-form account-password-form account-detail-card">
     <p class="account-demo-note">靜態原型模擬。請使用測試文字，送出後只會驗證欄位並清除輸入。</p>
@@ -1698,7 +1690,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   </form>
 </section>
 <section id="maintenanceView" hidden aria-labelledby="maintenance">
-  <a class="mobile-profile-back personal-mobile-only" href="#personal-center">‹ 返回會員中心</a>
+  <a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center">返回</a>
   <h1 id="maintenance" tabindex="-1">維護時間</h1>
   <p class="account-demo-note">以下時段均採台灣時間（GMT+8）。</p>
   <div class="maintenance-jump inbox-filters" role="group" aria-label="跳到維護時段">
@@ -1787,7 +1779,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   </div>
 </section>
 <div id="announcementsView" hidden>
-  <a class="mobile-profile-back personal-mobile-only" href="#personal-center">‹ 返回會員中心</a>
+  <a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center">返回</a>
   <h1 id="announcements" tabindex="-1">消息公告</h1>
   <div class="inbox-filters" role="group" aria-label="公告分類">
     <button type="button" data-inbox-filter="all" aria-pressed="true">全部公告</button>
@@ -1854,7 +1846,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   </section>
 </div>
 <div id="messagesView" hidden>
-  <a class="mobile-profile-back personal-mobile-only" href="#personal-center">‹ 返回會員中心</a>
+  <a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center">返回</a>
   <h1 id="messages" tabindex="-1">個人訊息</h1>
   <div class="inbox-filters" role="group" aria-label="訊息篩選">
     <button type="button" data-message-filter="all" aria-pressed="true">全部訊息</button>
@@ -1921,8 +1913,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 
 
 <script src="app-install.js?v=43" defer></script>
-<link rel="stylesheet" href="demo-auth.css?v=7">
-<script src="demo-member.js?v=7" defer></script><script src="demo-auth.js?v=6" defer></script><script src="member-avatar.js" defer></script>
+<link rel="stylesheet" href="demo-auth.css?v=8">
+<script src="demo-member.js?v=7" defer></script><script src="demo-auth.js?v=7" defer></script><script src="member-avatar.js" defer></script>
 <script src="site-1.js?v=66" defer></script>
 <script src="room-transfer.js?v=4" defer></script>
 <script src="site-2.js?v=49" defer></script>
@@ -1937,10 +1929,10 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="account-inbox.js?v=57" defer></script>
 <script src="account-referral.js?v=56" defer></script>
 <script src="bank-code-directory.js" defer></script>
-<script src="account-binding.js?v=72" defer></script>
+<script src="account-binding.js?v=73" defer></script>
 <script src="avatar-picker.js" defer></script>
 <script src="account-withdraw.js?v=77" defer></script>
-<script src="account-records.js?v=9" defer></script>
+<script src="account-records.js?v=10" defer></script>
 <script src="guild-wallet.js?v=8" defer></script>
 
 </body>

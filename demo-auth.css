@@ -170,3 +170,15 @@ html body .demo-auth button.auth-send {
   background: var(--site-field,#21182c) !important; box-shadow: none !important;
   color: var(--site-heading,#ffdc9c); text-decoration: none;
 }
+
+html body .demo-auth .auth-back {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+  padding: 6px 13px; border: 1px solid var(--site-edge,#735a74) !important;
+  border-radius: 999px; background: var(--site-field,#21182c) !important;
+  text-decoration: none;
+}
+.auth-back::before {
+  content: ''; inline-size: 7px; block-size: 7px;
+  border-inline-start: 1.5px solid currentColor; border-block-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
