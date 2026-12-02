@@ -177,6 +177,7 @@ let onSecondary;
 let returnFocus;
 
 function showModal(title, message, items = [], secondaryAction) {
+  modal.classList.remove('announcement-dialog');
   $('#modalTitle').textContent = title;
   $('#modalText').textContent = message;
   const list = document.createElement('div');
@@ -283,6 +284,29 @@ function openAccountView(hash = '#deposit-title') {
   }
 }
 
+function openAnnouncementMenu() {
+  showModal('最新公告', '');
+  modal.classList.add('announcement-dialog');
+  const list = document.createElement('div');
+  list.className = 'announcement-links';
+  const destinations = [
+    ['系統公告', '查看網站公告與維護消息', 'deposit.html#announcements'],
+    ['限時活動', '查看限時活動內容', 'promotions.html#featured'],
+    ['VIP 專屬禮遇', '查看 VIP 專屬活動', 'promotions.html#vip']
+  ];
+  for (const [title, text, url] of destinations) {
+    const link = document.createElement('a');
+    link.href = url;
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const description = document.createElement('small');
+    description.textContent = text;
+    link.append(heading, description);
+    list.append(link);
+  }
+  $('#modalContent').replaceChildren(list);
+}
+
 const actions = {
   home: () => (isDepositPage || isCatalogPage || document.body.classList.contains('promotions-page') || document.querySelector('#desktop-games')) ? demoMember.navigate('index.html') : window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}),
   all: () => { if (!isCatalogPage) demoMember.navigate('all-games.html'); },
@@ -300,12 +324,12 @@ const actions = {
   logout: () => demoMember.logout(),
   promo: () => { if (!document.body.classList.contains('promotions-page')) demoMember.navigate('promotions.html'); },
   notifications: () => showModal('通知中心', '未讀通知為原型示範。', [[announcements[0][0], () => showModal(...announcements[0])]]),
-  announcements: () => showModal('最新公告', '選擇要閱讀的公告。', announcements.map(([title, message]) => [title, () => showModal(title,message)])),
+  announcements: openAnnouncementMenu,
   member: () => showModal('會員中心', '會員資料等待正式串接。', [['收藏', () => showModal('收藏', '管理已收藏遊戲。', favorites.map((id) => {
     const game = games.find((item) => item.id === id);
     return [game.name, () => openGame(game)];
   }))]]),
-  help: placeholder('客服中心', '正式客服管道等待提供。'),
+  help: () => demoMember.navigate('company.html#help-register'),
   android: () => openAppGuide('android'),
   ios: () => openAppGuide('ios'),
   'app-guide': () => openAppGuide(),

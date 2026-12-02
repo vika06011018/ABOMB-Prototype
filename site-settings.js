@@ -31,6 +31,8 @@
     return;
   }
 
+  if (window.parent !== window && new URLSearchParams(location.search).get('preview') === 'app-guide') return;
+
   const tracks = [
     'berrydeep-80s-retro-wave-inspirational-643443.mp3',
     'berrydeep-80s-synth-pop-643404.mp3',
@@ -39,6 +41,7 @@
     'berrydeep-soundscape-643451.mp3',
     'korshunmusic-christmas-music-643532.mp3',
   ];
+  const trackTitles = ['80s 復古浪潮', '80s 合成器流行', '動感運動搖滾', '復古輕快', '氛圍音景', '聖誕音樂'];
   const music = new Audio();
   music.preload = 'none';
   let track = 0;
@@ -60,10 +63,16 @@
     music.play().catch(() => { /* Retry on the next user interaction if autoplay is blocked. */ });
   }
 
-  music.addEventListener('ended', () => {
-    track = (track + 1) % tracks.length;
+  let trackSelect;
+  function changeTrack(index) {
+    music.pause();
+    track = index;
     resumeAt = 0;
-    music.removeAttribute('src');
+    music.src = 'assets/music/' + tracks[track];
+    if (trackSelect) trackSelect.value = String(track);
+  }
+  music.addEventListener('ended', () => {
+    changeTrack((track + 1) % tracks.length);
     playMusic();
   });
   document.addEventListener('click', playMusic);
@@ -87,6 +96,13 @@
     }
 
     const volume = document.querySelector('#site-volume');
+    const quickMusic = document.querySelector('[data-music-toggle]');
+    const closeMusic = document.querySelector('[data-music-off]');
+    trackSelect = document.querySelector('#site-music-track');
+    if (trackSelect) {
+      for (const [index, title] of trackTitles.entries()) trackSelect.add(new Option(title, String(index)));
+      trackSelect.value = String(track);
+    }
     const haptics = document.querySelector('#site-haptics');
     const status = document.querySelector('#site-haptic-status');
 
@@ -98,6 +114,10 @@
         option.checked = option.value === draftTheme;
       }
       if (volume) volume.checked = settings.music;
+      if (quickMusic) {
+        quickMusic.setAttribute('aria-checked', String(settings.music));
+      }
+      if (closeMusic) closeMusic.disabled = !settings.music;
       if (haptics) haptics.checked = settings.haptics;
       refreshPreview();
     }
@@ -122,6 +142,18 @@
     });
     volume?.addEventListener('change', () => {
       settings.music = volume.checked;
+      save();
+    });
+    trackSelect?.addEventListener('change', () => {
+      changeTrack(Number(trackSelect.value));
+      save();
+    });
+    closeMusic?.addEventListener('click', () => {
+      settings.music = false;
+      save();
+    });
+    quickMusic?.addEventListener('click', () => {
+      settings.music = !settings.music;
       save();
     });
     haptics?.addEventListener('change', () => {

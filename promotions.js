@@ -55,6 +55,11 @@
   select.addEventListener('change', () => filterBy(select.value));
 
   function openLinkedCampaign() {
+    const category = location.hash.slice(1);
+    if (['featured', 'vip'].includes(category)) {
+      filterBy(category);
+      return;
+    }
     if (location.hash !== '#refer-friend') return;
     filterBy('all');
     const campaign = document.getElementById('refer-friend');
