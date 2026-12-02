@@ -189,12 +189,12 @@ html body header.top .top-actions #walletBtn { cursor: default; }
 body.deposit-page:has(#recordsView:not([hidden])) { overflow-x: clip; }
 .records-summary {
   position: sticky;
-  top: calc(var(--records-header-height, 0px) + 4px);
+  top: var(--records-header-height, 0px);
   z-index: 5;
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px;
   margin: 9px 0 6px; padding: 5px 8px;
-  border: 1px solid var(--records-edge); border-radius: 8px;
-  background: var(--records-field);
+  border: 1px solid var(--records-edge); border-radius: 0 0 8px 8px;
+  background: var(--records-field, #211427);
   font-size: clamp(11px,1vw,13px);
 }
 .records-summary:not(:has(.records-total:not([hidden]))) { display: none; }
@@ -282,4 +282,23 @@ html body :is(.return-button,.home-return):hover { border-color: var(--site-acce
 }
 @media (max-width: 899px) {
   #personalView:not(.profile-is-open) .personal-account { display: grid; align-items: center; }
+}
+
+html body #guild-pin-dialog input[name="pin"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--guild-edge);
+  border-radius: 8px;
+  background: var(--guild-field);
+  color: var(--guild-ink);
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: .18em;
+}
+#guild-pin-dialog input[name="pin"]:focus-visible {
+  outline: 2px solid var(--guild-gold);
+  outline-offset: 2px;
 }

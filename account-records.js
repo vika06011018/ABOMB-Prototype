@@ -18,7 +18,7 @@
     timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
   });
   const numbers = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 2 });
-  const pageSize = 15;
+  const pageSize = 10;
   const dayMs = 86400000;
   const taipeiTime = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei', timeStyle:'medium'});
   const guildKey = 'bomb-demo-guild-point-records-v1';

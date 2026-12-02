@@ -74,13 +74,21 @@
       checkbox.dataset.account = member.account;
       checkbox.setAttribute('aria-label','選取 ' + member.account);
       const name = document.createElement('span');
-      const date = document.createElement('small');
-      date.textContent = member.date;
-      const account = document.createElement('strong');
-      account.textContent = member.account;
-      const nickname = document.createElement('small');
-      nickname.textContent = member.nickname;
-      name.append(date, account, nickname);
+      name.className = 'guild-member-details';
+      for (const [caption, value, tag] of [
+        ['註冊時間', member.date, 'span'],
+        ['會員帳號', member.account, 'strong'],
+        ['暱稱', member.nickname, 'span']
+      ]) {
+        const line = document.createElement('span');
+        line.className = 'guild-member-detail';
+        const label = document.createElement('small');
+        label.textContent = caption;
+        const text = document.createElement(tag);
+        text.textContent = value;
+        line.append(label, text);
+        name.append(line);
+      }
       identity.append(checkbox,name);
       row.insertCell().append(identity);
       row.insertCell().textContent = format.format(member.wallet);

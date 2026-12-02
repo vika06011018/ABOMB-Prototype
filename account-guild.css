@@ -80,9 +80,12 @@ html body .guild-view button.guild-red {
 .guild-amount-col { width:25%; }
 .guild-wallet-identity { display: flex; align-items: center; gap: 8px; }
 .guild-wallet-identity input { flex: none; width: 15px; height: 15px; margin: 0; }
-.guild-wallet-identity span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.guild-wallet-identity small,.guild-wallet-identity strong { display:block; }
-.guild-wallet-identity small { color:var(--guild-gold); line-height:1.3; }
+.guild-member-details { display: grid; gap: 3px; min-width: 0; }
+.guild-member-detail {
+  display: grid; grid-template-columns: 4em minmax(0, 1fr); align-items: baseline; gap: 6px;
+  min-width: 0; font-size: .8rem; line-height: 1.3; overflow-wrap: anywhere;
+}
+.guild-member-detail small { color: var(--guild-gold); font-size: inherit; }
 .guild-wallet-pages { justify-content:space-between; }
 .guild-wallet-pages .guild-page-count { margin:0; }
 .guild-wallet-dialog {
@@ -117,6 +120,6 @@ html body .guild-view button.guild-red {
   .guild-wallet-table :is(th,td):nth-child(2) { width:auto; }
   .guild-wallet-table th { font-size: clamp(10px, 3vw, 13px); }
   .guild-wallet-table button { padding-inline:5px; font-size:12px; }
-  .guild-wallet-identity small { font-size:10px; }
+  .guild-member-detail { grid-template-columns: 4em minmax(0,1fr); gap: 3px; font-size: clamp(10px, 2.8vw, 12px); }
 }
 
