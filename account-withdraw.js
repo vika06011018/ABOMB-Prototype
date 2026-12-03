@@ -7,7 +7,11 @@
   const submit = get('submit');
   const destination = get('destination');
   const methods = view.querySelectorAll('[data-withdraw-method]');
-  const remainingTurnover = 0; // Eligible sample so the prototype can demonstrate confirmation.
+  // Prototype data. The production service must supply and enforce these values.
+  const shortfallPreview = new URLSearchParams(location.search).get('withdrawal-demo') === 'shortfall';
+  const requiredTurnover = Number(view.dataset.turnoverRequired);
+  const completedTurnover = Number(shortfallPreview ? view.dataset.turnoverDemoShortfall : view.dataset.turnoverCompleted);
+  const remainingTurnover = Math.max(0, requiredTurnover - completedTurnover);
   const demoUsdtRate = 33.65;
   const paidFee = 30;
   const minAmount = 1000;
@@ -22,6 +26,12 @@
   const quotaKey = 'bomb-demo-withdraw-quota-demo001';
   const calendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei', dateStyle:'short'});
   const format = new Intl.NumberFormat('zh-TW');
+  get('turnover-remaining').textContent = format.format(remainingTurnover);
+  get('turnover-completed').textContent = format.format(completedTurnover);
+  get('turnover-status').textContent = remainingTurnover > 0
+    ? '流水未達標，還差 ' + format.format(remainingTurnover) + ' 點'
+    : '原型示範帳號已達流水門檻。';
+  get('turnover-status').classList.toggle('withdraw-error', remainingTurnover > 0);
   let savedState = {};
 
   function readState() {

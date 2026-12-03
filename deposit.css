@@ -360,13 +360,17 @@
 .withdraw-amount-group { display:grid; gap:6px; }
 .withdraw-amount-group label > span { font-size:inherit; }
 .withdraw-counts {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px; width:min(100%,330px); margin:0 0 3px; padding-block:1px 7px;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px; width:min(100%,600px); margin:0 0 3px; padding-block:1px 7px;
 }
 .withdraw-counts > span { display:grid; align-content:start; gap:4px; }
 .withdraw-counts > span + span { padding-inline-start:16px; border-inline-start:1px solid #be8b546b; }
 .withdraw-count-label { color:#f5d8b1; font-size:clamp(13px,3.7vw,15px); font-weight:650; line-height:1.35; }
 .withdraw-count-value { display:flex; align-items:baseline; gap:5px; color:#e0c6a5; font-size:12px; }
+@media (max-width: 520px) {
+  .withdraw-counts { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:13px; }
+  .withdraw-counts > span:nth-child(odd) { padding-inline-start:0; border-inline-start:0; }
+}
 .withdraw-count-value strong {
   color:#ffdc90; font-size:clamp(20px,5.2vw,26px); line-height:1;
   font-weight:800; font-variant-numeric:tabular-nums;
