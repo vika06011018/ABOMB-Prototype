@@ -880,3 +880,32 @@ img:is([src$="/zg-symbol.png"],[src$="/we.png"],[src$="/gc.png"]) {
 @media (min-width: 900px) {
   #recentGrid .home-play-mobile { display: none; }
 }
+
+/* Customer support QR dialog shared by the desktop quick tools. */
+#bombQuickPanel .bqp-icon svg { width: 26px; height: 26px; }
+.support-qr-dialog {
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid var(--site-edge, #d6a76c);
+  border-radius: 18px;
+  padding: 22px;
+  background: var(--site-surface, #27142c);
+  color: var(--site-ink, #fff6e7);
+  text-align: center;
+}
+.support-qr-dialog::backdrop { background: #100814bf; }
+.support-qr-dialog h2 { margin: 0 0 14px; font-size: 20px; }
+.support-qr-image {
+  display: block;
+  box-sizing: border-box;
+  width: min(224px, 100%);
+  height: auto;
+  margin: 0 auto;
+  padding: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+.support-qr-image[hidden] { display: none; }
+.support-qr-status { margin: 12px 0 16px; line-height: 1.5; }
