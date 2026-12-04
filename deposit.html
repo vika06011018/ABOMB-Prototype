@@ -595,7 +595,7 @@ body { background: radial-gradient(ellipse at 50% 43%,#350128,#1c0029 72%,#18001
 @media (max-width:899px) { .top-actions .notification-bell { width:clamp(20px,5.8vw,25px); height:auto; } }
 </style>
 <link rel="stylesheet" href="bomb-final.css?v=45">
-<link rel="stylesheet" href="deposit.css?v=80">
+<link rel="stylesheet" href="deposit.css?v=81">
 <link rel="stylesheet" href="account-entry.css?v=64">
 <link rel="stylesheet" href="member-layout.css?v=63">
 <link rel="stylesheet" href="shared-footer.css?v=57">
@@ -1413,8 +1413,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
         <div class="vip-turnover-ticks" aria-hidden="true"><span>0</span><span>25,000</span><span>50,000</span><span>75,000</span><span>100,000</span></div>
       </div></div>
     </div>
-    <section class="profile-benefits"><h2>VIP1 專享</h2><dl id="profile-current-benefits"></dl></section>
-    <section class="profile-benefits"><h2>晉升 VIP2 的優惠</h2><dl id="profile-next-benefits"></dl></section>
+    <section class="profile-benefits"><h2 id="profile-current-benefits-title">VIP1 專享</h2><table class="profile-benefits-table" aria-labelledby="profile-current-benefits-title"><thead><tr><th scope="col">項目</th><th scope="col">權益</th></tr></thead><tbody id="profile-current-benefits"></tbody></table></section>
+    <section class="profile-benefits"><h2 id="profile-next-benefits-title">晉升 VIP2 的優惠</h2><table class="profile-benefits-table" aria-labelledby="profile-next-benefits-title"><thead><tr><th scope="col">項目</th><th scope="col">權益</th></tr></thead><tbody id="profile-next-benefits"></tbody></table></section>
   </section>
   <section id="profile-vip" class="profile-panel" aria-label="VIP詳情" hidden>
     <details class="profile-rules"><summary>升級、保級與活動規則</summary><ol id="vip-rule-list"></ol></details>
@@ -1925,7 +1925,7 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="promotion-qr.js" defer></script>
 <script src="account-guild.js?v=5" defer></script>
 <script src="vip-data.js?v=56" defer></script>
-<script src="account-profile.js?v=64" defer></script>
+<script src="account-profile.js?v=65" defer></script>
 <script src="desktop-games.js?v=60" defer></script>
 <script src="back-to-top.js" defer></script>
 <script src="account-inbox.js?v=57" defer></script>

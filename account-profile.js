@@ -28,15 +28,18 @@
   const benefits = ['升級禮金','每週好運紅包','介紹禮金','生日禮金','免費提領','每日提領金額上限'];
   const rows = groups.flatMap(group => group.rows);
   for (const [id, index] of [['profile-current-benefits',0], ['profile-next-benefits',1]]) {
-    const list = document.getElementById(id);
+    const tableBody = document.getElementById(id);
     for (const label of benefits) {
       const benefitName = label === '免費提領' ? '每日免費提領次數' : label;
       const row = rows.find(entry => entry[0].split('（')[0] === benefitName);
       const value = row?.[index + 1];
       if ((!value || value === '—') && label !== '免費提領') continue;
-      const item = document.createElement('div');
-      item.append(textElement('dt',label),textElement('dd',value && value !== '—' ? (label === '免費提領' ? value.replace(/\s*次$/, ' 次') : value) : '待確認'));
-      list.append(item);
+      const item = document.createElement('tr');
+      const heading = textElement('th', label);
+      heading.scope = 'row';
+      const displayValue = label === '免費提領' ? value?.replace(/\s*次$/, ' 次') : value;
+      item.append(heading, textElement('td', displayValue && displayValue !== '—' ? displayValue : '待確認'));
+      tableBody.append(item);
     }
   }
 
