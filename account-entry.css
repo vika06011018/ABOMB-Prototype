@@ -190,3 +190,47 @@ html body header.top #walletBtn .wallet-deposit-link {
   #memberMenuButton .member-account-label { padding-bottom: 16px; }
   .top-actions .member-vip-desktop { position: absolute; inset-inline-start: 50px; top: calc(50% + 1px); }
 }
+
+@media (max-width:899px) {
+  html body:not(.demo-guest) header.top > .topline {
+    height: auto;
+    min-height: 58px;
+    gap: clamp(5px, 1.5vw, 12px);
+    padding-block: 4px;
+  }
+  html body:not(.demo-guest) header.top > .topline > .brand img {
+    width: clamp(64px, 20vw, 110px);
+  }
+  html body:not(.demo-guest) header.top .top-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "account bell language sound" "account bell balance balance";
+    row-gap: 1px;
+    column-gap: clamp(3px, 1.1vw, 9px);
+  }
+  html body header.top .header-wallet-drop,
+  html body header.top .top-actions .header-wallet-drop #walletBtn,
+  html body header.top .top-actions .header-wallet-drop #walletBtn .wallet-readout {
+    display: contents;
+  }
+  html body.demo-guest header.top .header-wallet-drop {
+    display: none;
+  }
+  html body header.top #walletBtn .wallet-account-mobile {
+    grid-area: account;
+    min-width: 0;
+  }
+  html body header.top .top-actions > .inbox-drop { grid-area: bell; }
+  html body header.top .top-actions > .header-language-drop { grid-area: language; }
+  html body header.top .top-actions > .header-sound { grid-area: sound; }
+  html body header.top #walletBtn .wallet-deposit-link {
+    grid-area: balance;
+    justify-self: start;
+    gap: 4px;
+    font-size: clamp(11px, 2.8vw, 14px);
+  }
+  html body header.top #walletBtn .wallet-deposit-medallion {
+    width: 17px;
+    height: 17px;
+  }
+}
