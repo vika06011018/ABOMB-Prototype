@@ -27,7 +27,6 @@
   const calendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei', dateStyle:'short'});
   const format = new Intl.NumberFormat('zh-TW');
   get('turnover-remaining').textContent = format.format(remainingTurnover);
-  get('turnover-completed').textContent = format.format(completedTurnover);
   get('turnover-status').textContent = remainingTurnover > 0
     ? '流水未達標，還差 ' + format.format(remainingTurnover) + ' 點'
     : '原型示範帳號已達流水門檻。';

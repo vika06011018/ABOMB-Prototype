@@ -357,7 +357,7 @@
 .withdraw-amount-group { display:grid; gap:6px; }
 .withdraw-amount-group label > span { font-size:inherit; }
 .withdraw-counts {
-  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
   gap:12px; width:min(100%,600px); margin:0 0 3px; padding-block:1px 7px;
 }
 .withdraw-counts > span { display:grid; align-content:start; gap:4px; }
@@ -390,14 +390,38 @@
 .deposit-content :is(h1, h2)[tabindex="-1"]:focus { outline: none; }
 
 .profile-benefits h2 { margin: 0 0 10px; color: #ffdb8a; font-size: clamp(16px, 3vw, 18px); }
-.profile-benefits-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.profile-benefits-table :is(th, td) {
-  padding: 8px 10px;
-  text-align: start;
-  border-bottom: 1px solid rgba(234, 196, 119, .25);
+
+#profile-membership .membership-vip {color:inherit}
+.membership-vip .summary{display:flex;align-items:center;gap:32px;padding:22px;min-height:144px}
+.membership-vip .badge{display:grid;place-items:center;width:76px;height:76px;flex:none;margin:10px 16px;border:5px ridge #cec6bd;border-radius:8px;transform:rotate(45deg);background:linear-gradient(145deg,#eeebe7,#99949c 49%,#d9d4d7);box-shadow:0 2px 6px #0008}
+.membership-vip .badge b{color:#343039;text-align:center;transform:rotate(-45deg);font:900 25px/1.05 Georgia}
+.membership-vip p{margin:4px 0}
+.membership-vip :is(strong,em){color:#ffdb8a}
+.membership-vip .stages{margin:0 10px 20px}
+.membership-vip .track{height:9px;border-radius:8px;background:#452c43}
+.membership-vip .track i{display:block;width:10%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#fce0a0,#ad6c38)}
+.membership-vip :is(.levels,.benefits,.next-values){display:grid;text-align:center}
+.membership-vip .levels{grid-template-columns:repeat(10,1fr);margin-top:7px;color:#bba9b6;font-size:13px}
+.membership-vip h2{margin:0;font-size:17px;color:#ffdb8a}
+.membership-vip .card{margin:0 0 12px}
+.membership-vip .benefits{grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 4px}
+.membership-vip .benefits > div{display:grid;justify-items:center;gap:4px}
+.membership-vip .benefits svg{width:52px;height:52px;padding:10px;border:1px solid #ffda87;border-radius:50%;background:linear-gradient(#edc480,#77472b);color:#fff3d5;fill:none;stroke:currentColor;stroke-width:1.3}
+.membership-vip .benefits b,.membership-vip .next-values b{color:#ffdb8a;font-size:17px}
+.membership-vip .next-values{grid-template-columns:repeat(5,1fr);gap:7px;margin:18px 0 6px}
+.membership-vip .next-values :is(b,span){display:block}
+.membership-vip .next-values > div + div{border-inline-start:1px solid #674356}
+@media(max-width:560px){
+.membership-vip .summary{gap:13px;padding:14px 2px;min-height:112px;font-size:12px}
+.membership-vip .badge{width:46px;height:46px;margin:10px;border-width:3px}
+.membership-vip .badge b{font-size:16px}
+.membership-vip .stages{margin:0 2px 14px}
+.membership-vip .levels{font-size:10px}
+.membership-vip .benefits{grid-template-columns:repeat(3,1fr);font-size:11px}
+.membership-vip .benefits svg{width:42px;height:42px;padding:8px}
+.membership-vip .next-values{grid-template-columns:repeat(3,1fr)}
+.membership-vip .next-values span{font-size:11px}
 }
-.profile-benefits-table thead { background: rgba(234, 196, 119, .12); color: #ffdb8a; }
-.profile-benefits-table tbody th { font-weight: 500; }
-.profile-benefits-table :is(th, td):last-child { text-align: end; }
-.profile-benefits-table td { color: #ffdb8a; font-weight: 700; white-space: nowrap; }
-.profile-benefits-table tbody tr:last-child > * { border-bottom: 0; }
+
+.membership-vip .levels { margin-bottom:0; padding:0; list-style:none; }
+.membership-vip .levels [aria-current="step"] { color:#ffdb8a; font-weight:800; }

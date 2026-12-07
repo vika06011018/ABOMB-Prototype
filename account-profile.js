@@ -25,21 +25,18 @@
   const {levels, groups, invitationOnly, rules} = vipProgram;
   const textElement = (tag, text) => Object.assign(document.createElement(tag), {textContent:text});
 
-  const benefits = ['升級禮金','每週好運紅包','介紹禮金','生日禮金','免費提領','每日提領金額上限'];
+  const stages = profile.querySelector('#profile-vip-stages');
+  for (const [index, level] of levels.entries()) {
+    const stage = textElement('li', level);
+    if (index === 0) stage.setAttribute('aria-current', 'step');
+    stages.append(stage);
+  }
+
   const rows = groups.flatMap(group => group.rows);
-  for (const [id, index] of [['profile-current-benefits',0], ['profile-next-benefits',1]]) {
-    const tableBody = document.getElementById(id);
-    for (const label of benefits) {
-      const benefitName = label === '免費提領' ? '每日免費提領次數' : label;
-      const row = rows.find(entry => entry[0].split('（')[0] === benefitName);
-      const value = row?.[index + 1];
-      if ((!value || value === '—') && label !== '免費提領') continue;
-      const item = document.createElement('tr');
-      const heading = textElement('th', label);
-      heading.scope = 'row';
-      const displayValue = label === '免費提領' ? value?.replace(/\s*次$/, ' 次') : value;
-      item.append(heading, textElement('td', displayValue && displayValue !== '—' ? displayValue : '待確認'));
-      tableBody.append(item);
+  for (const [id, valueColumn] of [['profile-current-benefits', 1], ['profile-next-benefits', 2]]) {
+    for (const value of profile.querySelectorAll('#' + id + ' [data-vip-benefit]')) {
+      const row = rows.find(entry => entry[0].split('（')[0] === value.dataset.vipBenefit);
+      value.textContent = row?.[valueColumn] ?? '—';
     }
   }
 
