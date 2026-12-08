@@ -96,7 +96,14 @@
     const button = event.target.closest('[data-desktop-entry]');
     if (button) roomTransfer.open(button.dataset.desktopEntry);
   });
-  window.addEventListener('scroll', updateScroll, {passive:true});
+  let scrollFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (!isLobby || scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      updateScroll();
+    });
+  }, {capture:true, passive:true});
   window.addEventListener('resize', updateScroll);
   desktop.addEventListener('change', render);
   render();

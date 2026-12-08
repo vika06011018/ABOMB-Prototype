@@ -74,8 +74,9 @@ if (catalog) {
   const header = document.querySelector('.top');
   const dock = document.querySelector('.mobile-bottom');
   function updateCurrentCategory() {
+    if (catalog.hidden) return;
     const visible = groups.filter(group => !group.hidden);
-    const top = header.getBoundingClientRect().bottom + 10;
+    const top = Math.max(0, header.getBoundingClientRect().bottom) + 10;
     const dockTop = dock.getClientRects().length ? dock.getBoundingClientRect().top : window.innerHeight;
     const available = Math.max(0, dockTop - top - 12);
     catalog.style.setProperty('--catalog-top', `${top}px`);
@@ -86,10 +87,18 @@ if (catalog) {
       scrollingElement.scrollHeight - scrollingElement.clientHeight - scrollingElement.scrollTop <= 2;
     const current = atBottom ? visible.at(-1) :
       (visible.findLast(group => group.getBoundingClientRect().top <= activationLine) ?? visible[0]);
-    buttons.forEach((button, index) => {
-      if (groups[index] === current) button.setAttribute('aria-current', 'location');
+    for (const [index, button] of buttons.entries()) {
+      const active = groups[index] === current;
+      const wasActive = button.hasAttribute('aria-current');
+      if (active) button.setAttribute('aria-current', 'location');
       else button.removeAttribute('aria-current');
-    });
+      if (active && !wasActive) {
+        const frame = categories.getBoundingClientRect();
+        const item = button.getBoundingClientRect();
+        if (item.bottom > frame.bottom) categories.scrollTop += item.bottom - frame.bottom;
+        if (item.top < frame.top) categories.scrollTop -= frame.top - item.top;
+      }
+    }
   }
 
   function applySearch() {
@@ -107,7 +116,18 @@ if (catalog) {
   buttons.forEach((button, index) => button.addEventListener('click', () => {
     groups[index].scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
   }));
-  document.addEventListener('scroll', updateCurrentCategory, {passive:true});
+  let scrollFrame = 0;
+  function queueCategoryUpdate() {
+    if (scrollFrame || catalog.hidden) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      updateCurrentCategory();
+    });
+  }
+  window.addEventListener('scroll', queueCategoryUpdate, {capture:true, passive:true});
+  document.addEventListener('scroll', queueCategoryUpdate, {passive:true});
+  const layoutObserver = new ResizeObserver(queueCategoryUpdate);
+  layoutObserver.observe(results);
   window.addEventListener('resize', updateCurrentCategory);
   search.addEventListener('input', applySearch);
   const roomKey = 'bomb-preview-favorites';

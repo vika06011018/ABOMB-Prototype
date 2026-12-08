@@ -16,9 +16,9 @@
     ['體育遊戲', '瀏覽各家體育遊戲館。'],
     ['捕魚遊戲', '探索海底主題與各家捕魚遊戲館。']
   ];
-  let activeCategory = 0;
+  const desktop = matchMedia('(min-width:900px)');
   function layout(mode) {
-    const classic = mode === 'classic';
+    const classic = mode === 'classic' && !desktop.matches;
     hot.hidden = classic;
     directory.hidden = !classic;
     upperCards.forEach(section => { if (section) section.classList.toggle('home-classic-hidden', classic); });
@@ -26,7 +26,6 @@
     window.dispatchEvent(new Event('resize'));
   }
   function selectCategory(index) {
-    activeCategory = index;
     for (const [position, tab] of [...rail.children].entries()) {
       tab.setAttribute('aria-pressed', String(position === index));
     }
@@ -39,8 +38,10 @@
       button.setAttribute('aria-label', card.dataset.entry);
       const logo = card.querySelector('strong img');
       if (logo) button.append(logo.cloneNode());
+      if (card.dataset.entry === 'BOMB 真人百家') button.classList.add('provider-baccarat');
+      if (card.dataset.entry === 'BOMB 柏青 SLOT') button.classList.add('provider-pachinko');
       const label = document.createElement('span');
-      label.textContent = card.dataset.provider || card.dataset.entry;
+      label.textContent = card.dataset.entry;
       button.append(label);
       button.addEventListener('click', () => card.querySelector('footer button').click());
       providers.append(button);
@@ -54,10 +55,7 @@
     rail.append(tab);
   }
   controls.forEach(button => button.addEventListener('click', () => layout(button.dataset.layout)));
-  hot.querySelector('.home-hot-more').addEventListener('click', () => {
-    layout('classic');
-    document.getElementById('catalog-' + activeCategory).scrollIntoView({block:'start'});
-  });
+  desktop.addEventListener('change', () => layout('hot'));
   selectCategory(0);
   layout('hot');
 })();
