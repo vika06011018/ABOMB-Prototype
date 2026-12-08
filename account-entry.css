@@ -181,6 +181,10 @@ html body header.top #walletBtn .wallet-deposit-link {
   height: auto;
   aspect-ratio: 1;
 }
+html body header.top #walletBtn .wallet-deposit-medallion {
+  width: 1.35em;
+  height: 1.35em;
+}
 
 .top-actions a.member-vip { text-decoration: none; cursor: pointer; }
 .top-actions a.member-vip:hover { filter: brightness(1.2); }
@@ -188,7 +192,7 @@ html body header.top #walletBtn .wallet-deposit-link {
 @media (min-width:900px) {
   .top-actions .member-drop { position: relative; }
   #memberMenuButton .member-account-label { padding-bottom: 16px; }
-  .top-actions .member-vip-desktop { position: absolute; inset-inline-start: 50px; top: calc(50% + 1px); }
+  .top-actions .member-vip-desktop { position: absolute; left: 50px; top: calc(50% + 1px); }
 }
 
 @media (max-width:899px) {
@@ -201,36 +205,149 @@ html body header.top #walletBtn .wallet-deposit-link {
   html body:not(.demo-guest) header.top > .topline > .brand img {
     width: clamp(64px, 20vw, 110px);
   }
-  html body:not(.demo-guest) header.top .top-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "account bell language sound" "account bell balance balance";
-    row-gap: 1px;
-    column-gap: clamp(3px, 1.1vw, 9px);
+  html body header.top .top-actions {
+    display: flex;
+    gap: clamp(4px, 1.4vw, 10px);
   }
-  html body header.top .header-wallet-drop,
-  html body header.top .top-actions .header-wallet-drop #walletBtn,
   html body header.top .top-actions .header-wallet-drop #walletBtn .wallet-readout {
-    display: contents;
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1.2vw, 10px);
   }
   html body.demo-guest header.top .header-wallet-drop {
     display: none;
   }
-  html body header.top #walletBtn .wallet-account-mobile {
-    grid-area: account;
-    min-width: 0;
-  }
-  html body header.top .top-actions > .inbox-drop { grid-area: bell; }
-  html body header.top .top-actions > .header-language-drop { grid-area: language; }
-  html body header.top .top-actions > .header-sound { grid-area: sound; }
   html body header.top #walletBtn .wallet-deposit-link {
-    grid-area: balance;
-    justify-self: start;
     gap: 4px;
     font-size: clamp(11px, 2.8vw, 14px);
   }
   html body header.top #walletBtn .wallet-deposit-medallion {
-    width: 17px;
-    height: 17px;
+    width: 1.35em;
+    height: 1.35em;
+  }
+}
+
+
+html body header.top .top-actions .header-sound {
+  min-width: 44px;
+  min-height: 44px;
+  gap: 3px;
+  padding-inline: 1px;
+}
+.top-actions .header-sound .sound-switch {
+  display: block;
+  box-sizing: border-box;
+  width: 40px;
+  height: 20px;
+  border-color: #c4a874;
+  background: #382d32;
+}
+.top-actions .header-sound .sound-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: #f6e0b4;
+  border-radius: 50%;
+}
+.top-actions .header-sound .sound-switch::after {
+  content: "關";
+  position: absolute;
+  top: 0;
+  right: 4px;
+  color: #fff2dc;
+  font-size: 10px;
+  line-height: 18px;
+}
+.top-actions .header-sound[aria-checked="true"] .sound-switch {
+  background: #e9bd65;
+}
+.top-actions .header-sound[aria-checked="true"] .sound-switch::before {
+  left: 22px;
+  background: #322216;
+}
+.top-actions .header-sound[aria-checked="true"] .sound-switch::after {
+  content: "開";
+  left: 4px;
+  right: auto;
+  color: #322216;
+}
+
+.header-menu-toggle { display: none; }
+.header-tools { display: contents; }
+
+@media (max-width:899px) {
+  header.top > .topline { position: relative; }
+  html body header.top .header-menu-toggle {
+    display: grid;
+    place-items: center;
+    position: relative;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: #332238;
+    color: var(--site-bar-ink,#ffe6ad);
+    cursor: pointer;
+  }
+  .header-menu-toggle svg { width: 24px; height: 24px; }
+  body:not(.demo-guest) .header-menu-toggle[data-unread]::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff364b;
+    box-shadow: 0 0 6px #ff364b;
+  }
+  .header-tools {
+    display: none;
+    position: absolute;
+    z-index: 100;
+    top: 100%;
+    right: 0;
+    box-sizing: border-box;
+    width: min(240px, 90vw);
+    max-height: min(70vh, 440px);
+    overflow: auto;
+    padding: 9px 12px;
+    border: 1px solid var(--site-edge,#b8896d);
+    border-radius: 12px;
+    background: var(--site-surface,#2a172b);
+    box-shadow: 0 10px 26px #0008;
+  }
+  .header-menu-toggle[aria-expanded="true"] + .header-tools {
+    display: grid;
+    gap: 7px;
+  }
+  html body header.top .header-tools #inboxBell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 3px 0;
+    color: var(--site-bar-ink,#ffe6ad);
+  }
+  .header-tools #inboxBell .unread { visibility: hidden; }
+  .header-tools #inboxBell::after { content: "消息中心"; }
+  .header-tools #languageBtn { min-height: 44px; }
+  .header-tools #languageMenu {
+    position: static;
+    margin-top: 5px;
+    min-width: 0;
+    box-shadow: none;
+  }
+  html body header.top .header-tools .header-sound {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: start;
   }
 }

@@ -425,3 +425,32 @@
 
 .membership-vip .levels { margin-bottom:0; padding:0; list-style:none; }
 .membership-vip .levels [aria-current="step"] { color:#ffdb8a; font-weight:800; }
+
+.withdraw-success {
+  box-sizing: border-box;
+  width: min(400px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--site-edge,#b98f62);
+  border-radius: 14px;
+  background: var(--site-surface,#28182e);
+  color: var(--site-ink,#fff0df);
+}
+.withdraw-success::backdrop { background: #100815aa; }
+.withdraw-success header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.withdraw-success h2 { margin: 0; color: var(--site-heading,#ffdf9a); font-size: 20px; }
+.withdraw-success p { margin: 12px 0 18px; }
+.withdraw-success-x {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+.withdraw-success footer { display: flex; justify-content: flex-end; }
+.withdraw-success footer button { min-height: 44px; cursor: pointer; }

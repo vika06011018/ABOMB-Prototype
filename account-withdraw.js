@@ -17,20 +17,22 @@
   const minAmount = 1000;
   const maxAmount = 100000;
   const amountStep = 100;
-  const memberTier = vipProgram.levels[0];
+  const memberTier = view.dataset.vipTier;
+  const tierColumn = vipProgram.levels.indexOf(memberTier) + 1;
   const benefits = vipProgram.groups.find(group => group.title === '提領權益').rows;
-  const freeByTier = benefits.find(row => row[0] === '每日免費提領次數');
-  const freeLimit = Number.parseInt(freeByTier[vipProgram.levels.indexOf(memberTier) + 1],10) || 0;
-  // Prototype policy until the platform supplies its separate daily total limit.
-  const totalLimit = Math.max(1,freeLimit);
+  const tierLimit = label => Number.parseInt(benefits.find(row => row[0] === label)?.[tierColumn], 10) || 0;
+  const freeLimit = tierLimit('每日免費提領次數');
+  const totalLimit = tierLimit('每日提領次數');
   const quotaKey = 'bomb-demo-withdraw-quota-demo001';
   const calendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei', dateStyle:'short'});
   const format = new Intl.NumberFormat('zh-TW');
   get('turnover-remaining').textContent = format.format(remainingTurnover);
   get('turnover-status').textContent = remainingTurnover > 0
     ? '流水未達標，還差 ' + format.format(remainingTurnover) + ' 點'
-    : '原型示範帳號已達流水門檻。';
+    : '';
+  get('turnover-status').hidden = remainingTurnover === 0;
   get('turnover-status').classList.toggle('withdraw-error', remainingTurnover > 0);
+  const success = get('success');
   let savedState = {};
 
   function readState() {
@@ -165,7 +167,7 @@
     });
     form.reset();
     refreshAmount();
-    get('status').textContent = '提領已送出，請到交易紀錄查看。';
+    success.showModal();
   });
 
   setMethod('bank');

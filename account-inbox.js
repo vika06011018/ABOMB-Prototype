@@ -1,9 +1,14 @@
 (() => {
   const bell = document.querySelector('#inboxBell');
+  if (!bell) return;
+  const menuButton = document.querySelector('.header-menu-toggle');
   const storageKey = 'bomb-inbox-read-v1';
   const messageItems = [...document.querySelectorAll('#messagesView [data-notice]')];
   const announcements = [...document.querySelectorAll('#announcementsView [data-notice]')];
-  const inbox = {announcements: announcements, messages: messageItems};
+  // Other public pages share the badge but do not render the announcement list.
+  const announcementIds = announcements.length
+    ? announcements.map(item => item.dataset.notice)
+    : ['site-1', 'game-1', 'bank-1', 'site-2', 'game-2', 'bank-2'];
   let unreadOnly = false;
 
   function readStored() {
@@ -17,7 +22,10 @@
   let read = readStored();
 
   function updateDots() {
-    const unread = Object.fromEntries(Object.entries(inbox).map(([type, items]) => [type, items.some(item => !read.has(item.dataset.notice))]));
+    const unread = {
+      announcements: announcementIds.some(id => !read.has(id)),
+      messages: messageItems.some(item => !read.has(item.dataset.notice))
+    };
     for (const link of document.querySelectorAll('[data-unread-link]')) {
       const show = unread[link.dataset.unreadLink];
       link.querySelector('.inbox-dot').hidden = !show;
@@ -28,6 +36,7 @@
     }
     updateMessageFilter();
     bell.querySelector('.unread').hidden = !unread.announcements;
+    menuButton?.toggleAttribute('data-unread', unread.announcements);
   }
 
   window.addEventListener('storage', event => {
@@ -56,7 +65,8 @@
     for (const item of messageItems) {
       item.hidden = unreadOnly && read.has(item.dataset.notice) && !item.open;
     }
-    document.querySelector('#message-empty').hidden = messageItems.some(item => !item.hidden);
+    const messageEmpty = document.querySelector('#message-empty');
+    if (messageEmpty) messageEmpty.hidden = messageItems.some(item => !item.hidden);
   }
 
   const messageFilters = document.querySelectorAll('[data-message-filter]');
