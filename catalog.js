@@ -20,7 +20,7 @@ const providerImagePaths = {
   "鑫寶": "assets/provider-marks/provider-19.png",
   "高登": "assets/provider-marks/provider-20.png"
 };
-const catalog = document.documentElement.classList.contains("catalog-route") && document.querySelector('.catalog');
+const catalog = document.querySelector('.catalog');
 const categoryGroups = [
   ['視訊', ['BOMB 真人百家','BOMB 柏青 SLOT','MT 真人','DG 真人','T9 真人','WM 真人','WINNER 真人','OG 真人','SA 真人']],
   ['電子', ['RSG 電子','QT 電子','BNG 電子','ZG 電子','TAG 電子','ATG 電子']],
@@ -190,6 +190,10 @@ if (catalog) {
     const button = event.target.closest('button');
     const card = event.target.closest('.catalog-card');
     if (!card) return;
+    if (document.getElementById('home-hot') && document.documentElement.classList.contains('demo-guest') && !button?.hasAttribute('data-heart')) {
+      demoMember.openAuth('login');
+      return;
+    }
     const entry = card.dataset.entry;
     if (button?.hasAttribute('data-heart')) {
       const alias = aliases[entry];

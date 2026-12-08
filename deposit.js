@@ -115,7 +115,7 @@ const accountViews = {
 const accountMenu = document.querySelector('.deposit-mobile-menu');
 const accountLinks = document.querySelectorAll('.deposit-layout nav [data-deposit-view]');
 const dock = document.querySelector('.mobile-bottom');
-const depositTab = dock.querySelector('[data-action="deposit"]');
+const homeTab = dock.querySelector('[data-action="home"]');
 const memberTab = dock.querySelector('[data-action="personal"]');
 
 function updateAccountView(focusHeading) {
@@ -141,9 +141,9 @@ function updateAccountView(focusHeading) {
   }
   document.querySelector('#personalView').classList.toggle('profile-is-open', key === 'personal' && Boolean(profileTab));
   memberTab.classList.toggle('active', personal);
-  depositTab.removeAttribute('aria-current');
+  homeTab.removeAttribute('aria-current');
   memberTab.removeAttribute('aria-current');
-  (personal ? memberTab : depositTab).setAttribute('aria-current', 'page');
+  if (personal) memberTab.setAttribute('aria-current', 'page');
   if (focusHeading) {
     view.querySelector('h1').focus({preventScroll:true});
     window.scrollTo(0, 0);

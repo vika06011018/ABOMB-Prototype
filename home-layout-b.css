@@ -1,0 +1,80 @@
+.top-actions .guest-auth,.home-guest-shortcuts { display:none; }
+html.demo-guest .top-actions .guest-auth { display:flex; gap:6px; align-items:center; }
+.guest-auth button {
+  min-height:36px; padding:4px 12px; white-space:nowrap; border:0; border-radius:9px;
+  background:linear-gradient(#543b4e,#2a1a2f); color:#fff0d3; font-weight:750; cursor:pointer;
+  box-shadow:0 2px 0 #100810;
+}
+.guest-auth button + button { background:linear-gradient(#ffe0a1,#c68d4f); color:#281825; }
+html.demo-guest .top-actions > .inbox-drop { display:block!important; }
+.home-provider-logos {
+  display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:12px; margin:18px 0 24px;
+}
+.home-provider-logo {
+  position:relative; display:grid; justify-items:center; align-content:center; gap:5px; min-height:74px;
+  border-radius:23px 8px 23px 8px;
+  background:radial-gradient(ellipse at 30% 6%,#684d36bb,transparent 66%),linear-gradient(145deg,#33232e,#19121c);
+  box-shadow:inset 0 1px #d9ad76bb,inset 1px 0 #a67b4c78,inset -1px 0 #80573a60,0 3px 0 #100a13,0 6px 11px #0006;
+  color:#f4dba7; padding:5px 2px; text-align:center;
+}
+.home-provider-logo img { display:block; width:43px; height:29px; object-fit:contain; }
+.home-provider-logo span { font-size:11px; white-space:nowrap; }
+.support-page-b { padding-block:24px 40px; min-height:50vh; }
+.support-page-b h1,.support-channels-b h2 { color:var(--site-heading,#ffdb89); }
+.support-channels-b { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; max-width:700px; }
+.support-channels-b section {
+  text-align:center; background:var(--site-surface,#28172e); border:1px solid var(--site-edge,#a77d55);
+  padding:12px 6px; border-radius:14px;
+}
+.support-channels-b img { width:min(100%,224px); height:auto; background:white; border-radius:8px; }
+.support-channels-b h2 { font-size:clamp(15px,3.5vw,21px); }
+.support-channels-b p { font-size:12px; }
+@media(max-width:899px) {
+  html body header.top .header-language-drop, html body header.top .header-sound { display:none!important; }
+  html body header.top #walletBtn .wallet-avatar, html body header.top #walletBtn .member-account-label > span { display:none; }
+  html body header.top .top-actions .header-wallet-drop #walletBtn .wallet-readout {
+    display:flex; flex-direction:column-reverse; align-items:flex-end; gap:1px;
+  }
+  html body header.top #walletBtn .wallet-deposit-medallion { width:23px; height:23px; }
+  html body header.top .top-actions { gap:6px; }
+  .mobile-support-link svg { width:23px; height:23px; }
+  html.demo-guest body[data-home-layout="b"] .top-actions .guest-auth { display:none; }
+  .home-guest-shortcuts {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:6px;
+    margin:8px 0 12px; padding:8px 9px; border-radius:14px;
+    background:linear-gradient(145deg,#352331,#211524); box-shadow:inset 0 1px #ac8256;
+  }
+  .home-guest-shortcuts .guest-auth { display:none; }
+  html.demo-guest .home-guest-shortcuts { grid-template-columns:minmax(0,1fr) 74px; }
+  html.demo-guest .home-guest-shortcuts .guest-auth { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  html.demo-guest .home-guest-shortcuts > [data-action="deposit"],
+  html.demo-guest .home-guest-shortcuts > [data-action="withdraw"] { display:none; }
+  .home-guest-shortcuts > button {
+    width:100%; min-height:44px; display:grid; justify-items:center; place-content:center; gap:3px;
+    font-size:11px; color:#ffdda2; background:none; border:0; cursor:pointer;
+  }
+  .home-guest-shortcuts > button svg { width:22px; height:22px; }
+  .home-provider-logos { grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
+  .home-provider-logo { min-height:53px; border-radius:16px 5px 16px 5px; gap:3px; }
+  .home-provider-logo img { width:31px; height:23px; }
+  .home-provider-logo span { font-size:clamp(7px,2.3vw,10px); }
+  .member-summary-b { border-radius:12px; background:#2b1931; padding:10px; margin-bottom:10px; }
+  .member-name-b { display:flex; align-items:center; gap:5px; }
+  .member-name-b a { display:grid; place-items:center; width:36px; height:36px; color:#ffd58e; }
+  .member-name-b svg { width:17px; height:17px; }
+  .member-wallet-b { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .deposit-layout .member-wallet-b a {
+    display:flex; align-items:center; justify-content:center; gap:5px; min-height:40px; padding:4px;
+    color:#ffe3a8; text-decoration:none; border-radius:8px; background:linear-gradient(#63413d,#38243a);
+  }
+  .member-wallet-b svg { width:19px; height:19px; }
+  .member-logout-b { text-align:center; margin:18px 0 6px; }
+  .member-logout-b button { padding:6px 17px; border:0; border-radius:8px; color:#fff0d8; background:#462e44; min-height:32px; }
+  .support-page-b { padding-top:14px; }
+  .support-channels-b { gap:8px; }
+}
+
+#recent[hidden], #favorites[hidden] { display:none!important; }
+html.demo-guest .top-actions .member-drop,
+html.demo-guest .top-actions .header-wallet-drop,
+html.demo-guest .top-actions .header-sound { display:none!important; }

@@ -172,9 +172,9 @@
     });
   }
 
-  window.openDemoAuth = () => {
+  window.openDemoAuth = (mode) => {
     if (dialog.open) return;
-    const initial = referral && referral.type !== 'official' ? 'register' : 'login';
+    const initial = mode ?? (referral && referral.type !== 'official' ? 'register' : 'login');
     select(initial, false);
     dialog.showModal();
     dialog.querySelector('#auth-' + initial + ' input').focus();

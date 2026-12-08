@@ -8,7 +8,9 @@
   const destination = get('destination');
   const methods = view.querySelectorAll('[data-withdraw-method]');
   // Prototype data. The production service must supply and enforce these values.
-  const shortfallPreview = new URLSearchParams(location.search).get('withdrawal-demo') === 'shortfall';
+  const demoMode = new URLSearchParams(location.search).get('withdrawal-demo');
+  const shortfallPreview = demoMode === 'shortfall';
+  const freshPreview = demoMode === 'fresh';
   const requiredTurnover = Number(view.dataset.turnoverRequired);
   const completedTurnover = Number(shortfallPreview ? view.dataset.turnoverDemoShortfall : view.dataset.turnoverCompleted);
   const remainingTurnover = Math.max(0, requiredTurnover - completedTurnover);
@@ -36,6 +38,7 @@
   let savedState = {};
 
   function readState() {
+    if (freshPreview) return savedState;
     try {
       const stored = JSON.parse(localStorage.getItem(quotaKey));
       if (stored && typeof stored === 'object') return stored;
@@ -45,7 +48,9 @@
 
   function writeState(state) {
     savedState = state;
-    try { localStorage.setItem(quotaKey, JSON.stringify(state)); } catch {}
+    if (!freshPreview) {
+      try { localStorage.setItem(quotaKey, JSON.stringify(state)); } catch {}
+    }
     window.dispatchEvent(new Event('demo-withdrawals-change'));
   }
 
@@ -143,7 +148,7 @@
   form.addEventListener('reset', () => requestAnimationFrame(refreshAmount));
   window.addEventListener('pageshow', refreshAmount);
   window.addEventListener('storage', event => {
-    if (event.key === quotaKey || event.key === null) {
+    if (!freshPreview && (event.key === quotaKey || event.key === null)) {
       refreshAmount();
       window.dispatchEvent(new Event('demo-withdrawals-change'));
     }
