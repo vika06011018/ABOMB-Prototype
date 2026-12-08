@@ -87,9 +87,11 @@ const recentProviders = [
 ];
 
 function openRecentProvider(provider) {
-  demoMember.navigate(matchMedia('(min-width: 900px)').matches
-    ? `desktop-games.html#games-${provider.desktop}`
-    : `all-games.html#catalog-${provider.mobile}`);
+  const desktop = matchMedia('(min-width: 900px)').matches;
+  const page = desktop ? 'desktop-games.html' : 'all-games.html';
+  const category = desktop ? `games-${provider.desktop}` : `catalog-${provider.mobile}`;
+  const destination = `${page}?recent-provider=${provider.id}#${category}`;
+  roomTransfer.open(provider.title, false, null, () => demoMember.navigate(destination));
 }
 
 function createCard(game, isFavorite, provider) {
@@ -131,7 +133,7 @@ function createCard(game, isFavorite, provider) {
     desktopLabel.textContent = translate('立即遊戲');
     const mobileLabel = document.createElement('span');
     mobileLabel.className = 'home-play-mobile';
-    mobileLabel.textContent = '前往館別';
+    mobileLabel.textContent = translate('立即遊戲');
     play.append(desktopLabel, mobileLabel);
   } else {
     play.textContent = translate('立即遊戲');
@@ -332,6 +334,42 @@ const actions = {
   privacy: placeholder('隱私政策', '正式隱私政策等待提供。')
 };
 
+// On arrival from a recent game, reveal the matching provider within its catalog.
+const recentDestination = recentProviders.find(provider =>
+  provider.id === new URLSearchParams(location.search).get('recent-provider'));
+if (recentDestination) {
+  window.addEventListener('load', () => {
+    const entry = [...document.querySelectorAll('#desktop-games [data-title], .catalog-card[data-entry]')]
+      .find(item => (item.dataset.title ?? item.dataset.entry) === recentDestination.title);
+    const card = entry?.closest('article');
+    if (!card) return;
+    requestAnimationFrame(() => {
+      card.scrollIntoView({block:'center', behavior:'instant'});
+      const action = card.querySelector('[data-title], footer button');
+      action?.focus({preventScroll:true});
+    });
+  }, {once:true});
+}
+
+const toolsButton = $('.header-menu-toggle');
+const toolsPanel = $('#header-tools');
+function setHeaderTools(open) {
+  toolsButton.setAttribute('aria-expanded', String(open));
+  toolsButton.setAttribute('aria-label', open ? '關閉工具選單' : '開啟工具選單');
+  if (!open) openMenu(null);
+}
+toolsButton?.addEventListener('click', () =>
+  setHeaderTools(toolsButton.getAttribute('aria-expanded') !== 'true'));
+if (toolsButton && toolsPanel) {
+  const mobile = matchMedia('(max-width: 899px)');
+  mobile.addEventListener('change', () => setHeaderTools(false));
+  document.addEventListener('click', event => {
+    if (toolsButton.getAttribute('aria-expanded') !== 'true') return;
+    const outside = !toolsButton.contains(event.target) && !toolsPanel.contains(event.target);
+    if (outside || event.target.closest('#inboxBell')) setHeaderTools(false);
+  });
+}
+
 const menus = [
   ['#memberMenuButton', '#memberMenu'],
   ['#languageBtn', '#languageMenu']
@@ -351,9 +389,13 @@ for (const [button, menu] of menus) {
 
 document.addEventListener('keydown', event => {
   const activeMenu = menus.find(([, menu]) => menu.classList.contains('open'));
-  if (event.key === 'Escape' && activeMenu) {
+  if (event.key !== 'Escape') return;
+  if (activeMenu) {
     openMenu(null);
     activeMenu[0].focus();
+  } else if (toolsButton?.getAttribute('aria-expanded') === 'true') {
+    setHeaderTools(false);
+    toolsButton.focus();
   }
 });
 
