@@ -33,8 +33,7 @@ function savePreference(key, value) {
 }
 
 const favoritesKey = 'bomb-demo-favorites-featured-six';
-const homeGameIds = ['thor','seth','mahjong','sports','baccarat','pachinko'];
-let favorites = [...new Set(readPreference(favoritesKey, homeGameIds, Array.isArray))]
+let favorites = [...new Set(readPreference(favoritesKey, [], Array.isArray))]
   .filter((id) => games.some((game) => game.id === id));
 
 const labels = [
@@ -81,18 +80,10 @@ function homeProvider(game) {
 }
 
 const recentProviders = [
-  {id:'thor', title:'RSG 電子', art:'assets/desktop-lobby/1-0.webp', desktop:'slots', mobile:1},
-  {id:'seth', title:'ATG 電子', art:'assets/lobby-banners/atg-warrior.webp', desktop:'slots', mobile:1},
-  {id:'mahjong', title:'高登棋牌', art:'assets/desktop-lobby/3-1.webp', desktop:'table', mobile:3}
+  {id:'thor', title:'RSG 電子', art:'assets/desktop-lobby/1-0.webp'},
+  {id:'seth', title:'ATG 電子', art:'assets/lobby-banners/atg-warrior.webp'},
+  {id:'mahjong', title:'高登棋牌', art:'assets/desktop-lobby/3-1.webp'}
 ];
-
-function openRecentProvider(provider) {
-  const desktop = matchMedia('(min-width: 900px)').matches;
-  const page = desktop ? 'desktop-games.html' : 'all-games.html';
-  const category = desktop ? `games-${provider.desktop}` : `catalog-${provider.mobile}`;
-  const destination = `${page}?recent-provider=${provider.id}#${category}`;
-  roomTransfer.open(provider.title, false, null, () => demoMember.navigate(destination));
-}
 
 function createCard(game, isFavorite, provider) {
   const title = provider?.title ?? game.name;
@@ -109,7 +100,7 @@ function createCard(game, isFavorite, provider) {
     card.dataset.cover = game.id;
     card.style.setProperty('--cover', `url("${art}")`);
   }
-  card.addEventListener('click', () => provider ? openRecentProvider(provider) : openGame(game));
+  card.addEventListener('click', () => openGame(game, provider?.title));
   const wrap = document.createElement('div');
   wrap.className = 'home-card-wrap';
   const heart = document.createElement('button');
@@ -146,17 +137,32 @@ function renderFavorites() {
   const grid = $('#favoriteGrid');
   if (!grid) return;
   grid.replaceChildren(...favorites.slice(0,6).map((id) => createCard(games.find((game) => game.id === id), true)));
-  if (!favorites.length) {
-    const text = document.createElement('p');
-    text.textContent = '可從「玩過」加入收藏。';
-    grid.append(text);
-  }
+  $('#favorites').hidden = demoMember.isGuest() || !favorites.length;
 }
 
+const recentKey = 'bomb-demo-play-history';
+let played = readPreference(recentKey, [], Array.isArray)
+  .filter(id => games.some(game => game.id === id));
 function renderRecent() {
-  const cards = recentProviders.map(provider => createCard(games.find(game => game.id === provider.id), false, provider));
-  $('#recentGrid')?.replaceChildren(...cards);
+  const grid = $('#recentGrid');
+  if (!grid) return;
+  const cards = played.slice(0, matchMedia('(min-width: 900px)').matches ? 6 : 9)
+    .map(id => createCard(games.find(game => game.id === id), false, recentProviders.find(provider => provider.id === id)));
+  grid.replaceChildren(...cards);
+  $('#recent').hidden = demoMember.isGuest() || !cards.length;
 }
+
+window.addEventListener('bomb-game-entry', event => {
+  const name = event.detail;
+  const id = recentProviders.find(provider => provider.title === name)?.id
+    ?? ({'BOMB 真人百家':'baccarat','BOMB 柏青 SLOT':'pachinko'}[name])
+    ?? games.find(game => game.name === name)?.id;
+  if (!id || demoMember.isGuest()) return;
+  played = [id, ...played.filter(item => item !== id)];
+  savePreference(recentKey, played);
+  renderRecent();
+});
+
 function setLanguage(language) {
   locale = language;
   document.documentElement.lang = languages[locale][0];
@@ -202,9 +208,9 @@ function showModal(title, message, items = [], secondaryAction) {
   closeButton.focus();
 }
 
-function openGame(game) {
+function openGame(game, providerRoom) {
   const isFavorite = favorites.includes(game.id);
-  const room = {baccarat:'BOMB 真人百家', pachinko:'BOMB 柏青 SLOT', seth:'ATG 電子'}[game.id] ?? game.name;
+  const room = providerRoom ?? {baccarat:'BOMB 真人百家', pachinko:'BOMB 柏青 SLOT', seth:'ATG 電子'}[game.id] ?? game.name;
   roomTransfer.open(room, false, {
     label: isFavorite ? '取消最愛' : '加入最愛',
     run: () => {
@@ -212,7 +218,7 @@ function openGame(game) {
       savePreference(favoritesKey, favorites);
       renderRecent();
       renderFavorites();
-      openGame(game);
+      openGame(game, providerRoom);
     }
   });
 }
@@ -237,10 +243,7 @@ function openHomeGameList(title, ids, isRecent = false) {
         <strong>${name}</strong>
         <button type="button" aria-label="立即遊戲 ${name}">立即遊戲 ›</button>
       </div>`;
-    card.querySelector('button').addEventListener('click', () => {
-      if (provider) openRecentProvider(provider);
-      else openGame(game);
-    });
+    card.querySelector('button').addEventListener('click', () => openGame(game, provider?.title));
     grid.append(card);
   }
   $('#modalContent').replaceChildren(grid);
@@ -266,8 +269,8 @@ if (isCatalogPage) {
   document.querySelector('.catalog').hidden = false;
   document.querySelector('.mobile-bottom [data-action="home"]').classList.remove('active');
   const catalogTab = document.querySelector('.mobile-bottom [data-action="all"]');
-  catalogTab.classList.add('active');
-  catalogTab.setAttribute('aria-current', 'page');
+  catalogTab?.classList.add('active');
+  catalogTab?.setAttribute('aria-current', 'page');
 }
 
 const isDepositPage = document.body.classList.contains('deposit-page');
@@ -276,7 +279,7 @@ function openAccountView(hash = '#deposit-title') {
   if (isDepositPage) {
     location.hash = hash;
   } else {
-    location.assign(hash === '#deposit-title' ? 'deposit.html' : 'deposit.html' + hash);
+    demoMember.navigate(hash === '#deposit-title' ? 'deposit.html' : 'deposit.html' + hash);
   }
 }
 
@@ -304,10 +307,11 @@ function openAnnouncementMenu() {
 }
 
 const actions = {
-  home: () => (isDepositPage || isCatalogPage || document.body.classList.contains('promotions-page') || document.querySelector('#desktop-games')) ? demoMember.navigate('index.html') : window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}),
+  home: () => (isDepositPage || isCatalogPage || document.body.classList.contains('promotions-page') || document.body.dataset.supportPage || document.querySelector('#desktop-games')) ? demoMember.navigate('index.html') : window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}),
   all: () => { if (!isCatalogPage) demoMember.navigate('all-games.html'); },
-  recent: () => openHomeGameList('玩過', recentProviders.map(provider => provider.id), true),
+  recent: () => openHomeGameList('玩過', played, true),
   favorites: () => openHomeGameList('收藏', favorites),
+  'referral-direct': () => demoMember.openReferral(),
   referral: () => showModal('推薦好友', '依序取得推薦資訊、分享給好友並確認活動條件。', [
     ['1　取得推薦資訊', () => { modal.close(); demoMember.openReferral(); }],
     ['2　分享給好友', () => { modal.close(); demoMember.openReferral(); }],
@@ -318,6 +322,21 @@ const actions = {
   transfer: () => openAccountView('#transfer'),
   personal: () => openAccountView('#personal-center'),
   logout: () => demoMember.logout(),
+  login: () => demoMember.openAuth('login'),
+  register: () => demoMember.openAuth('register'),
+  support: () => { if (!document.body.dataset.supportPage) demoMember.navigate('support.html'); },
+  'member-language': () => {
+    showModal('語言', '');
+    const choices = document.createElement('div');
+    choices.className = 'modal-content-list';
+    for (const option of $('#languageMenu').querySelectorAll('[data-lang]')) {
+      const choice = option.cloneNode(true);
+      delete choice.dataset.lang;
+      choice.addEventListener('click', () => { setLanguage(option.dataset.lang); modal.close(); });
+      choices.append(choice);
+    }
+    $('#modalContent').replaceChildren(choices);
+  },
   promo: () => { if (!document.body.classList.contains('promotions-page')) demoMember.navigate('promotions.html'); },
   notifications: () => openAccountView('#announcements'),
   announcements: openAnnouncementMenu,
@@ -333,23 +352,6 @@ const actions = {
   terms: placeholder('使用條款', '正式使用條款等待提供。'),
   privacy: placeholder('隱私政策', '正式隱私政策等待提供。')
 };
-
-// On arrival from a recent game, reveal the matching provider within its catalog.
-const recentDestination = recentProviders.find(provider =>
-  provider.id === new URLSearchParams(location.search).get('recent-provider'));
-if (recentDestination) {
-  window.addEventListener('load', () => {
-    const entry = [...document.querySelectorAll('#desktop-games [data-title], .catalog-card[data-entry]')]
-      .find(item => (item.dataset.title ?? item.dataset.entry) === recentDestination.title);
-    const card = entry?.closest('article');
-    if (!card) return;
-    requestAnimationFrame(() => {
-      card.scrollIntoView({block:'center', behavior:'instant'});
-      const action = card.querySelector('[data-title], footer button');
-      action?.focus({preventScroll:true});
-    });
-  }, {once:true});
-}
 
 const toolsButton = $('.header-menu-toggle');
 const toolsPanel = $('#header-tools');

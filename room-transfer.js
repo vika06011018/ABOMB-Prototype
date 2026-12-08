@@ -38,7 +38,7 @@ const roomTransfer = (() => {
   const field = selector => dialog.querySelector(selector);
   const input = field('input');
   const status = field('[data-status]');
-  let room, isReturn, favorite, enter;
+  let room, isReturn, favorite;
 
   function update() {
     const state = read();
@@ -47,8 +47,7 @@ const roomTransfer = (() => {
     field('[data-destination]').textContent = format.format(isReturn ? state.wallet : balance);
   }
 
-  function open(name, returning = false, favoriteAction, entryAction) {
-    enter = entryAction;
+  function open(name, returning = false, favoriteAction) {
     room = name;
     isReturn = returning;
     favorite = favoriteAction;
@@ -74,8 +73,8 @@ const roomTransfer = (() => {
   input.addEventListener('input', () => { status.textContent = ''; });
   function showEntryPreview(message = '') {
     dialog.close();
-    if (enter) enter();
-    else showModal(room, message + '遊戲入口預覽，正式遊戲房網址待提供。');
+    window.dispatchEvent(new CustomEvent('bomb-game-entry', {detail:room}));
+    showModal(room, message + '遊戲入口預覽，正式遊戲房網址待提供。');
   }
 
   field('[data-enter]').addEventListener('click', () => {
