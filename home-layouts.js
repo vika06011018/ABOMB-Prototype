@@ -4,6 +4,16 @@
   const controls = [...document.querySelectorAll('.home-layout-switch button')];
   const upperCards = ['featured', 'recent', 'favorites', 'app'].map(id => document.getElementById(id));
   const rail = hot.querySelector('.home-hot-tabs');
+  const header = document.querySelector('header.top');
+  function updateStickyOffset() {
+    const height = header.getBoundingClientRect().height;
+    hot.style.setProperty('--home-hot-sticky-top', Math.ceil(height) + 'px');
+  }
+  if (header) {
+    updateStickyOffset();
+    const headerObserver = new ResizeObserver(updateStickyOffset);
+    headerObserver.observe(header);
+  }
   const art = hot.querySelector('.home-hot-art');
   const title = hot.querySelector('h2');
   const summary = hot.querySelector('p');
