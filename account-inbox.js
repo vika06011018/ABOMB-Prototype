@@ -9,6 +9,11 @@
   const announcementIds = announcements.length
     ? announcements.map(item => item.dataset.notice)
     : ['site-1', 'game-1', 'bank-1', 'site-2', 'game-2', 'bank-2'];
+  const messageIds = messageItems.length
+    ? messageItems.map(item => item.dataset.notice)
+    : ['personal-1', 'personal-2', 'personal-3'];
+  const homeBell = document.querySelector('.home-guest-shortcuts [data-action="notifications"]');
+  const homeDot = homeBell?.querySelector('.home-inbox-dot');
   let unreadOnly = false;
 
   function readStored() {
@@ -24,7 +29,7 @@
   function updateDots() {
     const unread = {
       announcements: announcementIds.some(id => !read.has(id)),
-      messages: messageItems.some(item => !read.has(item.dataset.notice))
+      messages: messageIds.some(id => !read.has(id))
     };
     for (const link of document.querySelectorAll('[data-unread-link]')) {
       const show = unread[link.dataset.unreadLink];
@@ -36,6 +41,11 @@
     }
     updateMessageFilter();
     bell.querySelector('.unread').hidden = !unread.announcements;
+    if (homeDot) {
+      const hasUnread = unread.announcements || unread.messages;
+      homeDot.hidden = !hasUnread;
+      homeBell.setAttribute('aria-label', hasUnread ? '消息公告，有未讀訊息' : '消息公告');
+    }
     menuButton?.toggleAttribute('data-unread', unread.announcements);
   }
 

@@ -378,3 +378,31 @@ html body[data-home-layout="b"] .home-hot-tabs button[aria-pressed="true"] {
     stroke:var(--site-edge);
   }
 }
+
+@media (max-width:899px) {
+  .home-guest-shortcuts .home-inbox-icon {
+    position:relative;
+    line-height:0;
+  }
+
+  html:not(.demo-guest) body[data-home-layout="b"] .home-guest-shortcuts .home-quick-bell {
+    padding:0;
+    filter:drop-shadow(0 2px 2px #2b0c18) drop-shadow(0 0 3px #e7aa6570);
+  }
+
+  .home-inbox-dot:not([hidden]) {
+    position:absolute;
+    top:2px;
+    right:1px;
+    width:9px;
+    height:9px;
+    border:1px solid #ffd2cd;
+    border-radius:50%;
+    background:#ff344d;
+    box-shadow:0 0 5px #fa304f80;
+  }
+
+  body:has(#personalView:not([hidden])) header.top .inbox-drop {
+    display:none !important;
+  }
+}
