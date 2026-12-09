@@ -275,3 +275,106 @@ html body[data-home-layout="b"] .home-hot-tabs button[aria-pressed="true"] {
     color:var(--site-accent,#eac98a);
   }
 }
+
+@media (max-width:899px) {
+  html:not(.demo-guest) body[data-home-layout="b"] .home-guest-shortcuts,
+  html body .deposit-layout .deposit-mobile-menu.account-tiles {
+    gap:6px;
+    padding:6px;
+    border:1px solid var(--site-edge,#77523f);
+    background:linear-gradient(160deg,var(--site-surface,#342033),var(--site-field,#211524));
+    box-shadow:inset 0 1px 0 #fff1d61a,0 3px 9px #0004;
+  }
+
+  html:not(.demo-guest) body[data-home-layout="b"] .home-guest-shortcuts > button,
+  html body .deposit-layout .deposit-mobile-menu.account-tiles > a {
+    --mobile-tile-edge:color-mix(in srgb,var(--site-edge,#8d6050),var(--site-accent,#f2c681) 20%);
+    display:grid;
+    justify-items:center;
+    align-content:center;
+    min-height:70px;
+    min-width:0;
+    padding:5px 1px;
+    gap:4px;
+    border:1px solid var(--mobile-tile-edge) !important;
+    border-radius:11px;
+    background:linear-gradient(155deg,color-mix(in srgb,var(--site-surface,#392235),white 9%),var(--site-field,#251827)) !important;
+    color:var(--site-ink,#fff1db) !important;
+    box-shadow:inset 0 1px 0 #fff2d927,0 2px 4px #0004 !important;
+    font-size:clamp(10px,2.7vw,13px);
+    line-height:1.2;
+    text-align:center;
+  }
+
+  html body .deposit-layout .deposit-mobile-menu.account-tiles > a[aria-current="page"] {
+    border-color:var(--site-accent,#f2c681) !important;
+    background:linear-gradient(155deg,color-mix(in srgb,var(--site-surface,#392235),var(--site-accent,#f2c681) 23%),var(--site-field,#251827)) !important;
+    box-shadow:inset 0 1px 0 #fff1c84f,0 0 8px #d5a75c35 !important;
+    color:var(--site-ink,#fff1db) !important;
+  }
+
+  html:not(.demo-guest) body[data-home-layout="b"] .home-guest-shortcuts > button:is(:active,:focus-visible),
+  html body .deposit-layout .deposit-mobile-menu.account-tiles > a:is(:active,:focus-visible) {
+    outline:2px solid var(--site-accent,#f2c681);
+    outline-offset:-3px;
+  }
+
+  html:not(.demo-guest) body[data-home-layout="b"] .home-guest-shortcuts > button :is(img,svg),
+  html body .deposit-layout .deposit-mobile-menu.account-tiles > a .account-tile-icon {
+    width:33px;
+    height:33px;
+    padding:3px;
+    border:0;
+    border-radius:0;
+    background:none;
+    box-shadow:none;
+    color:var(--site-heading,#ffdb8f);
+    filter:drop-shadow(0 2px 2px #0007);
+    object-fit:contain;
+  }
+
+  html body .deposit-layout .deposit-mobile-menu.account-tiles > a .account-tile-art,
+  html:not(.demo-guest) body[data-home-layout="b"] .home-guest-shortcuts > button img {
+    padding:0;
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface {
+    filter:drop-shadow(0 2px 3px var(--site-edge));
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface #dockGlass stop:first-child {
+    stop-color:color-mix(in srgb,var(--site-surface),white 15%);
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface #dockGlass stop:nth-child(2) {
+    stop-color:var(--site-surface);
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface #dockGlass stop:nth-child(3) {
+    stop-color:var(--site-field);
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface #dockGlass stop:last-child {
+    stop-color:var(--site-bar);
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface #dockEdge stop {
+    stop-color:color-mix(in srgb,var(--site-edge),var(--site-ink) 36%);
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface #dockEdge stop:nth-child(even) {
+    stop-color:var(--site-edge);
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface #dockReflection stop {
+    stop-color:var(--site-ink);
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface #dockReflection stop:not(:last-child) {
+    stop-opacity:.26;
+  }
+
+  html[data-site-theme] body nav.mobile-bottom > .dock-surface > path {
+    stroke:var(--site-edge);
+  }
+}
