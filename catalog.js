@@ -126,8 +126,9 @@ if (catalog) {
   }
   window.addEventListener('scroll', queueCategoryUpdate, {capture:true, passive:true});
   document.addEventListener('scroll', queueCategoryUpdate, {passive:true});
-  const layoutObserver = new ResizeObserver(queueCategoryUpdate);
-  layoutObserver.observe(results);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(queueCategoryUpdate).observe(results);
+  }
   window.addEventListener('resize', updateCurrentCategory);
   search.addEventListener('input', applySearch);
   const roomKey = 'bomb-preview-favorites';
@@ -153,6 +154,7 @@ if (catalog) {
       remove:() => {
         favorites = favorites.filter(id => id !== game.id);
         savePreference(favoritesKey, favorites);
+        renderFavorites();
       }
     }));
     const roomItems = [...results.querySelectorAll('.catalog-card')]
@@ -205,6 +207,17 @@ if (catalog) {
     renderSavedGames();
     savedDialog.showModal();
   });
+  function syncSavedGames() {
+    favorites = readPreference(favoritesKey, favorites, Array.isArray)
+      .filter(id => games.some(game => game.id === id));
+    refreshHearts();
+    renderFavorites();
+    if (savedDialog.open) renderSavedGames();
+  }
+  window.addEventListener('pageshow', syncSavedGames);
+  window.addEventListener('storage', event => {
+    if (event.key === roomKey || event.key === favoritesKey || event.key === null) syncSavedGames();
+  });
   refreshHearts();
   results.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -223,6 +236,7 @@ if (catalog) {
       const next = list.includes(id) ? list.filter(value => value !== id) : [id, ...list];
       if (alias) favorites = next;
       savePreference(key, next);
+      if (alias) renderFavorites();
       refreshHearts();
       return;
     }
