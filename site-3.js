@@ -124,7 +124,7 @@
   actions.addEventListener('click', event => {
     const button = event.target.closest('button[data-action]');
     const action = button?.dataset.action;
-    if (!['help', 'promo', 'referral'].includes(action)) return;
+    if (!['help', 'promo', 'referral-direct'].includes(action)) return;
     event.preventDefault();
     event.stopPropagation();
 
@@ -133,7 +133,7 @@
       return;
     }
     if (toggle && !actions.hidden) toggle.click();
-    if (action === 'referral') demoMember.openReferral();
+    if (action === 'referral-direct') demoMember.openReferral();
     else if (!location.pathname.endsWith('/promotions.html')) demoMember.navigate('promotions.html');
   });
 })();
