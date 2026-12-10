@@ -36,6 +36,36 @@ const favoritesKey = 'bomb-demo-favorites-featured-six';
 let favorites = [...new Set(readPreference(favoritesKey, [], Array.isArray))]
   .filter((id) => games.some((game) => game.id === id));
 
+const roomFavoritesKey = 'bomb-preview-favorites';
+
+function setFavorite(key, id, saved) {
+  const current = readPreference(key, key === favoritesKey ? favorites : [], Array.isArray);
+  const next = saved ? [id, ...current.filter(value => value !== id)] : current.filter(value => value !== id);
+  if (key === favoritesKey) favorites = next;
+  savePreference(key, next);
+  window.dispatchEvent(new Event('bomb-favorites-change'));
+}
+
+function favoriteItems() {
+  const storedRooms = readPreference(roomFavoritesKey, [], Array.isArray);
+  const cards = new Map([...document.querySelectorAll('.catalog-card[data-entry]')]
+    .map(card => [card.dataset.entry, card]));
+  const roomItems = [...new Set(storedRooms)].flatMap(room => {
+    const card = cards.get(room);
+    if (!card) return [];
+    return [{key:roomFavoritesKey, id:room, room, title:room,
+      art:card.querySelector('.catalog-art').getAttribute('src'),
+      mark:{name:card.dataset.provider, logo:card.querySelector('.provider-image').getAttribute('src')}}];
+  });
+  const gameItems = favorites.flatMap(id => {
+    const game = games.find(item => item.id === id);
+    if (!game) return [];
+    return [{key:favoritesKey, id, game, title:game.name, mark:homeProvider(game),
+      art:originalFeaturedArt[id] ?? `assets/home-games/${id}.webp`}];
+  });
+  return [...roomItems, ...gameItems];
+}
+
 const labels = [
   '首頁', '視訊', '電子', '彩票', '棋牌', '捕魚', '體育', '優惠',
   '全部遊戲', '儲值', '優惠活動', '會員中心', '平台獨家', '玩過', '收藏',
@@ -85,37 +115,34 @@ const recentProviders = [
   {id:'mahjong', title:'高登棋牌', art:'assets/desktop-lobby/3-1.webp'}
 ];
 
-function createCard(game, isFavorite, provider) {
-  const title = provider?.title ?? game.name;
+function createCard(game, isFavorite, provider, item) {
+  const title = item?.title ?? provider?.title ?? game.name;
   const card = document.createElement('button');
   card.type = 'button';
   card.className = isFavorite ? 'favorite-card neon' : 'game-card neon';
   const action = isFavorite
     ? `<span class="goldbtn">${translate('快速進入')} ›</span>`
     : '<span class="play-dot" aria-hidden="true">▶</span>';
-  const art = provider?.art ?? originalFeaturedArt[game.id] ?? `assets/home-games/${game.id}.webp`;
-  const homeMark = homeProvider(game);
+  const art = item?.art ?? provider?.art ?? originalFeaturedArt[game.id] ?? `assets/home-games/${game.id}.webp`;
+  const homeMark = item ? item.mark : homeProvider(game);
   card.innerHTML = `<picture><img class="game-art" src="${art}" alt=""></picture><span class="game-info"><strong>${homeMark ? `<img class="home-provider-image" src="${homeMark.logo}" alt="${homeMark.name}">` : ''}<span>${title}</span></strong></span>${action}`;
   if (isFavorite) {
-    card.dataset.cover = game.id;
+    card.dataset.cover = item?.id ?? game.id;
     card.style.setProperty('--cover', `url("${art}")`);
   }
-  card.addEventListener('click', () => openGame(game, provider?.title));
+  card.addEventListener('click', () => item?.room ? roomTransfer.open(item.room) : openGame(game, provider?.title));
   const wrap = document.createElement('div');
   wrap.className = 'home-card-wrap';
   const heart = document.createElement('button');
   heart.type = 'button';
   heart.className = 'home-heart';
-  const saved = favorites.includes(game.id);
+  const key = item?.key ?? favoritesKey;
+  const id = item?.id ?? game.id;
+  const saved = isFavorite || favorites.includes(id);
   heart.setAttribute('aria-pressed', String(saved));
   heart.setAttribute('aria-label', (saved ? '取消收藏 ' : '收藏 ') + title);
   heart.textContent = saved ? '♥' : '♡';
-  heart.addEventListener('click', () => {
-    favorites = saved ? favorites.filter(id => id !== game.id) : [game.id, ...favorites];
-    savePreference(favoritesKey, favorites);
-    renderRecent();
-    renderFavorites();
-  });
+  heart.addEventListener('click', () => setFavorite(key, id, !saved));
   const play = document.createElement('span');
   play.className = 'home-play';
   if (provider) {
@@ -136,8 +163,9 @@ function createCard(game, isFavorite, provider) {
 function renderFavorites() {
   const grid = $('#favoriteGrid');
   if (!grid) return;
-  grid.replaceChildren(...favorites.slice(0,6).map((id) => createCard(games.find((game) => game.id === id), true)));
-  $('#favorites').hidden = demoMember.isGuest() || !favorites.length;
+  const items = favoriteItems();
+  grid.replaceChildren(...items.slice(0, 6).map(item => createCard(item.game, true, null, item)));
+  $('#favorites').hidden = demoMember.isGuest() || !items.length;
 }
 
 const recentKey = 'bomb-demo-play-history';
@@ -151,6 +179,11 @@ function renderRecent() {
   grid.replaceChildren(...cards);
   $('#recent').hidden = demoMember.isGuest() || !cards.length;
 }
+
+window.addEventListener('bomb-favorites-change', () => {
+  renderRecent();
+  renderFavorites();
+});
 
 window.addEventListener('bomb-game-entry', event => {
   const name = event.detail;
@@ -214,27 +247,26 @@ function openGame(game, providerRoom) {
   roomTransfer.open(room, false, {
     label: isFavorite ? '取消最愛' : '加入最愛',
     run: () => {
-      favorites = isFavorite ? favorites.filter((id) => id !== game.id) : [game.id, ...favorites];
-      savePreference(favoritesKey, favorites);
-      renderRecent();
-      renderFavorites();
+      setFavorite(favoritesKey, game.id, !isFavorite);
       openGame(game, providerRoom);
     }
   });
 }
 
 function openHomeGameList(title, ids, isRecent = false) {
-  const items = ids.map(id => games.find(game => game.id === id)).filter(Boolean);
+  const items = isRecent ? ids.flatMap(id => {
+    const game = games.find(item => item.id === id);
+    if (!game) return [];
+    const provider = recentProviders.find(item => item.id === id);
+    return [{game, provider, title:provider?.title ?? game.name, mark:homeProvider(game),
+      art:provider?.art ?? originalFeaturedArt[id] ?? `assets/home-games/${id}.webp`}];
+  }) : favoriteItems();
   showModal(translate(title), isRecent ? '近7天遊戲過' : (items.length ? '' : '目前沒有收藏的遊戲。'));
   if (!items.length) return;
 
   const grid = document.createElement('div');
   grid.className = 'home-modal-cards';
-  for (const game of items) {
-    const provider = isRecent ? recentProviders.find(item => item.id === game.id) : null;
-    const name = provider?.title ?? game.name;
-    const art = provider?.art ?? originalFeaturedArt[game.id] ?? `assets/home-games/${game.id}.webp`;
-    const mark = homeProvider(game);
+  for (const {game, provider, room, title:name, art, mark} of items) {
     const card = document.createElement('article');
     card.className = 'home-modal-card';
     card.innerHTML = `<img class="home-modal-art" src="${art}" alt="">
@@ -243,7 +275,10 @@ function openHomeGameList(title, ids, isRecent = false) {
         <strong>${name}</strong>
         <button type="button" aria-label="立即遊戲 ${name}">立即遊戲 ›</button>
       </div>`;
-    card.querySelector('button').addEventListener('click', () => openGame(game, provider?.title));
+    card.querySelector('button').addEventListener('click', () => {
+      if (room) roomTransfer.open(room);
+      else openGame(game, provider?.title);
+    });
     grid.append(card);
   }
   $('#modalContent').replaceChildren(grid);
@@ -310,7 +345,7 @@ const actions = {
   home: () => (isDepositPage || isCatalogPage || document.body.classList.contains('promotions-page') || document.body.dataset.supportPage || document.querySelector('#desktop-games')) ? demoMember.navigate('index.html') : window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}),
   all: () => { if (!isCatalogPage) demoMember.navigate('all-games.html'); },
   recent: () => openHomeGameList('玩過', played, true),
-  favorites: () => openHomeGameList('收藏', favorites),
+  favorites: () => openHomeGameList('收藏'),
   'referral-direct': () => demoMember.openReferral(),
   referral: () => showModal('推薦好友', '依序取得推薦資訊、分享給好友並確認活動條件。', [
     ['1　取得推薦資訊', () => { modal.close(); demoMember.openReferral(); }],

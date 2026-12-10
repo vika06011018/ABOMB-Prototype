@@ -1,17 +1,38 @@
 const roomTransfer = (() => {
   const key = 'bomb-demo-room-balances';
+  const withdrawalKey = 'bomb-demo-withdraw-quota-demo001';
+  let previewWithdrawals = [];
   const format = new Intl.NumberFormat('zh-TW');
   const cents = points => Math.round(points * 100);
   const validPoints = points => Number.isFinite(points) && Number.isSafeInteger(cents(points)) && Math.abs(points - cents(points) / 100) < 1e-8;
   const initial = { wallet: 1000000, rooms: {} };
   let fallback = initial;
-  const read = () => readPreference(key, fallback, value =>
+  const readStoredWallet = () => readPreference(key, fallback, value =>
     validPoints(value?.wallet) && value.wallet >= 0 && value.rooms &&
     Object.values(value.rooms).every(points => validPoints(points) && points >= 0));
+  // A submitted withdrawal is the debit record, so persisting the request also
+  // reserves its points. The wallet's stored value excludes withdrawal debits.
+  function withdrawnPoints() {
+    const saved = readPreference(withdrawalKey, {}, value => Array.isArray(value?.requests));
+    return [...(saved.requests ?? []), ...previewWithdrawals].reduce((sum, request) => {
+      const value = request?.value;
+      return !request?.sample && validPoints(value) && value > 0 ? sum + cents(value) : sum;
+    }, 0) / 100;
+  }
+
+  function read() {
+    const stored = readStoredWallet();
+    return {...stored, wallet:(cents(stored.wallet) - cents(withdrawnPoints())) / 100};
+  }
+
+  function walletForStorage(state) {
+    return {...state, wallet:(cents(state.wallet) + cents(withdrawnPoints())) / 100};
+  }
+
   const pointsAt = (state, room) => Object.hasOwn(state.rooms, room) ? state.rooms[room] : 0;
   function save(state) {
-    fallback = state;
-    savePreference(key, state);
+    fallback = walletForStorage(state);
+    savePreference(key, fallback);
     window.dispatchEvent(new Event('bomb-room-balances'));
   }
 
@@ -111,7 +132,7 @@ const roomTransfer = (() => {
     else showEntryPreview('已轉入 ' + points);
   });
   window.addEventListener('storage', event => {
-    if (event.key !== key) return;
+    if (event.key !== key && event.key !== withdrawalKey && event.key !== null) return;
     if (dialog.open) update();
     window.dispatchEvent(new Event('bomb-room-balances'));
   });
@@ -122,6 +143,10 @@ const roomTransfer = (() => {
     }
   }
   window.addEventListener('bomb-room-balances', refreshWallet);
+  window.addEventListener('demo-withdrawals-change', () => {
+    if (dialog.open) update();
+    window.dispatchEvent(new Event('bomb-room-balances'));
+  });
   window.addEventListener('pageshow', refreshWallet);
   refreshWallet();
 
@@ -151,13 +176,15 @@ const roomTransfer = (() => {
   }
   return {
     open,
+    withdrawalKey,
+    setPreviewWithdrawals(requests) { previewWithdrawals = requests; },
     guildRecords: () => read().guildRecords ?? [],
     commitGuild(entries, delta) {
       const state = read();
       const wallet = (cents(state.wallet) + cents(delta)) / 100;
       if (wallet < 0) return '主錢包點數不足。';
       if (!validPoints(wallet)) return '主錢包點數超過上限。';
-      const next = {...state, wallet, guildRecords: [...entries, ...(state.guildRecords ?? [])]};
+      const next = walletForStorage({...state, wallet, guildRecords: [...entries, ...(state.guildRecords ?? [])]});
       try { localStorage.setItem(key, JSON.stringify(next)); }
       catch { return '無法儲存錢包異動，請再試一次。'; }
       fallback = next;
