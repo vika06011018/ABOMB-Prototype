@@ -1061,7 +1061,23 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <link rel="stylesheet" href="account-guild.css?v=8">
 <link rel="stylesheet" href="account-operation-update.css?v=7">
 <link rel="stylesheet" href="interface-polish.css?v=11">
-<link rel="stylesheet" href="home-layout-b.css?v=1"><link rel="stylesheet" href="home-layouts.css?v=7"></head>
+<link rel="stylesheet" href="home-layout-b.css?v=1"><link rel="stylesheet" href="home-layouts.css?v=7">
+<style>
+@media (max-width: 899px) {
+  #announcementsView .inbox-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #announcementsView .inbox-filters button {
+    min-width: 0;
+    padding-inline: 2px;
+    font-size: clamp(11px, 3.6vw, 14px);
+    white-space: nowrap;
+  }
+}
+</style>
+</head>
 <body class="deposit-page">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 7l5.2 4.3L12 3l4.8 8.3L22 7l-2 12H4L2 7z" fill="currentColor" stroke="currentColor" stroke-width=".7"/><path d="M4 21h16" stroke="currentColor" stroke-width="2"/></symbol>
@@ -1494,11 +1510,12 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   </section>
 </div>
   <div class="member-mobile-dashboard personal-mobile-only">
+  <div class="member-summary-b"><div class="member-name-b"><img class="member-summary-avatar" data-member-avatar src="assets/member-avatar.svg" width="36" height="36" alt=""><strong>demo001</strong><a href="#personal-center?tab=details" aria-label="編輯個人資料"><svg class="member-edit-pencil" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 16l12-12 4 4-12 12H4zm10-10 4 4"/></svg></a></div><nav class="member-wallet-b" aria-label="帳務快捷入口"><a href="#deposit-title"><img class="member-wallet-icon" src="assets/wallet-deposit-medallion.webp" alt="" width="24" height="24"><span>儲值</span></a><a href="#withdraw"><img class="member-wallet-icon" src="assets/home-layouts/withdraw.svg" alt="" width="24" height="24"><span>提領</span></a><a href="#transfer"><svg class="member-wallet-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M6.5 9.5h10l-2.8-2.8m3.8 7.8h-10l2.8 2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>轉點</span></a></nav></div>
   <nav class="member-hub-switch" aria-label="會員中心分類">
     <a href="#personal-center" data-member-hub="member" aria-current="page">會員中心</a>
     <a href="#personal-center?hub=guild" data-member-hub="guild" data-guild-group>公會中心</a>
   </nav>
-  <section data-member-panel="member" aria-label="會員中心"><div class="member-summary-b"><div class="member-name-b"><img class="member-summary-avatar" data-member-avatar src="assets/member-avatar.svg" width="36" height="36" alt=""><strong>demo001</strong><a href="#personal-center?tab=details" aria-label="編輯個人資料"><svg class="member-edit-pencil" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 16l12-12 4 4-12 12H4zm10-10 4 4"/></svg></a></div><nav class="member-wallet-b" aria-label="帳務快捷入口"><a href="#deposit-title"><img class="member-wallet-icon" src="assets/wallet-deposit-medallion.webp" alt="" width="24" height="24"><span>儲值</span></a><a href="#withdraw"><img class="member-wallet-icon" src="assets/home-layouts/withdraw.svg" alt="" width="24" height="24"><span>提領</span></a><a href="#transfer"><svg class="member-wallet-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M6.5 9.5h10l-2.8-2.8m3.8 7.8h-10l2.8 2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>轉點</span></a></nav></div>
+  <section data-member-panel="member" aria-label="會員中心">
 
   <nav class="member-tile-panel account-tiles" aria-label="個人中心">
 <a href="#announcements" data-deposit-view="announcements" data-unread-link="announcements"><svg class="account-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h5l11-5v14L8 15H3zm5 5 2 5H7l-2-5"/></svg><span>消息公告</span><span class="inbox-dot" hidden aria-hidden="true"></span><span class="inbox-sr" hidden>（未讀）</span></a>
@@ -1827,13 +1844,13 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   <a class="return-button mobile-profile-back personal-mobile-only" href="#personal-center">返回</a>
   <h1 id="announcements" tabindex="-1">消息公告</h1>
   <div class="inbox-filters" role="group" aria-label="公告分類">
-    <button type="button" data-inbox-filter="all" aria-pressed="true">全部公告</button>
+    <button type="button" data-inbox-filter="all" aria-pressed="true">全部</button>
     <button type="button" data-inbox-filter="site" aria-pressed="false">網站公告</button>
     <button type="button" data-inbox-filter="game" aria-pressed="false">遊戲維護</button>
     <button type="button" data-inbox-filter="bank" aria-pressed="false">銀行維護</button>
   </div>
   <section class="account-detail-card" aria-labelledby="notice-heading">
-    <header class="account-detail-header"><h2 id="notice-heading">全部公告</h2><small>示範公告</small></header>
+    <header class="account-detail-header"><h2 id="notice-heading">全部</h2><small>示範公告</small></header>
     <details class="inbox-item" data-notice="site-1" data-notice-category="site">
       <summary>
         <span class="inbox-category">網站公告</span>

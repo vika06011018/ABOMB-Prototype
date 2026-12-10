@@ -1061,7 +1061,14 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <style>.referral-detail-link, .ref-step a { color: inherit; text-decoration: none; } .referral-copy .referral-detail-link { display: inline-flex; align-items: center; justify-content: center; color: var(--site-action-ink, #241609); }</style>
 <link rel="stylesheet" href="interface-polish.css?v=11">
 <style>html body .marquee > .marquee-window { background: transparent !important; border: 0 !important; box-shadow: none !important; }</style>
-<link rel="stylesheet" href="home-layout-b.css?v=1"><link rel="stylesheet" href="home-layouts.css?v=7"></head>
+<link rel="stylesheet" href="home-layout-b.css?v=1"><link rel="stylesheet" href="home-layouts.css?v=7">
+<style>
+@media (max-width: 899px) {
+  #home-hot .home-hot-art { display: none !important; }
+  #home-hot .home-hot-feature { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
 <body data-home-layout="b">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 7l5.2 4.3L12 3l4.8 8.3L22 7l-2 12H4L2 7z" fill="currentColor" stroke="currentColor" stroke-width=".7"/><path d="M4 21h16" stroke="currentColor" stroke-width="2"/></symbol>
@@ -1155,6 +1162,24 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
 <script src="app-install.js?v=43" defer></script>
 <link rel="stylesheet" href="demo-auth.css?v=9">
 <script src="demo-member.js?v=demo-wallet-session" defer></script><script src="demo-auth.js?v=8" defer></script><script src="member-avatar.js" defer></script>
+<script type="module">
+  // Populate first-time demo previews while keeping existing history and selections.
+  if (typeof demoMember !== 'undefined' && !demoMember.isGuest()) {
+    const samples = {
+      'bomb-demo-play-history': ['baccarat', 'pachinko', 'seth', 'fish', 'slots', 'sports'],
+      'bomb-demo-favorites-featured-six': ['pachinko', 'baccarat', 'seth', 'slots', 'fish', 'lottery']
+    };
+    try {
+      const roomFavorites = JSON.parse(localStorage.getItem('bomb-preview-favorites') || '[]');
+      if (Array.isArray(roomFavorites) && roomFavorites.length) {
+        delete samples['bomb-demo-favorites-featured-six'];
+      }
+      for (const [key, items] of Object.entries(samples)) {
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(items));
+      }
+    } catch {}
+  }
+</script>
 <script src="site-1.js?v=recent-more-7day-label" defer></script>
 <script src="room-transfer.js?v=demo-wallet-session" defer></script>
 <script src="site-2.js?v=49" defer></script>
