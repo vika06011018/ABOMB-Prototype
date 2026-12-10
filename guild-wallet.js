@@ -16,6 +16,7 @@
     ]),
   ].map(([account,date,wallet,points,bonus]) => ({account,date,wallet,points,bonus}));
   const members = seeds.map((seed, index) => ({...seed, nickname: index === 0 ? '小金' : '會員 ' + seed.account.slice(4)}));
+  window.guildPointRecords.nicknameFor = account => members.find(member => member.account === account)?.nickname;
   const get = id => document.getElementById('guild-' + id);
   const view = document.querySelector('#guildMembersView');
   const query = get('account-query');
@@ -229,7 +230,7 @@
     const name = action === 'recover' ? '收回' : (kind === 'bonus' ? '紅利贈點' : '贈送');
     const at = new Date().toISOString();
     const records = [...entries, ...skipped].map(({member,value}) => ({
-      at, account: member.account, kind, action: name, value, status: value ? '成功' : '未收回'
+      at, account: member.account, nickname: member.nickname, kind, action: name, value, status: value ? '成功' : '未收回'
     }));
     const walletError = roomTransfer.commitGuild(records, action === 'recover' ? total : -total);
     if (walletError) return walletError;

@@ -79,8 +79,9 @@ if (catalog) {
     const top = Math.max(0, header.getBoundingClientRect().bottom) + 10;
     const dockTop = dock.getClientRects().length ? dock.getBoundingClientRect().top : window.innerHeight;
     const available = Math.max(0, dockTop - top - 12);
+    const railHeight = dock.getClientRects().length ? Math.min(available, 522) : available;
     catalog.style.setProperty('--catalog-top', `${top}px`);
-    catalog.style.setProperty('--catalog-rail-height', `${available}px`);
+    catalog.style.setProperty('--catalog-rail-height', `${railHeight}px`);
     const activationLine = top + Math.min(96, available * 0.2);
     const scrollingElement = document.scrollingElement;
     const atBottom = scrollingElement.scrollTop > 0 &&

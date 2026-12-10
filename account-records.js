@@ -21,7 +21,7 @@
   const pageSize = 10;
   const dayMs = 86400000;
   const taipeiTime = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei', timeStyle:'medium'});
-  const guildKey = 'bomb-demo-guild-point-records-v1';
+  const guildKey = demoMember.walletStorage.legacyGuildRecords;
   const guildOption = select.querySelector('option[value="guild"]');
   const isAgent = bombPromotion.isAgent;
   guildOption.hidden = !isAgent;
@@ -40,8 +40,8 @@
   // Rows are demonstration data. Offsets are measured from today's Taiwan calendar date.
   const records = {
     deposit: { columns: ['日期','儲值型別','金額','狀態'], date: 0, money: [2], sum: 2, rows: [
-      [1,'19:38:59','小額轉帳-04',1500,'派發'], [2,'10:12:31','小額轉帳-01',2500,'派發'],
-      [3,'18:37:46','銀行轉帳-07',3300,'派發']
+      [1,'19:38:59','小額轉帳-04',1500,'完成'], [2,'10:12:31','小額轉帳-01',2500,'完成'],
+      [3,'18:37:46','銀行轉帳-07',3300,'完成']
     ] },
     withdraw: { columns: ['日期','提領類型','金額','狀態'], date: 0, money: [2], sum: 2 },
     game: { columns: ['遊戲分類','日期','有效遊戲','結果'], date: 1, money: [2,3], sum: 3, rows: [
@@ -104,7 +104,10 @@
     }
     if (type === 'bonus') {
       const sentBonuses = readGuildRows().filter(isGuildBonus)
-        .map(({at, account, value, status}) => datedRow(at, today, '紅利', value, status, account));
+        .map(({at, account, nickname, value, status}) => datedRow(at, today, '紅利', value, status, {
+          account,
+          nickname: nickname || window.guildPointRecords.nicknameFor?.(account) || '—'
+        }));
       rows = [...sentBonuses, ...rows];
     }
     if (type === 'withdraw') {
@@ -140,6 +143,14 @@
       const row = body.insertRow();
       values.forEach((value, index) => {
         const cell = row.insertCell();
+        if (type === 'bonus' && columns[index] === '會員帳號') {
+          cell.textContent = value.account;
+          const nickname = document.createElement('span');
+          nickname.className = 'records-clock';
+          nickname.textContent = value.nickname;
+          cell.append(nickname);
+          return;
+        }
         cell.textContent = money.includes(index) ? numbers.format(value) : value;
         if (index === date && time) {
           const clock = document.createElement('span');

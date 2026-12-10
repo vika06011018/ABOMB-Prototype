@@ -1,5 +1,10 @@
 const demoMember = (() => {
   const stateKey = 'bomb-demo-member-state';
+  const walletStorage = Object.freeze({
+    balances: 'bomb-demo-room-balances',
+    withdrawals: 'bomb-demo-withdraw-quota-demo001',
+    legacyGuildRecords: 'bomb-demo-guild-point-records-v1'
+  });
   const query = new URLSearchParams(location.search);
   const filePreview = location.protocol === 'file:';
   let afterLogin = 'index.html';
@@ -21,7 +26,13 @@ const demoMember = (() => {
   }
 
   function setGuest(isGuest) {
-    try { localStorage.setItem(stateKey, isGuest ? 'guest' : 'demo'); } catch {}
+    try {
+      if (!isGuest) {
+        // Start a fresh demo wallet on login, including its session transactions.
+        for (const key of Object.values(walletStorage)) localStorage.removeItem(key);
+      }
+      localStorage.setItem(stateKey, isGuest ? 'guest' : 'demo');
+    } catch {}
     location.assign(previewUrl(isGuest ? 'index.html' : afterLogin, isGuest));
   }
 
@@ -61,6 +72,7 @@ const demoMember = (() => {
   render();
   return {
     isGuest: readGuestState,
+    walletStorage,
     openAuth(mode) { afterLogin = 'index.html'; window.openDemoAuth?.(mode); },
     nicknameError(name) {
       if (!/^[\p{Script=Han}A-Za-z]{1,5}$/u.test(name)) return '暱稱限 1 至 5 個中文字或英文字母。';
