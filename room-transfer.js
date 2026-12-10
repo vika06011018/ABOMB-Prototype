@@ -1,15 +1,21 @@
 const roomTransfer = (() => {
-  const key = 'bomb-demo-room-balances';
-  const withdrawalKey = 'bomb-demo-withdraw-quota-demo001';
+  const {balances: key, withdrawals: withdrawalKey} = demoMember.walletStorage;
   let previewWithdrawals = [];
   const format = new Intl.NumberFormat('zh-TW');
   const cents = points => Math.round(points * 100);
   const validPoints = points => Number.isFinite(points) && Number.isSafeInteger(cents(points)) && Math.abs(points - cents(points) / 100) < 1e-8;
   const initial = { wallet: 1000000, rooms: {} };
   let fallback = initial;
-  const readStoredWallet = () => readPreference(key, fallback, value =>
-    validPoints(value?.wallet) && value.wallet >= 0 && value.rooms &&
-    Object.values(value.rooms).every(points => validPoints(points) && points >= 0));
+  let localWalletOnly = false;
+  function readStoredWallet() {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      if (value === null) return localWalletOnly ? fallback : initial;
+      if (validPoints(value?.wallet) && value.wallet >= 0 && value.rooms &&
+          Object.values(value.rooms).every(points => validPoints(points) && points >= 0)) return value;
+    } catch {}
+    return fallback;
+  }
   // A submitted withdrawal is the debit record, so persisting the request also
   // reserves its points. The wallet's stored value excludes withdrawal debits.
   function withdrawnPoints() {
@@ -32,7 +38,10 @@ const roomTransfer = (() => {
   const pointsAt = (state, room) => Object.hasOwn(state.rooms, room) ? state.rooms[room] : 0;
   function save(state) {
     fallback = walletForStorage(state);
-    savePreference(key, fallback);
+    try {
+      localStorage.setItem(key, JSON.stringify(fallback));
+      localWalletOnly = false;
+    } catch { localWalletOnly = true; }
     window.dispatchEvent(new Event('bomb-room-balances'));
   }
 

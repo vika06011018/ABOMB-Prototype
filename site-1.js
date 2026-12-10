@@ -174,7 +174,7 @@ let played = readPreference(recentKey, [], Array.isArray)
 function renderRecent() {
   const grid = $('#recentGrid');
   if (!grid) return;
-  const cards = played.slice(0, matchMedia('(min-width: 900px)').matches ? 6 : 9)
+  const cards = played.slice(0, 6)
     .map(id => createCard(games.find(game => game.id === id), false, recentProviders.find(provider => provider.id === id)));
   grid.replaceChildren(...cards);
   $('#recent').hidden = demoMember.isGuest() || !cards.length;
@@ -261,7 +261,9 @@ function openHomeGameList(title, ids, isRecent = false) {
     return [{game, provider, title:provider?.title ?? game.name, mark:homeProvider(game),
       art:provider?.art ?? originalFeaturedArt[id] ?? `assets/home-games/${id}.webp`}];
   }) : favoriteItems();
-  showModal(translate(title), isRecent ? '近7天遊戲過' : (items.length ? '' : '目前沒有收藏的遊戲。'));
+  const emptyMessage = isRecent ? '目前沒有遊玩紀錄。' : '目前沒有收藏的遊戲。';
+  const message = items.length ? (isRecent ? '近7天遊戲過' : '') : emptyMessage;
+  showModal(translate(title), message);
   if (!items.length) return;
 
   const grid = document.createElement('div');
