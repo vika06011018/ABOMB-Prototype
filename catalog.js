@@ -131,7 +131,7 @@ if (catalog) {
   }
   window.addEventListener('resize', updateCurrentCategory);
   search.addEventListener('input', applySearch);
-  const roomKey = 'bomb-preview-favorites';
+  const roomKey = roomFavoritesKey;
   const aliases = {'BOMB 真人百家':'baccarat','BOMB 柏青 SLOT':'pachinko','ATG 電子':'seth'};
   function refreshHearts() {
     const roomFavorites = readPreference(roomKey, [], Array.isArray);
@@ -146,27 +146,7 @@ if (catalog) {
   const savedDialog = document.querySelector('#saved-games-dialog');
   const savedList = savedDialog.querySelector('.saved-games-list');
   function renderSavedGames() {
-    const entries = readPreference(roomKey, [], Array.isArray);
-    const homeItems = games.filter(game => favorites.includes(game.id)).map(game => ({
-      title:game.name, provider:homeProvider(game),
-      art:originalFeaturedArt[game.id] ?? `assets/home-games/${game.id}.webp`,
-      play:() => openGame(game),
-      remove:() => {
-        favorites = favorites.filter(id => id !== game.id);
-        savePreference(favoritesKey, favorites);
-        renderFavorites();
-      }
-    }));
-    const roomItems = [...results.querySelectorAll('.catalog-card')]
-      .filter(card => entries.includes(card.dataset.entry) && !aliases[card.dataset.entry])
-      .map(card => ({
-        title:card.dataset.entry,
-        provider:{name:card.dataset.provider, logo:card.querySelector('.provider-image').src},
-        art:card.querySelector('.catalog-art').src,
-        play:() => roomTransfer.open(card.dataset.entry),
-        remove:() => savePreference(roomKey, entries.filter(entry => entry !== card.dataset.entry))
-      }));
-    const items = [...homeItems, ...roomItems];
+    const items = favoriteItems();
     savedList.replaceChildren();
     if (!items.length) {
       const empty = document.createElement('p');
@@ -181,23 +161,22 @@ if (catalog) {
       card.querySelector('.saved-game-art').src = item.art;
       card.querySelector('strong').textContent = item.title;
       const provider = card.querySelector('small');
-      provider.textContent = item.provider?.name ?? '平台商待確認';
-      if (item.provider?.logo) {
+      provider.textContent = item.mark?.name ?? '平台商待確認';
+      if (item.mark?.logo) {
         const logo = document.createElement('img');
-        logo.src = item.provider.logo;
+        logo.src = item.mark.logo;
         logo.alt = '';
         provider.prepend(logo);
       }
       card.querySelector('.saved-game-play').addEventListener('click', () => {
         savedDialog.close();
-        item.play();
+        if (item.room) roomTransfer.open(item.room);
+        else openGame(item.game);
       });
       const remove = card.querySelector('.saved-game-remove');
       remove.setAttribute('aria-label', '取消收藏 ' + item.title);
       remove.addEventListener('click', () => {
-        item.remove();
-        refreshHearts();
-        renderSavedGames();
+        setFavorite(item.key, item.id, false);
         (savedList.querySelector('.saved-game-remove') ?? savedDialog.querySelector('form button')).focus();
       });
       savedList.append(card);
@@ -218,7 +197,11 @@ if (catalog) {
   window.addEventListener('storage', event => {
     if (event.key === roomKey || event.key === favoritesKey || event.key === null) syncSavedGames();
   });
-  refreshHearts();
+  window.addEventListener('bomb-favorites-change', () => {
+    refreshHearts();
+    if (savedDialog.open) renderSavedGames();
+  });
+  syncSavedGames();
   results.addEventListener('click', event => {
     const button = event.target.closest('button');
     const card = event.target.closest('.catalog-card');
@@ -231,13 +214,9 @@ if (catalog) {
     if (button?.hasAttribute('data-heart')) {
       const alias = aliases[entry];
       const key = alias ? favoritesKey : roomKey;
-      const list = alias ? favorites : readPreference(roomKey, [], Array.isArray);
       const id = alias ?? entry;
-      const next = list.includes(id) ? list.filter(value => value !== id) : [id, ...list];
-      if (alias) favorites = next;
-      savePreference(key, next);
-      if (alias) renderFavorites();
-      refreshHearts();
+      const list = readPreference(key, alias ? favorites : [], Array.isArray);
+      setFavorite(key, id, !list.includes(id));
       return;
     }
     if (entry === 'ATG 電子') openGame(games.find(game => game.id === 'seth'));

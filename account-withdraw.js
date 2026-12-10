@@ -25,7 +25,7 @@
   const tierLimit = label => Number.parseInt(benefits.find(row => row[0] === label)?.[tierColumn], 10) || 0;
   const freeLimit = tierLimit('每日免費提領次數');
   const totalLimit = tierLimit('每日提領次數');
-  const quotaKey = 'bomb-demo-withdraw-quota-demo001';
+  const quotaKey = roomTransfer.withdrawalKey;
   const calendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei', dateStyle:'short'});
   const format = new Intl.NumberFormat('zh-TW');
   get('turnover-remaining').textContent = format.format(remainingTurnover);
@@ -47,11 +47,14 @@
   }
 
   function writeState(state) {
-    savedState = state;
-    if (!freshPreview) {
-      try { localStorage.setItem(quotaKey, JSON.stringify(state)); } catch {}
+    if (freshPreview) roomTransfer.setPreviewWithdrawals(state.requests);
+    else {
+      try { localStorage.setItem(quotaKey, JSON.stringify(state)); }
+      catch { return false; }
     }
+    savedState = state;
     window.dispatchEvent(new Event('demo-withdrawals-change'));
+    return true;
   }
 
   const savedRequests = () => readState().requests ?? [];
@@ -110,6 +113,7 @@
       if (!/^\d+$/.test(raw)) message = '請輸入有效的提領點數。';
       else if (value < minAmount) message = '提領點數至少需 ' + format.format(minAmount) + ' 點。';
       else if (value > maxAmount) message = '提領點數上限為 ' + format.format(maxAmount) + ' 點。';
+      else if (value > roomTransfer.wallet()) message = '主錢包點數不足。';
       else if (value % amountStep !== 0) message = '請輸入 ' + format.format(amountStep) + ' 的倍數。';
     }
     amount.setCustomValidity(message);
@@ -147,6 +151,7 @@
   form.addEventListener('change', refreshAmount);
   form.addEventListener('reset', () => requestAnimationFrame(refreshAmount));
   window.addEventListener('pageshow', refreshAmount);
+  window.addEventListener('bomb-room-balances', refreshAmount);
   window.addEventListener('storage', event => {
     if (!freshPreview && (event.key === quotaKey || event.key === null)) {
       refreshAmount();
@@ -155,6 +160,7 @@
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
+    refreshAmount();
     const current = currentUsage();
     if (remainingTurnover > 0 || current.used >= totalLimit || !form.reportValidity()) return;
     const request = {
@@ -164,12 +170,17 @@
       value: Number(amount.value.replaceAll(',', '')),
       status: '處理中'
     };
-    writeState({
+    const saved = writeState({
       day: current.day,
       used: current.used + 1,
       freeUsed: current.freeUsed + Number(current.freeUsed < freeLimit),
       requests: [request, ...savedRequests()]
     });
+    if (!saved) {
+      error.textContent = '提領申請未能儲存，請再試一次。';
+      error.hidden = false;
+      return;
+    }
     form.reset();
     refreshAmount();
     success.showModal();
