@@ -1085,8 +1085,10 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   inset-block-start: 3px;
   inset-inline-end: 3px;
   margin: 0;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
+  background: #ff3757;
+  box-shadow: 0 0 0 1px #31131d;
   pointer-events: none;
 }
 </style>
@@ -2055,9 +2057,8 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
     updateMessageFilter();
     bell.querySelector('.unread').hidden = !unread.announcements;
     if (homeDot) {
-      const hasUnread = unread.announcements || unread.messages;
-      homeDot.hidden = !hasUnread;
-      homeBell.setAttribute('aria-label', hasUnread ? '消息公告，有未讀訊息' : '消息公告');
+      homeDot.hidden = !unread.announcements;
+      homeBell.setAttribute('aria-label', unread.announcements ? '消息公告，有未讀公告' : '消息公告');
     }
     menuButton?.toggleAttribute('data-unread', unread.announcements);
   }
@@ -2071,6 +2072,16 @@ html body header.top #walletBtn .wallet-line-label { display:inline-flex; align-
   window.addEventListener('pageshow', () => {
     for (const id of readStored()) read.add(id);
     updateDots();
+    if (location.hash.split('?')[0] !== '#announcements') return;
+    // After browser scroll restoration, keep the announcement heading clear of the fixed header.
+    requestAnimationFrame(() => {
+      const heading = document.getElementById('announcements');
+      const headerBottom = document.querySelector('header.top').getBoundingClientRect().bottom;
+      const offset = heading.getBoundingClientRect().top - headerBottom - 12;
+      if (heading.getClientRects().length && offset < 0) {
+        window.scrollBy({top: offset, behavior: 'instant'});
+      }
+    });
   });
   for (const item of document.querySelectorAll('[data-notice]')) {
     item.addEventListener('toggle', () => {
